@@ -4,3 +4,4 @@ python-dotenv>=1.0
 jupyter
 ipykernel
 pytest>=8
+sentence-transformers>=3.0
