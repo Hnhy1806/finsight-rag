@@ -13,4 +13,20 @@ PROCESSED_DIR = DATA_DIR / "processed"
 VECTOR_STORE_DIR = DATA_DIR / "vector_store"
 
 load_dotenv(PROJECT_ROOT / ".env")
-OPENAI_API_KEY = os.getenv("OPENAI_API_KEY")  # None until Phase 9 — that's fine
+ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+
+# Retrieval score below which a chunk is treated as off-topic junk.
+# Calibrated in Phase 8 on 13 questions: answerable 0.682-0.786, unanswerable 0.511-0.719.
+# The ranges overlap, so this does NOT detect unanswerable questions; the prompt does.
+RETRIEVAL_MIN_SCORE = 0.65
+
+# LLM settings. Switch models here only.
+LLM_MODEL = "claude-haiku-5-5"            # or "claude-sonnet-5-5"
+LLM_TEMPERATURE: float | None = None   
+
+# USD per million tokens (input, output), from the Claude pricing page, Dec 2026.
+# Haiku's price is higher for prompts over 100,000 tokens; ours are ~2,000.
+LLM_PRICES_PER_MTOK = {
+    "claude-haiku-5-5": (0.10, 0.50),
+    "claude-sonnet-5-5": (2.00, 10.00),
+}

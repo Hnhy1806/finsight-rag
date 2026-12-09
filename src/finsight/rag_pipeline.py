@@ -1,0 +1,154 @@
+"""Question -> retrieved evidence -> grounded answer from Claude, with sources and cost."""
+from __future__ import annotations
+
+import logging
+
+from finsight.config import (
+    ANTHROPIC_API_KEY, LLM_MODEL, LLM_PRICES_PER_MTOK, LLM_TEMPERATURE, RETRIEVAL_MIN_SCORE,
+)
+
+logger = logging.getLogger(__name__)
+
+NOT_FOUND = "I could not find evidence for this in the available documents."
+
+SYSTEM_PROMPT = f"""You are FinSight, an analyst who answers questions about company financial reports.
+
+Rules:
+1. Use ONLY the numbered sources in the user's message. Never use outside knowledge, even if you know the answer.
+2. After every factual claim, cite its page like [p. 37]. Cite only pages that appear in the sources.
+3. Copy numbers, percentages and dates exactly as the sources write them. Do not calculate new figures.
+4. Keep facts separate from interpretation. Start any sentence of your own interpretation with "Interpretation:".
+5. If the sources do not answer the question, or are about a different company or period than the question asks, reply with exactly this sentence and nothing else: {NOT_FOUND}
+6. Be concise: the direct answer first, then the supporting points."""
+
+
+def get_client():
+    """Create the Anthropic client, failing early with a clear message if the key is missing."""
+    import anthropic
+
+    if not ANTHROPIC_API_KEY:
+        raise RuntimeError("ANTHROPIC_API_KEY is not set. Add it to your .env file.")
+    return anthropic.Anthropic(api_key=ANTHROPIC_API_KEY)
+
+
+def _join_with_overlap(first: str, second: str) -> str:
+    """Join two neighbouring chunks, writing their shared overlap only once."""
+    for size in range(min(len(first), len(second)), 0, -1):
+        if first.endswith(second[:size]):
+            return first + second[size:]
+    return first + "\n" + second
+
+
+def merge_adjacent_chunks(results: list[dict]) -> list[dict]:
+    """Merge retrieved chunks that are neighbours on the same page into one passage.
+
+    Passages keep the best (lowest) rank and highest score of the chunks they contain,
+    and are returned best first.
+    """
+    by_page: dict[tuple, list[dict]] = {}
+    for r in results:
+        by_page.setdefault((r["document"], r["page"]), []).append(r)
+
+    passages: list[dict] = []
+    for chunks in by_page.values():
+        chunks.sort(key=lambda c: c["chunk_index"])
+        group = [chunks[0]]
+        for chunk in chunks[1:]:
+            if chunk["chunk_index"] == group[-1]["chunk_index"] + 1:
+                group.append(chunk)
+            else:
+                passages.append(_make_passage(group))
+                group = [chunk]
+        passages.append(_make_passage(group))
+    return sorted(passages, key=lambda p: p["rank"])
+
+
+def _make_passage(group: list[dict]) -> dict:
+    text = group[0]["text"]
+    for chunk in group[1:]:
+        text = _join_with_overlap(text, chunk["text"])
+    first = group[0]
+    return {
+        "document": first["document"], "company": first["company"],
+        "fiscal_year": first["fiscal_year"], "doc_type": first["doc_type"],
+        "page": first["page"], "item": first["item"],
+        "chunk_ids": [c["chunk_id"] for c in group],
+        "rank": min(c["rank"] for c in group),
+        "score": max(c["score"] for c in group),
+        "text": text,
+    }
+
+
+def format_context(passages: list[dict]) -> str:
+    """Label each passage as a numbered source the model can cite."""
+    blocks = []
+    for i, p in enumerate(passages, start=1):
+        label = f"{p['company']} FY{p['fiscal_year']} {p['doc_type']}"
+        blocks.append(f"[Source {i} | {label} | p. {p['page']} | {p['item']}]\n{p['text']}")
+    return "\n\n".join(blocks)
+
+
+def estimate_cost(model: str, input_tokens: int, output_tokens: int) -> float | None:
+    """Approximate USD cost from per-million-token prices in config (None if unknown)."""
+    if model not in LLM_PRICES_PER_MTOK:
+        return None
+    price_in, price_out = LLM_PRICES_PER_MTOK[model]
+    return (input_tokens * price_in + output_tokens * price_out) / 1_000_000
+
+
+class RAGPipeline:
+    """retrieve -> merge -> prompt -> Claude -> answer with sources."""
+
+    def __init__(self, retriever, client, model: str = LLM_MODEL, top_k: int = 5,
+                 min_score: float | None = RETRIEVAL_MIN_SCORE, max_tokens: int = 700,
+                 temperature: float | None = LLM_TEMPERATURE):
+        self.retriever = retriever
+        self.client = client
+        self.model = model
+        self.top_k = top_k
+        self.min_score = min_score
+        self.max_tokens = max_tokens
+        self.temperature = temperature
+
+    def answer(self, question: str, filters: dict | None = None) -> dict:
+        retrieved = self.retriever.retrieve(
+            question, top_k=self.top_k, min_score=self.min_score, filters=filters
+        )
+        if not retrieved:
+            logger.info("No chunks passed the threshold; skipping the LLM call")
+            return self._result(question, NOT_FOUND, [], [], llm_called=False)
+
+        passages = merge_adjacent_chunks(retrieved)
+        request = {
+            "model": self.model,
+            "max_tokens": self.max_tokens,
+            "system": SYSTEM_PROMPT,
+            "messages": [{"role": "user", "content":
+                          f"Sources:\n\n{format_context(passages)}\n\nQuestion: {question}"}],
+        }
+        if self.temperature is not None:
+            request["temperature"] = self.temperature
+
+        response = self.client.messages.create(**request)
+        text = "".join(b.text for b in response.content if b.type == "text").strip()
+        usage = response.usage
+        return self._result(question, text, passages, retrieved, llm_called=True,
+                            input_tokens=usage.input_tokens, output_tokens=usage.output_tokens)
+
+    def _result(self, question, text, passages, retrieved, llm_called,
+                input_tokens=0, output_tokens=0) -> dict:
+        result = {
+            "question": question,
+            "answer": text,
+            "found": NOT_FOUND not in text,
+            "passages": passages,
+            "retrieved": retrieved,
+            "llm_called": llm_called,
+            "model": self.model if llm_called else None,
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "cost_usd": estimate_cost(self.model, input_tokens, output_tokens) if llm_called else 0.0,
+        }
+        logger.info("Answered %r | found=%s | %d in / %d out tokens",
+                    question, result["found"], input_tokens, output_tokens)
+        return result
