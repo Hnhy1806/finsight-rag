@@ -3,6 +3,8 @@ from __future__ import annotations
 
 import logging
 
+from finsight.citations import check_citations, source_list
+
 from finsight.config import (
     ANTHROPIC_API_KEY, LLM_MODEL, LLM_PRICES_PER_MTOK, LLM_TEMPERATURE, RETRIEVAL_MIN_SCORE,
 )
@@ -141,7 +143,9 @@ class RAGPipeline:
             "question": question,
             "answer": text,
             "found": NOT_FOUND not in text,
-            "passages": passages,
+            "sources": source_list(text, passages),
+            "citation_check": check_citations(text, passages),
+            "passages": passages,            
             "retrieved": retrieved,
             "llm_called": llm_called,
             "model": self.model if llm_called else None,

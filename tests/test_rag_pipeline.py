@@ -102,3 +102,10 @@ def test_temperature_none_is_not_sent():
 
 def test_unknown_model_cost_is_none():
     assert estimate_cost("some-other-model", 100, 100) is None
+
+
+def test_result_includes_checked_sources():
+    client = FakeClient(reply="Revenue increased 18% [p. 37].")
+    result = RAGPipeline(FakeRetriever([chunk(37, 1, "Revenue increased 18%.", 1)]), client).answer("q")
+    assert result["citation_check"]["valid"]
+    assert [s["label"] for s in result["sources"]] == ["Microsoft FY2026 10-K, p. 37 (Item 7)"]

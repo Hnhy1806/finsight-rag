@@ -1,0 +1,73 @@
+"""Tests for citation checking. No API calls."""
+from finsight.citations import check_citations, cited_pages, source_list, split_sentences
+from finsight.rag_pipeline import NOT_FOUND
+
+
+def passage(page, text, item="Item 7"):
+    return {"page": page, "text": text, "item": item, "company": "Microsoft",
+            "fiscal_year": 2026, "doc_type": "10-K", "chunk_ids": [f"DOC_p{page:03d}_c00"]}
+
+
+PASSAGES = [
+    passage(43, "Cash from operations increased $46.8 billion to $182.9 billion for fiscal year 2026."),
+    passage(53, "Net cash from operations\n182,935\n136,162\n118,548", item="Item 8"),
+]
+
+
+def test_cited_pages_formats():
+    assert cited_pages("A [p. 43]. B [p. 43, 53]. C [pp. 50-51]. D [p.12; p. 13].") == [43, 53, 50, 51, 12, 13]
+
+
+def test_split_sentences_handles_markdown_and_decimals():
+    sentences = split_sentences("The company generated **$182.9 billion** [p. 43].\n- Up $46.8 billion [p. 43].")
+    assert sentences == ["The company generated $182.9 billion [p. 43].", "Up $46.8 billion [p. 43]."]
+
+
+def test_correct_answer_is_valid():
+    answer = ("The company generated **$182.9 billion** in net cash from operations for fiscal year 2026 [p. 43]. "
+              "The cash flow statement reports this as 182,935 (in millions) [p. 53].")
+    check = check_citations(answer, PASSAGES)
+    assert check["valid"]
+    assert check["cited_pages"] == [43, 53]
+    assert check["invalid_pages"] == [] and check["unsupported_numbers"] == []
+
+
+def test_page_not_in_sources_is_invalid():
+    check = check_citations("Cash was $182.9 billion [p. 99].", PASSAGES)
+    assert check["invalid_pages"] == [99]
+    assert not check["valid"]
+
+
+def test_wrong_number_is_unsupported():
+    check = check_citations("Cash from operations was $190.2 billion [p. 43].", PASSAGES)
+    assert [u["number"] for u in check["unsupported_numbers"]] == [190.2]
+    assert not check["valid"]
+
+
+def test_number_on_a_different_page_is_unsupported():
+    # 182,935 is on p. 53, not p. 43: right number, wrong citation
+    check = check_citations("Operating cash flow was 182,935 million [p. 43].", PASSAGES)
+    assert [u["number"] for u in check["unsupported_numbers"]] == [182935.0]
+
+
+def test_uncited_numeric_sentence_is_flagged_but_not_invalid():
+    check = check_citations("Cash grew to $182.9 billion. It rose a lot [p. 43].", PASSAGES)
+    assert check["uncited_sentences"] == ["Cash grew to $182.9 billion."]
+    assert check["valid"]
+
+
+def test_interpretation_sentences_are_not_flagged():
+    check = check_citations("Interpretation: cash grew about 34% faster than before.", PASSAGES)
+    assert check["uncited_sentences"] == []
+
+
+def test_not_found_answer_is_valid():
+    check = check_citations(NOT_FOUND, PASSAGES)
+    assert check["valid"] and check["cited_pages"] == []
+
+
+def test_source_list_labels_and_order():
+    sources = source_list("X [p. 53]. Y [p. 43]. Z [p. 99].", PASSAGES)
+    assert [s["label"] for s in sources] == [
+        "Microsoft FY2026 10-K, p. 53 (Item 8)", "Microsoft FY2026 10-K, p. 43 (Item 7)"]
+    assert "182,935" in sources[0]["text"]
