@@ -71,3 +71,27 @@ def test_source_list_labels_and_order():
     assert [s["label"] for s in sources] == [
         "Microsoft FY2026 10-K, p. 53 (Item 8)", "Microsoft FY2026 10-K, p. 43 (Item 7)"]
     assert "182,935" in sources[0]["text"]
+
+
+def test_form_names_are_not_figures():
+    check = check_citations("The 10-K and the 8-K describe several AI risks [p. 43].", PASSAGES)
+    assert check["unsupported_numbers"] == [] and check["valid"]
+    assert check_citations("The 10-K lists many risks. More detail [p. 43].", PASSAGES)["uncited_sentences"] == []
+
+
+def test_answer_without_any_citation_is_invalid():
+    check = check_citations("Revenue increased because of strong cloud demand.", PASSAGES)
+    assert check["missing_citations"] and not check["valid"]
+
+
+def test_invalid_page_is_not_double_counted_as_unsupported_numbers():
+    check = check_citations("Cash was $182.9 billion in 2026 [p. 99].", PASSAGES)
+    assert check["invalid_pages"] == [99]
+    assert check["unsupported_numbers"] == []
+
+
+def test_citation_after_full_stop_belongs_to_previous_sentence():
+    answer = "- Cash grew to $182.9 billion. [p. 43]\n- Statement total 182,935. [p. 53]"
+    assert split_sentences(answer) == ["Cash grew to $182.9 billion. [p. 43]", "Statement total 182,935. [p. 53]"]
+    check = check_citations(answer, PASSAGES)
+    assert check["uncited_sentences"] == [] and check["valid"]

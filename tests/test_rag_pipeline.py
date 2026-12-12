@@ -26,16 +26,17 @@ class FakeRetriever:
 
 
 class FakeClient:
-    """Mimics client.messages.create and records what was sent."""
-    def __init__(self, reply="Revenue increased 18% [p. 37]."):
+    def __init__(self, reply="Revenue increased 18% [p. 37].", stop_reason="end_turn"):
         self.reply = reply
+        self.stop_reason = stop_reason
         self.requests = []
         self.messages = self
 
     def create(self, **request):
         self.requests.append(request)
         return SimpleNamespace(
-            content=[SimpleNamespace(type="text", text=self.reply)],
+            content=[SimpleNamespace(type="text", text=self.reply)] if self.reply else [],
+            stop_reason=self.stop_reason,
             usage=SimpleNamespace(input_tokens=2000, output_tokens=300),
         )
 
@@ -109,3 +110,24 @@ def test_result_includes_checked_sources():
     result = RAGPipeline(FakeRetriever([chunk(37, 1, "Revenue increased 18%.", 1)]), client).answer("q")
     assert result["citation_check"]["valid"]
     assert [s["label"] for s in result["sources"]] == ["Microsoft FY2026 10-K, p. 37 (Item 7)"]
+
+
+def test_empty_answer_is_an_error_not_found():
+    client = FakeClient(reply="", stop_reason="max_tokens")
+    result = RAGPipeline(FakeRetriever([chunk(37, 1, "x", 1)]), client).answer("Why?")
+    assert not result["found"]
+    assert result["truncated"]
+    assert "empty answer" in result["error"]
+
+
+def test_truncated_answer_is_flagged():
+    client = FakeClient(reply="Revenue increased 18% [p. 37]. Also", stop_reason="max_tokens")
+    result = RAGPipeline(FakeRetriever([chunk(37, 1, "Revenue increased 18%.", 1)]), client).answer("q")
+    assert result["found"] and result["truncated"] and result["error"] is None
+
+
+def test_max_tokens_comes_from_config():
+    from finsight.config import LLM_MAX_TOKENS
+    client = FakeClient()
+    RAGPipeline(FakeRetriever([chunk(37, 1, "x", 1)]), client).answer("q")
+    assert client.requests[0]["max_tokens"] == LLM_MAX_TOKENS

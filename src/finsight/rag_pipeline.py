@@ -6,7 +6,7 @@ import logging
 from finsight.citations import check_citations, source_list
 
 from finsight.config import (
-    ANTHROPIC_API_KEY, LLM_MODEL, LLM_PRICES_PER_MTOK, LLM_TEMPERATURE, RETRIEVAL_MIN_SCORE,
+    ANTHROPIC_API_KEY, LLM_MAX_TOKENS, LLM_MODEL, LLM_PRICES_PER_MTOK, LLM_TEMPERATURE, RETRIEVAL_MIN_SCORE,
 )
 
 logger = logging.getLogger(__name__)
@@ -102,7 +102,7 @@ class RAGPipeline:
     """retrieve -> merge -> prompt -> Claude -> answer with sources."""
 
     def __init__(self, retriever, client, model: str = LLM_MODEL, top_k: int = 5,
-                 min_score: float | None = RETRIEVAL_MIN_SCORE, max_tokens: int = 700,
+                 min_score: float | None = RETRIEVAL_MIN_SCORE, max_tokens: int = LLM_MAX_TOKENS,
                  temperature: float | None = LLM_TEMPERATURE):
         self.retriever = retriever
         self.client = client
@@ -135,17 +135,25 @@ class RAGPipeline:
         text = "".join(b.text for b in response.content if b.type == "text").strip()
         usage = response.usage
         return self._result(question, text, passages, retrieved, llm_called=True,
-                            input_tokens=usage.input_tokens, output_tokens=usage.output_tokens)
+                            input_tokens=usage.input_tokens, output_tokens=usage.output_tokens,
+                            stop_reason=response.stop_reason)
 
     def _result(self, question, text, passages, retrieved, llm_called,
-                input_tokens=0, output_tokens=0) -> dict:
+                input_tokens=0, output_tokens=0, stop_reason=None) -> dict:
+        error = None
+        if llm_called and not text:
+            error = f"empty answer from the model (stop_reason={stop_reason})"
+            logger.warning("%s for %r", error, question)
         result = {
             "question": question,
             "answer": text,
-            "found": NOT_FOUND not in text,
+            "found": bool(text) and NOT_FOUND not in text,
+            "error": error,
+            "stop_reason": stop_reason,
+            "truncated": stop_reason == "max_tokens",
             "sources": source_list(text, passages),
             "citation_check": check_citations(text, passages),
-            "passages": passages,            
+            "passages": passages,
             "retrieved": retrieved,
             "llm_called": llm_called,
             "model": self.model if llm_called else None,

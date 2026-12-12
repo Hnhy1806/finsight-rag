@@ -8,6 +8,8 @@ CITATION_RE = re.compile(r"\[\s*pp?\.\s*[^\]]*\]")
 # Numbers as financial text writes them: 41%, $182.9, 182,935, (1,875), 17.95
 NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+# SEC form names contain digits but are not figures: "10-K", "10-Q", "8-K"
+FORM_NAME_RE = re.compile(r"\b\d+-[KQ]\b")
 
 
 def cited_pages(text: str) -> list[int]:
@@ -23,7 +25,7 @@ def cited_pages(text: str) -> list[int]:
 def _numbers(text: str) -> set[float]:
     """Numeric values in text, ignoring formatting ($, commas, %) and lone single digits."""
     values = set()
-    for token in NUMBER_RE.findall(text):
+    for token in NUMBER_RE.findall(FORM_NAME_RE.sub("", text)):
         cleaned = token.replace(",", "")
         if len(cleaned) == 1:          # list markers, "Item 7", etc.
             continue
@@ -41,12 +43,18 @@ def split_sentences(answer: str) -> list[str]:
     text = answer.replace("**", "")
     for i, citation in enumerate(citations):
         text = text.replace(citation, f"\x00{i}\x00", 1)
-    sentences = []
+    sentences: list[str] = []
     for part in SENTENCE_SPLIT_RE.split(text):
         for i, citation in enumerate(citations):
             part = part.replace(f"\x00{i}\x00", citation)
         part = part.strip(" -•*\t")
-        if part:
+        if not part:
+            continue
+        # A citation placed after the full stop ("... 30%. [p. 39]") belongs to the
+        # sentence before it, not to a sentence of its own.
+        if sentences and not CITATION_RE.sub("", part).strip(" .;,"):
+            sentences[-1] = f"{sentences[-1]} {part}"
+        else:
             sentences.append(part)
     return sentences
 
@@ -57,7 +65,10 @@ def check_citations(answer: str, passages: list[dict]) -> dict:
     - invalid_pages: cited pages that were not among the sources (made up)
     - unsupported_numbers: numbers in a cited sentence that appear on none of its cited pages
     - uncited_sentences: sentences that contain numbers but no citation
+    - missing_citations: an answer (not "not found") that cites nothing at all
     """
+    from finsight.rag_pipeline import NOT_FOUND  # local import avoids a circular import
+
     page_text: dict[int, str] = {}
     for p in passages:
         page_text[p["page"]] = page_text.get(p["page"], "") + "\n" + p["text"]
@@ -73,16 +84,21 @@ def check_citations(answer: str, passages: list[dict]) -> dict:
             if numbers and not sentence.startswith("Interpretation:"):
                 uncited.append(sentence)
             continue
-        evidence = _numbers(" ".join(page_text.get(pg, "") for pg in sentence_pages))
+        valid_pages = [pg for pg in sentence_pages if pg in page_text]
+        if not valid_pages:            # already reported as invalid_pages
+            continue
+        evidence = _numbers(" ".join(page_text[pg] for pg in valid_pages))
         for number in sorted(numbers - evidence):
             unsupported.append({"sentence": sentence, "number": number, "pages": sentence_pages})
 
+    missing = not pages and NOT_FOUND not in answer
     return {
         "cited_pages": pages,
         "invalid_pages": invalid,
         "unsupported_numbers": unsupported,
         "uncited_sentences": uncited,
-        "valid": not invalid and not unsupported,
+        "missing_citations": missing,
+        "valid": not invalid and not unsupported and not missing,
     }
 
 
