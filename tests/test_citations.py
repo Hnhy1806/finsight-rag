@@ -51,7 +51,7 @@ def test_number_on_a_different_page_is_unsupported():
 
 
 def test_uncited_numeric_sentence_is_flagged_but_not_invalid():
-    check = check_citations("Cash grew to $182.9 billion. It rose a lot [p. 43].", PASSAGES)
+    check = check_citations("Cash grew to $182.9 billion.\nIt rose a lot [p. 43].", PASSAGES)    
     assert check["uncited_sentences"] == ["Cash grew to $182.9 billion."]
     assert check["valid"]
 
@@ -95,3 +95,18 @@ def test_citation_after_full_stop_belongs_to_previous_sentence():
     assert split_sentences(answer) == ["Cash grew to $182.9 billion. [p. 43]", "Statement total 182,935. [p. 53]"]
     check = check_citations(answer, PASSAGES)
     assert check["uncited_sentences"] == [] and check["valid"]
+
+
+def test_sentence_inherits_its_lines_citation():
+    answer = "- Cash rose $46.8 billion. It reached $182.9 billion. [p. 43]\n- Total cash grew strongly to $200.5 billion."
+    check = check_citations(answer, PASSAGES)
+    # Both sentences on the first line are covered by [p. 43]; the second line has no citation
+    assert check["uncited_sentences"] == ["Total cash grew strongly to $200.5 billion."]
+    assert check["valid"]
+
+
+def test_inherited_citation_still_checks_numbers():
+    answer = "- Cash rose $99.9 billion. It reached $182.9 billion. [p. 43]"
+    check = check_citations(answer, PASSAGES)
+    assert [u["number"] for u in check["unsupported_numbers"]] == [99.9]
+    assert not check["valid"]

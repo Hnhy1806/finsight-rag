@@ -77,8 +77,15 @@ def check_citations(answer: str, passages: list[dict]) -> dict:
     invalid = [page for page in pages if page not in page_text]
     unsupported, uncited = [], []
 
-    for sentence in split_sentences(answer):
-        sentence_pages = cited_pages(sentence)
+    sentences = []
+    for line in answer.splitlines():
+        line_pages = cited_pages(line)
+        for sentence in split_sentences(line):
+            # A sentence with no citation of its own inherits its line's citation:
+            # "- Revenue rose $1.8B or 24%. Cloud grew 28%. [p. 38]" cites p. 38 for both.
+            sentences.append((sentence, cited_pages(sentence) or line_pages))
+
+    for sentence, sentence_pages in sentences:
         numbers = _numbers(CITATION_RE.sub("", sentence))
         if not sentence_pages:
             if numbers and not sentence.startswith("Interpretation:"):
