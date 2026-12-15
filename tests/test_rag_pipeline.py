@@ -131,3 +131,70 @@ def test_max_tokens_comes_from_config():
     client = FakeClient()
     RAGPipeline(FakeRetriever([chunk(37, 1, "x", 1)]), client).answer("q")
     assert client.requests[0]["max_tokens"] == LLM_MAX_TOKENS
+
+# --- calculator tool loop ---
+
+class FakeToolClient:
+    """Plays back a scripted sequence of responses and records each request."""
+    def __init__(self, responses):
+        self.responses = list(responses)
+        self.requests = []
+        self.messages = self
+
+    def create(self, **request):
+        self.requests.append({**request, "messages": list(request["messages"])})
+        return self.responses.pop(0)
+
+
+def tool_call(operation, a, b, call_id="toolu_1"):
+    return SimpleNamespace(
+        content=[SimpleNamespace(type="tool_use", id=call_id, name="calculate",
+                                 input={"operation": operation, "a": a, "b": b})],
+        stop_reason="tool_use", usage=SimpleNamespace(input_tokens=2000, output_tokens=100))
+
+
+def final(text):
+    return SimpleNamespace(content=[SimpleNamespace(type="text", text=text)],
+                           stop_reason="end_turn", usage=SimpleNamespace(input_tokens=2100, output_tokens=150))
+
+
+MARGIN_CHUNK = chunk(50, 0, "Total revenue\n331,839\nOperating income\n155,237", 1)
+A = {"label": "Operating income", "value": 155237, "unit": "millions", "page": 50}
+B = {"label": "Revenue", "value": 331839, "unit": "millions", "page": 50}
+
+
+def test_tool_call_is_computed_and_answer_is_valid():
+    client = FakeToolClient([
+        tool_call("ratio", A, B),
+        final("Operating margin was about 46.8% (155,237 / 331,839 x 100) [p. 50]."),
+    ])
+    result = RAGPipeline(FakeRetriever([MARGIN_CHUNK]), client).answer("Operating margin?")
+    assert len(client.requests) == 2
+    tool_result = client.requests[1]["messages"][-1]["content"][0]
+    assert tool_result["type"] == "tool_result" and tool_result["tool_use_id"] == "toolu_1"
+    assert not tool_result["is_error"] and "46.78" in tool_result["content"]
+    assert result["calculations"][0]["ok"]
+    assert result["citation_check"]["valid"]          # 46.8 is a calculator result, so it is supported
+    assert result["input_tokens"] == 4100 and result["output_tokens"] == 250
+
+
+def test_wrong_input_is_sent_back_as_error():
+    wrong = {**A, "value": 155000}
+    client = FakeToolClient([tool_call("ratio", wrong, B), final(NOT_FOUND)])
+    result = RAGPipeline(FakeRetriever([MARGIN_CHUNK]), client).answer("Operating margin?")
+    tool_result = client.requests[1]["messages"][-1]["content"][0]
+    assert tool_result["is_error"] and "does not appear on page 50" in tool_result["content"]
+    assert not result["calculations"][0]["ok"]
+
+
+def test_endless_tool_calls_stop_with_an_error():
+    client = FakeToolClient([tool_call("ratio", A, B, f"toolu_{i}") for i in range(10)])
+    result = RAGPipeline(FakeRetriever([MARGIN_CHUNK]), client).answer("Operating margin?")
+    assert len(client.requests) == 4                  # 1 + MAX_TOOL_ROUNDS
+    assert "rounds of calculations" in result["error"] and not result["found"]
+
+
+def test_calculator_tool_is_offered():
+    client = FakeClient()
+    RAGPipeline(FakeRetriever([chunk(37, 1, "x", 1)]), client).answer("q")
+    assert client.requests[0]["tools"][0]["name"] == "calculate"

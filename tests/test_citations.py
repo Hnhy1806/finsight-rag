@@ -123,3 +123,16 @@ def test_four_digit_amounts_are_still_checked():
     # "2,050" has a thousands comma, so it is an amount, not a year
     check = check_citations("The charge was $2,050 million [p. 43].", PASSAGES)
     assert [u["number"] for u in check["unsupported_numbers"]] == [2050.0]
+
+
+def test_calculator_results_count_as_supported():
+    answer = "Operating margin was about 47.3% [p. 43]."
+    assert not check_citations(answer, PASSAGES)["valid"]
+    assert check_citations(answer, PASSAGES, computed={47.3, 47.27})["valid"]
+
+
+def test_year_followed_by_a_comma_is_not_checked():
+    passages = [passage(40, "Research and development\n35,562\n32,488")]
+    answer = "R&D was $35,562 million in fiscal year 2026, up from $32,488 million in 2025. [p. 40]"
+    check = check_citations(answer, passages)
+    assert check["unsupported_numbers"] == [] and check["valid"]

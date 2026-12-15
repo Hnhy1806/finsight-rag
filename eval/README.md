@@ -89,3 +89,71 @@ wrong-period traps.
   each run. Judgments apply to the saved run above.
 - **Citation checks cover pages and numbers, not meaning.** Years are
   excluded from the number check, since every financial page lists several.
+
+---
+
+# Phase 12: calculations with a calculator tool
+
+The baseline prompt told the model never to calculate, so questions that need
+arithmetic failed. Phase 12 gives the model a `calculate` tool
+(`src/finsight/calculator.py`). The model sends two inputs copied from the
+sources, each with its unit and page, plus one operation: growth rate,
+difference or ratio. Python checks that each value appears on its cited page,
+converts units (billions vs millions), computes the result and sends it back.
+The model never does the arithmetic itself.
+
+**Run:** `results/20261215_1728_haiku_calculator.jsonl`, judged in
+`judgments_v1_calculator.csv`. Same 31 questions, same retrieval settings, same model.
+
+## Before and after
+
+| | Baseline (Phase 11) | With calculator |
+|---|---|---|
+| `mh_02` operating margin | wrong ("not found") | **correct**: 46.8% = 155,237 / 331,839 (p. 38) |
+| `mh_03` Microsoft Cloud share of revenue | partial (inputs only) | **correct**: 64.6% = $214.4 billion / $331,839 million (p. 85), units converted |
+| Answerable questions correct | 18 / 25 (72%) | **21 / 25 (84%)** |
+| Partial / wrong | 3 / 4 | 1 / 3 |
+| Unanswerable questions refused | 6 / 6 | **6 / 6** |
+| Cost of the full run | $0.013 | $0.020 |
+
+The third gain (`exp_01`, partial to correct) comes from the model wording its
+answer differently on this run, not from the calculator.
+
+**Calculator use:** 9 of 31 questions, 13 calculations, 0 refused. Every input
+the model sent was found on its cited page. Questions with a calculation take
+two API calls, which explains most of the extra cost.
+
+## What else the run showed
+
+- **Unprompted cross-checks.** Where the filing already states a percentage
+  (`cmp_01`, `cmp_04`, `seg_03`, `seg_04`), the model often recalculated it
+  and compared, e.g. "17.79%, which rounds to the 18% reported in the source".
+  Harmless, but it costs tokens.
+- **Arithmetic outside the tool is still caught.** In `cmp_03` the model used
+  the tool for the growth rate (31.34%) but wrote the difference, $31,917
+  million, from its own arithmetic. The figure happens to be right, but no page
+  and no calculator record support it, so the citation checker flagged the
+  answer as invalid. This is the intended behaviour: an untraceable number is
+  treated as untrusted.
+- **A refusal became a wrong answer.** `seg_01` (segment with the highest
+  growth) went from "not found" to "Productivity and Business Processes, 16%".
+  The correct answer is Intelligent Cloud, 30%, but that chunk was not
+  retrieved, so the model compared only the segments it could see (it did say
+  "among the two segments they report"). Still judged wrong, but a wrong claim
+  is more harmful than a refusal. Retrieval is now the main source of errors.
+
+## Fixes made after this run
+
+- **Citation checker:** a year followed by a comma ("in fiscal year 2026, up
+  from...") was still checked as a figure, so several correct answers were
+  marked invalid. Fixed, with a test. All but one of the run's invalid flags came
+  from this bug; the remaining one is the `cmp_03` difference above.
+- **Label:** `mh_02` was answered correctly from the segment totals on p. 38,
+  so p. 38 was added to its expected pages.
+
+## Remaining failures
+
+`cmp_02` (operating income, retrieved income-tax pages), `mh_04` (capital
+expenditures vs "additions to property and equipment") and `seg_01` (the
+Intelligent Cloud row not retrieved) are all retrieval problems. They are the
+targets for hybrid search, reranking and query rewriting.

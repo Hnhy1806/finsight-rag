@@ -26,6 +26,7 @@ def _numbers(text: str) -> set[float]:
     """Numeric values in text, ignoring formatting ($, commas, %), lone single digits and years."""
     values = set()
     for token in NUMBER_RE.findall(FORM_NAME_RE.sub("", text)):
+        token = token.rstrip(",")      # "2026," at a clause break: the comma is punctuation
         cleaned = token.replace(",", "")
         if len(cleaned) == 1:          # list markers, "Item 7", etc.
             continue
@@ -33,6 +34,11 @@ def _numbers(text: str) -> set[float]:
             continue                   # years ("fiscal year 2026", "FY2026") are labels, not figures
         values.add(float(cleaned))
     return values
+
+
+def numbers_in(text: str) -> set[float]:
+    """Public wrapper: the numeric values in a text, as the checks compare them."""
+    return _numbers(text)
 
 
 def split_sentences(answer: str) -> list[str]:
@@ -61,13 +67,16 @@ def split_sentences(answer: str) -> list[str]:
     return sentences
 
 
-def check_citations(answer: str, passages: list[dict]) -> dict:
+def check_citations(answer: str, passages: list[dict], computed: set[float] | None = None) -> dict:
     """Validate citations in `answer` against the retrieved `passages`.
 
     - invalid_pages: cited pages that were not among the sources (made up)
     - unsupported_numbers: numbers in a cited sentence that appear on none of its cited pages
     - uncited_sentences: sentences with numbers and no citation, neither their own nor their line's
     - missing_citations: an answer (not "not found") that cites nothing at all
+
+    `computed` holds results from the calculator tool. They are not on any page,
+    so they count as supported wherever they appear.
     """
     from finsight.rag_pipeline import NOT_FOUND  # local import avoids a circular import
 
@@ -88,7 +97,7 @@ def check_citations(answer: str, passages: list[dict]) -> dict:
             sentences.append((sentence, cited_pages(sentence) or line_pages))
 
     for sentence, sentence_pages in sentences:
-        numbers = _numbers(CITATION_RE.sub("", sentence))
+        numbers = {n for n in _numbers(CITATION_RE.sub("", sentence)) if abs(n) not in (computed or set())}
         if not sentence_pages:
             if numbers and not sentence.startswith("Interpretation:"):
                 uncited.append(sentence)

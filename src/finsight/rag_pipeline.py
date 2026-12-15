@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 
+from finsight.calculator import CALCULATE_TOOL, run_calculation, supported_forms
 from finsight.citations import check_citations, source_list
 
 from finsight.config import (
@@ -11,6 +12,8 @@ from finsight.config import (
 
 logger = logging.getLogger(__name__)
 
+MAX_TOOL_ROUNDS = 3   # at most this many rounds of calculations per question
+
 NOT_FOUND = "I could not find evidence for this in the available documents."
 
 SYSTEM_PROMPT = f"""You are FinSight, an analyst who answers questions about company financial reports.
@@ -18,7 +21,7 @@ SYSTEM_PROMPT = f"""You are FinSight, an analyst who answers questions about com
 Rules:
 1. Use ONLY the numbered sources in the user's message. Never use outside knowledge, even if you know the answer.
 2. After every factual claim, cite its page like [p. 37]. Cite only pages that appear in the sources.
-3. Copy numbers, percentages and dates exactly as the sources write them. Do not calculate new figures.
+3. Copy numbers, percentages and dates exactly as the sources write them. Never do arithmetic yourself: for any growth rate, difference, margin, share or ratio, call the calculate tool with each input copied exactly from the sources, with its unit and page. In the answer, give the result, the formula and the pages of both inputs.
 4. Keep facts separate from interpretation. Start any sentence of your own interpretation with "Interpretation:".
 5. If the sources do not answer the question, or are about a different company or period than the question asks, reply with exactly this sentence and nothing else: {NOT_FOUND}
 6. Be concise: the direct answer first, then the supporting points."""
@@ -121,27 +124,54 @@ class RAGPipeline:
             return self._result(question, NOT_FOUND, [], [], llm_called=False)
 
         passages = merge_adjacent_chunks(retrieved)
+        messages = [{"role": "user", "content":
+                     f"Sources:\n\n{format_context(passages)}\n\nQuestion: {question}"}]
         request = {
             "model": self.model,
             "max_tokens": self.max_tokens,
             "system": SYSTEM_PROMPT,
-            "messages": [{"role": "user", "content":
-                          f"Sources:\n\n{format_context(passages)}\n\nQuestion: {question}"}],
+            "tools": [CALCULATE_TOOL],
+            "messages": messages,
         }
         if self.temperature is not None:
             request["temperature"] = self.temperature
 
-        response = self.client.messages.create(**request)
-        text = "".join(b.text for b in response.content if b.type == "text").strip()
-        usage = response.usage
-        return self._result(question, text, passages, retrieved, llm_called=True,
-                            input_tokens=usage.input_tokens, output_tokens=usage.output_tokens,
-                            stop_reason=response.stop_reason)
+        calculations: list[dict] = []
+        input_tokens = output_tokens = 0
+        for _ in range(MAX_TOOL_ROUNDS + 1):
+            response = self.client.messages.create(**request)
+            input_tokens += response.usage.input_tokens
+            output_tokens += response.usage.output_tokens
+            if response.stop_reason != "tool_use":
+                break
+            # Tool-use loop: keep Claude's turn unchanged, then answer every tool call.
+            messages.append({"role": "assistant", "content": response.content})
+            tool_results = []
+            for block in response.content:
+                if block.type == "tool_use":
+                    calc = run_calculation(block.input, passages)
+                    calculations.append(calc)
+                    tool_results.append({"type": "tool_result", "tool_use_id": block.id,
+                                         "content": calc["message"], "is_error": not calc["ok"]})
+            messages.append({"role": "user", "content": tool_results})
 
-    def _result(self, question, text, passages, retrieved, llm_called,
-                input_tokens=0, output_tokens=0, stop_reason=None) -> dict:
+        text = "".join(b.text for b in response.content if b.type == "text").strip()
         error = None
-        if llm_called and not text:
+        if response.stop_reason == "tool_use":
+            error = f"stopped after {MAX_TOOL_ROUNDS} rounds of calculations"
+        return self._result(question, text, passages, retrieved, llm_called=True,
+                            input_tokens=input_tokens, output_tokens=output_tokens,
+                            stop_reason=response.stop_reason, calculations=calculations,
+                            error=error)
+
+    def _result(self, question, text, passages, retrieved, llm_called, input_tokens=0,
+                output_tokens=0, stop_reason=None, calculations=None, error=None) -> dict:
+        calculations = calculations or []
+        computed = set()
+        for calc in calculations:
+            if calc["ok"]:
+                computed |= supported_forms(calc["value"], calc["unit"])
+        if llm_called and not text and error is None:
             error = f"empty answer from the model (stop_reason={stop_reason})"
             logger.warning("%s for %r", error, question)
         result = {
@@ -152,7 +182,8 @@ class RAGPipeline:
             "stop_reason": stop_reason,
             "truncated": stop_reason == "max_tokens",
             "sources": source_list(text, passages),
-            "citation_check": check_citations(text, passages),
+            "citation_check": check_citations(text, passages, computed),
+            "calculations": calculations,
             "passages": passages,
             "retrieved": retrieved,
             "llm_called": llm_called,

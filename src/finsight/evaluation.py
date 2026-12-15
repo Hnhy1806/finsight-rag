@@ -50,6 +50,7 @@ def evaluate_one(rag, item: dict) -> dict:
         "invalid_pages": result["citation_check"].get("invalid_pages", []),
         "unsupported_numbers": result["citation_check"].get("unsupported_numbers", []),
         "uncited_sentences": result["citation_check"].get("uncited_sentences", []),
+        "calculations": result.get("calculations", []),
         "truncated": result["truncated"],
         "error": result["error"],
         "output_tokens": result["output_tokens"],
