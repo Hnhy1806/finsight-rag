@@ -51,7 +51,7 @@ def test_number_on_a_different_page_is_unsupported():
 
 
 def test_uncited_numeric_sentence_is_flagged_but_not_invalid():
-    check = check_citations("Cash grew to $182.9 billion.\nIt rose a lot [p. 43].", PASSAGES)    
+    check = check_citations("Cash grew to $182.9 billion.\nIt rose a lot [p. 43].", PASSAGES)
     assert check["uncited_sentences"] == ["Cash grew to $182.9 billion."]
     assert check["valid"]
 
@@ -110,3 +110,16 @@ def test_inherited_citation_still_checks_numbers():
     check = check_citations(answer, PASSAGES)
     assert [u["number"] for u in check["unsupported_numbers"]] == [99.9]
     assert not check["valid"]
+
+
+def test_years_are_not_checked_as_figures():
+    # "2026" is not on p. 43's text below, but a year is a label, not a figure to verify
+    passages = [passage(43, "Cash from operations increased $46.8 billion to $182.9 billion.")]
+    check = check_citations("In fiscal year 2026 (FY2026), cash rose to $182.9 billion [p. 43].", passages)
+    assert check["unsupported_numbers"] == [] and check["valid"]
+
+
+def test_four_digit_amounts_are_still_checked():
+    # "2,050" has a thousands comma, so it is an amount, not a year
+    check = check_citations("The charge was $2,050 million [p. 43].", PASSAGES)
+    assert [u["number"] for u in check["unsupported_numbers"]] == [2050.0]

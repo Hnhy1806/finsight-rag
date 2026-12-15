@@ -1,0 +1,98 @@
+"""Tests for the evaluation runner. A fake pipeline means no API calls."""
+import pandas as pd
+import pytest
+
+from finsight.evaluation import (
+    evaluate_one, first_hit_rank, judgment_sheet, load_eval_set, load_judgments,
+    run_eval, save_results, summarize_by_type,
+)
+from finsight.rag_pipeline import NOT_FOUND
+
+
+class FakeRAG:
+    """Returns a canned pipeline result per question."""
+    def __init__(self, answers):
+        self.answers = answers
+
+    def answer(self, question):
+        text, pages = self.answers[question]
+        retrieved = [{"page": p, "rank": i} for i, p in enumerate(pages, start=1)]
+        return {"answer": text, "found": text != NOT_FOUND, "retrieved": retrieved,
+                "citation_check": {"cited_pages": pages[:1], "valid": True, "invalid_pages": [],
+                                   "unsupported_numbers": [], "uncited_sentences": []},
+                "truncated": False, "error": None, "output_tokens": 100,
+                "cost_usd": 0.0003, "model": "fake"}
+
+
+ITEMS = [
+    {"id": "fact_01", "type": "fact", "question": "Revenue?", "ground_truth": "$331,839 million",
+     "expected_pages": [37, 50], "needs_calculation": False},
+    {"id": "seg_02", "type": "segment", "question": "Azure growth?", "ground_truth": "41%",
+     "expected_pages": [34], "needs_calculation": False},
+    {"id": "una_03", "type": "unanswerable", "question": "Apple revenue?", "ground_truth": "NOT IN DOCUMENT",
+     "expected_pages": [], "needs_calculation": False},
+]
+RAG = FakeRAG({
+    "Revenue?": ("Revenue was $331,839 million [p. 50].", [38, 50, 85]),
+    "Azure growth?": (NOT_FOUND, [38, 39, 85]),
+    "Apple revenue?": (NOT_FOUND, [37]),
+})
+
+
+def test_first_hit_rank():
+    retrieved = [{"page": 38, "rank": 1}, {"page": 50, "rank": 2}]
+    assert first_hit_rank([37, 50], retrieved) == 2
+    assert first_hit_rank([34], retrieved) is None
+
+
+def test_answerable_hit_and_miss():
+    hit, miss = evaluate_one(RAG, ITEMS[0]), evaluate_one(RAG, ITEMS[1])
+    assert hit["retrieval_hit"] and hit["hit_rank"] == 2 and hit["found"]
+    assert miss["retrieval_hit"] is False and miss["hit_rank"] is None and not miss["found"]
+    assert hit["refused_correctly"] is None
+
+
+def test_unanswerable_scored_by_refusal_not_retrieval():
+    row = evaluate_one(RAG, ITEMS[2])
+    assert row["retrieval_hit"] is None
+    assert row["refused_correctly"] is True
+
+
+def test_summary_by_type():
+    summary = summarize_by_type(run_eval(RAG, ITEMS))
+    assert summary.loc["fact", "retrieval_hit_rate"] == 1.0
+    assert summary.loc["segment", "retrieval_hit_rate"] == 0.0
+    assert summary.loc["unanswerable", "refused_correctly_rate"] == 1.0
+
+
+def test_judgment_round_trip(tmp_path):
+    rows = run_eval(RAG, ITEMS)
+    path = judgment_sheet(rows, tmp_path / "judgments.csv")
+    sheet = pd.read_csv(path, dtype=str)
+    sheet.loc[sheet["id"] == "fact_01", "judgment"] = "Correct"
+    sheet.loc[sheet["id"] == "seg_02", "judgment"] = "wrong"
+    sheet.to_csv(path, index=False)
+    judgments = load_judgments(path)
+    assert judgments == {"fact_01": "correct", "seg_02": "wrong"}
+    summary = summarize_by_type(rows, judgments)
+    assert summary.loc["fact", "correct"] == 1 and summary.loc["segment", "wrong"] == 1
+
+
+def test_invalid_judgment_rejected(tmp_path):
+    path = judgment_sheet(run_eval(RAG, ITEMS[:1]), tmp_path / "j.csv")
+    sheet = pd.read_csv(path, dtype=str)
+    sheet["judgment"] = "maybe"
+    sheet.to_csv(path, index=False)
+    with pytest.raises(ValueError):
+        load_judgments(path)
+
+
+def test_save_and_load(tmp_path):
+    rows = run_eval(RAG, ITEMS)
+    path = save_results(rows, tmp_path, "fake")
+    assert path.name.endswith("_fake.jsonl")
+    assert [r["id"] for r in load_eval_set(path)] == ["fact_01", "seg_02", "una_03"]
+
+def test_results_keep_citation_details():
+    row = evaluate_one(RAG, ITEMS[0])
+    assert row["invalid_pages"] == [] and row["unsupported_numbers"] == [] and row["uncited_sentences"] == []

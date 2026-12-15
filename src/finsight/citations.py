@@ -23,12 +23,14 @@ def cited_pages(text: str) -> list[int]:
 
 
 def _numbers(text: str) -> set[float]:
-    """Numeric values in text, ignoring formatting ($, commas, %) and lone single digits."""
+    """Numeric values in text, ignoring formatting ($, commas, %), lone single digits and years."""
     values = set()
     for token in NUMBER_RE.findall(FORM_NAME_RE.sub("", text)):
         cleaned = token.replace(",", "")
         if len(cleaned) == 1:          # list markers, "Item 7", etc.
             continue
+        if token.isdigit() and len(token) == 4 and 2000 <= int(token) <= 2099:
+            continue                   # years ("fiscal year 2026", "FY2026") are labels, not figures
         values.add(float(cleaned))
     return values
 
@@ -64,7 +66,7 @@ def check_citations(answer: str, passages: list[dict]) -> dict:
 
     - invalid_pages: cited pages that were not among the sources (made up)
     - unsupported_numbers: numbers in a cited sentence that appear on none of its cited pages
-    - uncited_sentences: sentences that contain numbers but no citation
+    - uncited_sentences: sentences with numbers and no citation, neither their own nor their line's
     - missing_citations: an answer (not "not found") that cites nothing at all
     """
     from finsight.rag_pipeline import NOT_FOUND  # local import avoids a circular import

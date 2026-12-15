@@ -1,0 +1,121 @@
+"""Run the evaluation set through the pipeline and summarise results by question type."""
+from __future__ import annotations
+
+import json
+import logging
+from datetime import datetime
+from pathlib import Path
+
+import pandas as pd
+
+logger = logging.getLogger(__name__)
+
+JUDGMENTS = ("correct", "partial", "wrong")
+
+
+def load_eval_set(path: str | Path) -> list[dict]:
+    """Load the hand-verified questions (one JSON object per line)."""
+    with Path(path).open(encoding="utf-8") as f:
+        return [json.loads(line) for line in f if line.strip()]
+
+
+def first_hit_rank(expected_pages: list[int], retrieved: list[dict]) -> int | None:
+    """Rank (1-based) of the first retrieved chunk on an expected page, or None if none."""
+    for r in retrieved:
+        if r["page"] in expected_pages:
+            return r["rank"]
+    return None
+
+
+def evaluate_one(rag, item: dict) -> dict:
+    """Ask one question and record what happened, ready for scoring."""
+    result = rag.answer(item["question"])
+    answerable = bool(item["expected_pages"])
+    hit_rank = first_hit_rank(item["expected_pages"], result["retrieved"]) if answerable else None
+    return {
+        "id": item["id"],
+        "type": item["type"],
+        "question": item["question"],
+        "ground_truth": item["ground_truth"],
+        "expected_pages": item["expected_pages"],
+        "needs_calculation": item.get("needs_calculation", False),
+        "answer": result["answer"],
+        "found": result["found"],
+        "retrieved_pages": [r["page"] for r in result["retrieved"]],
+        "retrieval_hit": hit_rank is not None if answerable else None,
+        "hit_rank": hit_rank,
+        "refused_correctly": (not result["found"]) if not answerable else None,
+        "cited_pages": result["citation_check"]["cited_pages"],
+        "citations_valid": result["citation_check"]["valid"],
+        "invalid_pages": result["citation_check"].get("invalid_pages", []),
+        "unsupported_numbers": result["citation_check"].get("unsupported_numbers", []),
+        "uncited_sentences": result["citation_check"].get("uncited_sentences", []),
+        "truncated": result["truncated"],
+        "error": result["error"],
+        "output_tokens": result["output_tokens"],
+        "cost_usd": result["cost_usd"],
+        "model": result["model"],
+    }
+
+
+def run_eval(rag, items: list[dict]) -> list[dict]:
+    """Evaluate every item, logging progress."""
+    rows = []
+    for i, item in enumerate(items, start=1):
+        logger.info("[%d/%d] %s", i, len(items), item["id"])
+        rows.append(evaluate_one(rag, item))
+    return rows
+
+
+def save_results(rows: list[dict], out_dir: str | Path, label: str) -> Path:
+    """Write results to eval/results/<timestamp>_<label>.jsonl and return the path."""
+    out_dir = Path(out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{datetime.now():%Y%m%d_%H%M}_{label}.jsonl"
+    with path.open("w", encoding="utf-8") as f:
+        for row in rows:
+            f.write(json.dumps(row, ensure_ascii=False) + "\n")
+    return path
+
+
+def judgment_sheet(rows: list[dict], path: str | Path) -> Path:
+    """Write a CSV for hand-scoring each answer as correct / partial / wrong (e.g. in Excel)."""
+    sheet = pd.DataFrame([
+        {"id": r["id"], "type": r["type"], "question": r["question"],
+         "ground_truth": r["ground_truth"], "answer": r["answer"], "judgment": "", "comment": ""}
+        for r in rows
+    ])
+    sheet.to_csv(path, index=False)
+    return Path(path)
+
+
+def load_judgments(path: str | Path) -> dict[str, str]:
+    """Read the filled-in sheet back. Rejects any judgment that isn't correct/partial/wrong."""
+    sheet = pd.read_csv(path, dtype=str).fillna("")
+    judgments = {}
+    for _, row in sheet.iterrows():
+        value = row["judgment"].strip().lower()
+        if value and value not in JUDGMENTS:
+            raise ValueError(f"{row['id']}: judgment must be one of {JUDGMENTS}, got {value!r}")
+        if value:
+            judgments[row["id"]] = value
+    return judgments
+
+
+def summarize_by_type(rows: list[dict], judgments: dict[str, str] | None = None) -> pd.DataFrame:
+    """One row per question type: retrieval hit rate, answered/refused, citations, cost, judgments."""
+    df = pd.DataFrame(rows)
+    if judgments:
+        df["judgment"] = df["id"].map(judgments)
+    summary = df.groupby("type").agg(
+        n=("id", "count"),
+        retrieval_hit_rate=("retrieval_hit", lambda s: s.dropna().astype(float).mean()),
+        answered_rate=("found", "mean"),
+        refused_correctly_rate=("refused_correctly", lambda s: s.dropna().astype(float).mean()),
+        citations_valid_rate=("citations_valid", "mean"),
+        avg_cost_usd=("cost_usd", "mean"),
+    )
+    if judgments:
+        for label in JUDGMENTS:
+            summary[label] = df.groupby("type")["judgment"].apply(lambda s, lab=label: (s == lab).sum())
+    return summary.round(3)
