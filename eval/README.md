@@ -157,3 +157,87 @@ two API calls, which explains most of the extra cost.
 expenditures vs "additions to property and equipment") and `seg_01` (the
 Intelligent Cloud row not retrieved) are all retrieval problems. They are the
 targets for hybrid search, reranking and query rewriting.
+
+---
+
+# Phase 13: tables as labelled rows
+
+PDF extraction turns a table into a column of numbers, and chunking can then
+separate those numbers from their year headers. Before this phase, 14 of the 79
+number-heavy chunks (18%) contained no year at all, including the EPS rows of
+the income statement and the investing rows of the cash flow statement.
+
+`src/finsight/tables.py` turns each table row into one self-contained line:
+
+    INCOME STATEMENTS (In millions, except per share amounts), p. 50
+    Earnings per share: Diluted | 2026: 17.95 | 2025: 13.64 | 2024: 11.80
+
+**How.** PyMuPDF's table finder (already installed) detects the cell
+boundaries. Its own cell text is unreliable: it drops spaces and moved the
+decimal point of 17.95 to give "1795 .". Each cell is therefore read again
+with normal text extraction, clipped to the cell. Rows inherit their section
+heading ("Earnings per share: Diluted"), and the section resets after a total
+row.
+
+**Scope.** Only tables whose columns are years: 37 tables, 318 rows, covering
+the financial statements and most notes. Tables with text headers (dividend
+schedules, share repurchases, debt maturities, the exhibit list) are left as
+normal text, because their multi-row headers were mislabelled when converted.
+Rows with merged or misaligned cells are skipped (27 rows). Skipped content
+stays in the normal text chunks.
+
+The resulting 53 table chunks are added **alongside** the 500 text chunks, in a
+separate index (`MSFT_FY2026_10K_bge-small_tables`), so the old index remains
+available for comparison.
+
+## Table question set
+
+`questions_tables.jsonl`: 10 questions aimed at what flattened tables make
+hard, such as the 2024 column, rows in the middle of a statement, and rows
+that were cut off from their header. Each answer is a single number, so
+correctness was checked automatically (all ground-truth numbers must appear in
+the answer), and the answers were also read.
+
+| | Text chunks only | Text + table chunks |
+|---|---|---|
+| Correct | 6 / 10 | **9 / 10** |
+
+- `tab_03` (dividends paid, FY2025) went from a **confident wrong figure**
+  ($24,676 million, dividends declared) to the right one ($24,082 million, p. 53).
+- `tab_05` (tax provision) and `tab_07` (cash at year end) went from "not
+  found" to correct.
+- `tab_02` (additions to property and equipment, FY2025) is still missed: the
+  search ranks the property and equipment note (p. 69) above the cash flow
+  statement.
+
+## Effect on the original 31 questions
+
+| | With calculator (Phase 12) | + table chunks |
+|---|---|---|
+| Answerable correct | 21 / 25 | 20 / 25 |
+| Unanswerable refused | 6 / 6 | 6 / 6 |
+
+**One regression, caused by crowding.** For `fact_03` (cash from
+operations), the cash flow page had been the 4th retrieved chunk. With table
+chunks in the index, income statement and segment table chunks took the last
+two places in the top 5, and the question went from correct to "not found".
+
+## Findings for later phases
+
+- **Crowding.** Extra chunks compete for a fixed top 5. Reranking (Phase 16)
+  is the intended fix: retrieve more candidates, then choose the best five.
+- **The score threshold blocks table evidence.** `seg_01` (segment with the
+  highest growth) retrieved only one chunk in every run, because only one chunk
+  scored above 0.65. The table row "Intelligent Cloud: Revenue | ... | 30%"
+  exists but scored lower. Table-formatted text seems to score lower against
+  natural-language questions than prose, and the 0.65 threshold was calibrated
+  on prose only (Phase 8). To be re-measured in Phase 21.
+- **Runs now record chunk IDs and scores.** From this phase on, result files
+  store `retrieved_chunk_ids` and `retrieved_scores`, so a miss like `mh_04`
+  (capex: p. 53 retrieved, but probably not the investing rows) can be
+  diagnosed from the file instead of guessed.
+
+Run files: `results/20261215_1830_tables_before.jsonl`,
+`results/20261215_1831_tables_after.jsonl`,
+`results/20261215_1832_v1_with_tables.jsonl`; judgments in
+`judgments_v1_tables.csv`.

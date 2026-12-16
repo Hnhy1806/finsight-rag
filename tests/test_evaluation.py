@@ -16,7 +16,8 @@ class FakeRAG:
 
     def answer(self, question):
         text, pages = self.answers[question]
-        retrieved = [{"page": p, "rank": i} for i, p in enumerate(pages, start=1)]
+        retrieved = [{"page": p, "rank": i, "chunk_id": f"DOC_p{p:03d}_c00", "score": 0.8 - i / 100}
+                     for i, p in enumerate(pages, start=1)]
         return {"answer": text, "found": text != NOT_FOUND, "retrieved": retrieved,
                 "citation_check": {"cited_pages": pages[:1], "valid": True, "invalid_pages": [],
                                    "unsupported_numbers": [], "uncited_sentences": []},
@@ -96,3 +97,9 @@ def test_save_and_load(tmp_path):
 def test_results_keep_citation_details():
     row = evaluate_one(RAG, ITEMS[0])
     assert row["invalid_pages"] == [] and row["unsupported_numbers"] == [] and row["uncited_sentences"] == []
+
+
+def test_results_keep_retrieved_chunk_ids_and_scores():
+    row = evaluate_one(RAG, ITEMS[0])
+    assert row["retrieved_chunk_ids"] == ["DOC_p038_c00", "DOC_p050_c00", "DOC_p085_c00"]
+    assert row["retrieved_scores"] == [0.79, 0.78, 0.77]

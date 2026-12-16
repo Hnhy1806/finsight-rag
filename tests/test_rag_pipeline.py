@@ -198,3 +198,11 @@ def test_calculator_tool_is_offered():
     client = FakeClient()
     RAGPipeline(FakeRetriever([chunk(37, 1, "x", 1)]), client).answer("q")
     assert client.requests[0]["tools"][0]["name"] == "calculate"
+
+
+def test_table_and_text_chunks_on_one_page_are_not_merged():
+    text_chunk = chunk(50, 0, "ITEM 8 income statement text", 1)
+    table_chunk = {**chunk(50, 1, "TABLE: INCOME STATEMENTS | Net income | 2026: 133,749", 2), "chunk_type": "table"}
+    passages = merge_adjacent_chunks([text_chunk, table_chunk])
+    assert len(passages) == 2
+    assert {p["chunk_type"] for p in passages} == {"text", "table"}

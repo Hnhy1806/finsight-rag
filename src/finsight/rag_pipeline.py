@@ -52,7 +52,8 @@ def merge_adjacent_chunks(results: list[dict]) -> list[dict]:
     """
     by_page: dict[tuple, list[dict]] = {}
     for r in results:
-        by_page.setdefault((r["document"], r["page"]), []).append(r)
+        # Table chunks and text chunks have separate chunk_index sequences, so never merge across them
+        by_page.setdefault((r["document"], r["page"], r.get("chunk_type", "text")), []).append(r)
 
     passages: list[dict] = []
     for chunks in by_page.values():
@@ -76,7 +77,7 @@ def _make_passage(group: list[dict]) -> dict:
     return {
         "document": first["document"], "company": first["company"],
         "fiscal_year": first["fiscal_year"], "doc_type": first["doc_type"],
-        "page": first["page"], "item": first["item"],
+        "page": first["page"], "item": first["item"], "chunk_type": first.get("chunk_type", "text"),
         "chunk_ids": [c["chunk_id"] for c in group],
         "rank": min(c["rank"] for c in group),
         "score": max(c["score"] for c in group),
