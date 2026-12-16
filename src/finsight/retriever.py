@@ -57,8 +57,14 @@ class Retriever:
         top_k: int = 5,
         min_score: float | None = None,
         filters: Filters | None = None,
+        fallback: bool = False,
     ) -> list[dict]:
-        """Return up to top_k chunks, best first, each with `rank` and `score` added."""
+        """Return up to top_k chunks, best first, each with `rank` and `score` added.
+
+        With fallback=True, if the filters leave fewer than top_k chunks, the free
+        places are filled from an unfiltered search, so a wrong filter costs
+        relevance instead of removing the answer. Filled chunks get filtered=False.
+        """
         if not question.strip():
             raise ValueError("question is empty")
 
@@ -71,6 +77,16 @@ class Retriever:
         if min_score is not None:
             results = [r for r in results if r["score"] >= min_score]
         results = results[:top_k]
+        for r in results:
+            r["filtered"] = bool(filters)
+
+        if fallback and filters and len(results) < top_k:
+            seen = {r["chunk_id"] for r in results}
+            for extra in self.retrieve(question, top_k, min_score, filters=None):
+                if len(results) >= top_k:
+                    break
+                if extra["chunk_id"] not in seen:
+                    results.append({**extra, "filtered": False})
 
         for rank, result in enumerate(results, start=1):
             result["rank"] = rank

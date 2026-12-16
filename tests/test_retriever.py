@@ -86,3 +86,18 @@ def test_results_table(retriever):
     table = results_table(retriever.retrieve("cash", top_k=3))
     assert list(table.columns) == ["rank", "score", "page", "item", "chunk_id", "snippet"]
     assert table.iloc[0]["page"] == 53
+
+# --- fallback for filters ---
+
+def test_without_fallback_a_narrow_filter_returns_few_results(retriever):
+    results = retriever.retrieve("revenue", top_k=3, filters={"item": "Item 8"})
+    assert [r["chunk_id"] for r in results] == ["d"]
+
+
+def test_fallback_fills_free_places_from_unfiltered_search(retriever):
+    results = retriever.retrieve("revenue", top_k=3, filters={"item": "Item 8"}, fallback=True)
+    assert len(results) == 3
+    assert results[0]["chunk_id"] == "d" and results[0]["filtered"]
+    assert all(not r["filtered"] for r in results[1:])
+    assert {r["chunk_id"] for r in results[1:]} <= {"a", "b"}       # the revenue chunks
+    assert [r["rank"] for r in results] == [1, 2, 3]

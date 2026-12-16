@@ -20,8 +20,8 @@ class FakeRetriever:
         self.results = results
         self.calls = []
 
-    def retrieve(self, question, top_k, min_score, filters):
-        self.calls.append({"top_k": top_k, "min_score": min_score, "filters": filters})
+    def retrieve(self, question, top_k, min_score, filters, **kwargs):
+        self.calls.append({"top_k": top_k, "min_score": min_score, "filters": filters, **kwargs})
         return [dict(r) for r in self.results]
 
 
@@ -206,3 +206,34 @@ def test_table_and_text_chunks_on_one_page_are_not_merged():
     passages = merge_adjacent_chunks([text_chunk, table_chunk])
     assert len(passages) == 2
     assert {p["chunk_type"] for p in passages} == {"text", "table"}
+
+
+# --- query analysis ---
+
+def test_unknown_company_answers_not_found_without_retrieval_or_llm():
+    from finsight.query_analysis import make_analyzer
+    retriever, client = FakeRetriever([chunk(37, 1, "Revenue increased.", 1)]), FakeClient()
+    pipeline = RAGPipeline(retriever, client, analyzer=make_analyzer([{"company": "Microsoft"}]))
+    result = pipeline.answer("What was Apple's revenue in fiscal 2026?")
+    assert result["answer"] == NOT_FOUND and not result["llm_called"]
+    assert retriever.calls == [] and client.requests == []
+    assert result["analysis"]["unknown_company"] == "Apple"
+
+
+def test_analyzer_filters_are_used_with_fallback():
+    from finsight.query_analysis import make_analyzer
+    retriever = FakeRetriever([chunk(21, 0, "AI risks.", 1)])
+    pipeline = RAGPipeline(retriever, FakeClient(), analyzer=make_analyzer([{"company": "Microsoft"}]))
+    result = pipeline.answer("What risks did management identify about AI?")
+    call = retriever.calls[0]
+    assert call["fallback"] is True and call["filters"]["item"]("Item 1A")
+    assert result["analysis"]["reasons"] == ["risk question -> Item 1A (Risk Factors)"]
+
+
+def test_explicit_filters_skip_the_analyzer():
+    from finsight.query_analysis import make_analyzer
+    retriever = FakeRetriever([chunk(37, 1, "x", 1)])
+    pipeline = RAGPipeline(retriever, FakeClient(), analyzer=make_analyzer([{"company": "Microsoft"}]))
+    result = pipeline.answer("What risks?", filters={"item": "Item 7"})
+    assert retriever.calls[0]["filters"] == {"item": "Item 7"} and "fallback" not in retriever.calls[0]
+    assert result["analysis"] is None

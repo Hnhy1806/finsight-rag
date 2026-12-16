@@ -107,7 +107,7 @@ class RAGPipeline:
 
     def __init__(self, retriever, client, model: str = LLM_MODEL, top_k: int = 5,
                  min_score: float | None = RETRIEVAL_MIN_SCORE, max_tokens: int = LLM_MAX_TOKENS,
-                 temperature: float | None = LLM_TEMPERATURE):
+                 temperature: float | None = LLM_TEMPERATURE, analyzer=None):
         self.retriever = retriever
         self.client = client
         self.model = model
@@ -115,14 +115,25 @@ class RAGPipeline:
         self.min_score = min_score
         self.max_tokens = max_tokens
         self.temperature = temperature
+        self.analyzer = analyzer      # optional: question -> suggested filters (query_analysis)
 
     def answer(self, question: str, filters: dict | None = None) -> dict:
+        analysis = self.analyzer(question) if self.analyzer and filters is None else None
+        if analysis and analysis["unknown_company"]:
+            logger.info("Question is about %s, which is not indexed; skipping retrieval and the LLM",
+                        analysis["unknown_company"])
+            return self._result(question, NOT_FOUND, [], [], llm_called=False, analysis=analysis)
+
+        extra = {}
+        if analysis:
+            filters = analysis["filters"]
+            extra["fallback"] = True          # a wrong filter must not remove the answer
         retrieved = self.retriever.retrieve(
-            question, top_k=self.top_k, min_score=self.min_score, filters=filters
+            question, top_k=self.top_k, min_score=self.min_score, filters=filters, **extra
         )
         if not retrieved:
             logger.info("No chunks passed the threshold; skipping the LLM call")
-            return self._result(question, NOT_FOUND, [], [], llm_called=False)
+            return self._result(question, NOT_FOUND, [], [], llm_called=False, analysis=analysis)
 
         passages = merge_adjacent_chunks(retrieved)
         messages = [{"role": "user", "content":
@@ -163,10 +174,11 @@ class RAGPipeline:
         return self._result(question, text, passages, retrieved, llm_called=True,
                             input_tokens=input_tokens, output_tokens=output_tokens,
                             stop_reason=response.stop_reason, calculations=calculations,
-                            error=error)
+                            error=error, analysis=analysis)
 
     def _result(self, question, text, passages, retrieved, llm_called, input_tokens=0,
-                output_tokens=0, stop_reason=None, calculations=None, error=None) -> dict:
+                output_tokens=0, stop_reason=None, calculations=None, error=None,
+                analysis=None) -> dict:
         calculations = calculations or []
         computed = set()
         for calc in calculations:
@@ -185,6 +197,8 @@ class RAGPipeline:
             "sources": source_list(text, passages),
             "citation_check": check_citations(text, passages, computed),
             "calculations": calculations,
+            "analysis": {"reasons": analysis["reasons"], "unknown_company": analysis["unknown_company"]}
+                        if analysis else None,
             "passages": passages,
             "retrieved": retrieved,
             "llm_called": llm_called,

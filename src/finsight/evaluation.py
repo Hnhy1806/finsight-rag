@@ -43,6 +43,8 @@ def evaluate_one(rag, item: dict) -> dict:
         "found": result["found"],
         "retrieved_pages": [r["page"] for r in result["retrieved"]],
         "retrieved_chunk_ids": [r.get("chunk_id") for r in result["retrieved"]],
+        "filter_reasons": (result.get("analysis") or {}).get("reasons", []),
+        "filtered_chunks": sum(bool(r.get("filtered")) for r in result["retrieved"]),
         "retrieved_scores": [round(r["score"], 4) for r in result["retrieved"] if "score" in r],
         "retrieval_hit": hit_rank is not None if answerable else None,
         "hit_rank": hit_rank,

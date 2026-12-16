@@ -241,3 +241,80 @@ Run files: `results/20261215_1830_tables_before.jsonl`,
 `results/20261215_1831_tables_after.jsonl`,
 `results/20261215_1832_v1_with_tables.jsonl`; judgments in
 `judgments_v1_tables.csv`.
+
+---
+
+# Phase 14: metadata filtering
+
+## What was added
+
+- **`query_analysis.py`** reads a question and proposes metadata filters,
+  each with a human-readable reason that is stored in the result.
+- **`Retriever.retrieve(..., fallback=True)`** applies the filter first. If
+  fewer than `top_k` chunks pass it, the remaining slots are filled from the
+  unfiltered search, so a filter can narrow retrieval but never empty it.
+  Every result records whether it passed the filter (`filtered`).
+- **`RAGPipeline(analyzer=...)`** runs the analyzer only when the caller gave
+  no explicit filters. Explicit filters always win.
+
+## Metadata audit
+
+Before writing rules, the chunk metadata was checked: every chunk has
+`company`, `year` and `document`, and most chunks also have `part` and
+`item` from the cleaned page headers. With one document, `company` and `year` have
+only one value each, so `item` is the only field that can narrow retrieval
+today.
+
+## The rule set, kept deliberately small
+
+| Rule | Filter | Why |
+|---|---|---|
+| Question mentions risk / threat / uncertainty | `item` contains "1A" (Risk Factors) | Risk questions should cite the risk factors, not neighbouring sections that use similar words |
+| Question asks about a financial result of a company that is not in the index (e.g. "Apple's revenue") | none: answer "not found" without retrieval or an LLM call | The documents cannot answer it, so spending tokens is pointless |
+
+Two rules were considered and rejected:
+
+- **A year filter.** "Revenue in 2025" does not mean "the FY2025 report":
+  the FY2026 10-K reports FY2025 figures as the comparison year. Filtering by
+  document year would remove the right evidence.
+- **A "financial statements" section filter.** Answers to financial questions
+  are spread across MD&A (Item 7), the statements (Item 8) and the notes, so a
+  section filter would cut recall.
+
+The company check is narrow on purpose: it only fires when a known company
+name is followed by a financial noun (revenue, earnings, margin, ...). A first
+version flagged any possessive company name, which was too broad: a question
+such as "What is OpenAI's role in Microsoft's AI strategy?" is about
+Microsoft and should still be answered.
+
+## Results
+
+The analyzer changed 5 of the 41 questions (31 in v1 + 10 table questions).
+The other 36 run exactly as before. The 5 affected questions were re-run.
+
+| Question | Pages before | Pages after | Effect |
+|---|---|---|---|
+| risk_01 (AI risks) | 21, 21, 21, 21, 27 | identical | none: already all Item 1A |
+| risk_02 (cybersecurity) | 29, 30, 30, 19, 29 | 19, 19, 18, 18, 20 | Item 1C (cybersecurity *management*) chunks replaced by Item 1A risk chunks; first expected page moved from rank 4 to rank 1 |
+| risk_03 (AI infrastructure) | 15, 15, 21, 34, 16 | 15, 15, 21, 16, 16 | MD&A chunk (p. 34) replaced by a risk-factor chunk |
+| risk_04 (supply chain) | 23, 22, 22, 23, 22 | identical | none |
+| una_03 (Apple revenue) | 5 chunks retrieved, LLM refused | no retrieval, no LLM call | same correct refusal at $0 |
+
+All four risk answers remained correct, and all citations were valid. No
+question got worse.
+
+## Honest scope
+
+- **The gain is small with one document.** Filtering helped in one clear
+  case (risk_02), where two sections share vocabulary but answer different
+  questions. Where retrieval was already good, it changed nothing.
+- **The fallback was not exercised on real data.** Every filtered question
+  found 5 chunks inside Item 1A. The fallback is covered by unit tests only.
+- **The main value is groundwork.** Once several companies and years are
+  indexed (Phase 18), company and year filters will matter much more, and
+  the fallback will be tested for real.
+- **Rule-based analysis is brittle.** It only knows the words it was given
+  ("risk", a fixed company list). Query rewriting (Phase 17) or an LLM-based
+  analyzer could replace it later, and would need the same evaluation.
+
+Run file: `results/20261215_2300_filters_affected.jsonl`.
