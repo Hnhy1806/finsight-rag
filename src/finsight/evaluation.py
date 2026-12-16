@@ -124,3 +124,68 @@ def summarize_by_type(rows: list[dict], judgments: dict[str, str] | None = None)
         for label in JUDGMENTS:
             summary[label] = df.groupby("type")["judgment"].apply(lambda s, lab=label: (s == lab).sum())
     return summary.round(3)
+
+# --- Retrieval-only evaluation (Phase 15): no LLM, no API cost ---
+
+def evaluate_retrieval(retriever, items: list[dict], mode: str, top_k: int = 5,
+                       min_score: float | None = None, analyzer=None) -> list[dict]:
+    """Retrieve for every answerable question the way the pipeline would, and record the hit rank.
+
+    Questions without expected pages (unanswerable) are skipped: retrieval metrics
+    need a right answer to look for. With an analyzer, its filters are applied with
+    fallback, and questions it refuses (unknown company) are skipped too.
+    """
+    rows = []
+    for item in items:
+        if not item["expected_pages"]:
+            continue
+        analysis = analyzer(item["question"]) if analyzer else None
+        if analysis and analysis["unknown_company"]:
+            continue
+        filters = analysis["filters"] if analysis else None
+        retrieved = retriever.retrieve(item["question"], top_k=top_k, min_score=min_score,
+                                       filters=filters, fallback=bool(filters), mode=mode)
+        hit_rank = first_hit_rank(item["expected_pages"], retrieved)
+        rows.append({
+            "id": item["id"],
+            "type": item["type"],
+            "mode": mode,
+            "expected_pages": item["expected_pages"],
+            "retrieved_pages": [r["page"] for r in retrieved],
+            "retrieved_chunk_ids": [r["chunk_id"] for r in retrieved],
+            "hit": hit_rank is not None,
+            "hit_rank": hit_rank,
+        })
+    return rows
+
+
+def retrieval_metrics(rows: list[dict]) -> pd.DataFrame:
+    """Hit@k and MRR per mode.
+
+    Hit@k: share of questions with at least one expected page in the top k.
+    MRR (mean reciprocal rank): average of 1 / rank of the first expected page,
+    counting 0 for a miss. 1.0 means the right page is always ranked first.
+    """
+    df = pd.DataFrame(rows)
+    df["reciprocal_rank"] = df["hit_rank"].map(lambda r: 1 / r if pd.notna(r) else 0.0)
+    return df.groupby("mode", sort=False).agg(
+        n=("id", "count"),
+        hit_at_k=("hit", "mean"),
+        mrr=("reciprocal_rank", "mean"),
+    ).round(3)
+
+
+def compare_modes(rows: list[dict], base: str, other: str) -> pd.DataFrame:
+    """Questions whose hit rank differs between two modes, for inspection."""
+    df = pd.DataFrame(rows)
+    a = df[df["mode"] == base].set_index("id")
+    b = df[df["mode"] == other].set_index("id")
+    out = pd.DataFrame({
+        "type": a["type"],
+        f"{base}_rank": a["hit_rank"],
+        f"{other}_rank": b["hit_rank"],
+        f"{base}_pages": a["retrieved_pages"],
+        f"{other}_pages": b["retrieved_pages"],
+    })
+    changed = out[f"{base}_rank"].fillna(99) != out[f"{other}_rank"].fillna(99)
+    return out[changed]

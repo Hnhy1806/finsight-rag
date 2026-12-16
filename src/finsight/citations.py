@@ -7,9 +7,18 @@ import re
 CITATION_RE = re.compile(r"\[\s*pp?\.\s*[^\]]*\]")
 # Numbers as financial text writes them: 41%, $182.9, 182,935, (1,875), 17.95
 NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
-SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])\s+|\n+")
+# A sentence ends at . ! ? followed by space, except after the abbreviations
+# "p." and "pp." ("inputs from p. 38 for both years" is one sentence).
+SENTENCE_SPLIT_RE = re.compile(r"(?<=[.!?])(?<!\bp\.)(?<!\bpp\.)\s+|\n+")
 # SEC form names contain digits but are not figures: "10-K", "10-Q", "8-K"
 FORM_NAME_RE = re.compile(r"\b\d+-[KQ]\b")
+# Page references written in prose, outside brackets: "from p. 38", "pages 50 and 51"
+PROSE_PAGE_RE = re.compile(r"\b(?:pages?|pp?\.)\s*\d+(?:\s*(?:,|and|-|–)\s*\d+)*", re.IGNORECASE)
+# The day in a date is a label, not a figure: "June 30, 2026" -> "June , 2026"
+DATE_DAY_RE = re.compile(r"\b(January|February|March|April|May|June|July|August|September|"
+                         r"October|November|December)\s+\d{1,2}\b")
+# "$331.8 billion": lets a rounded billions figure match the millions figure on the page
+BILLION_RE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*billion", re.IGNORECASE)
 
 
 def cited_pages(text: str) -> list[int]:
@@ -25,7 +34,10 @@ def cited_pages(text: str) -> list[int]:
 def _numbers(text: str) -> set[float]:
     """Numeric values in text, ignoring formatting ($, commas, %), lone single digits and years."""
     values = set()
-    for token in NUMBER_RE.findall(FORM_NAME_RE.sub("", text)):
+    text = FORM_NAME_RE.sub("", text)
+    text = PROSE_PAGE_RE.sub("", text)
+    text = DATE_DAY_RE.sub(r"\1", text)
+    for token in NUMBER_RE.findall(text):
         token = token.rstrip(",")      # "2026," at a clause break: the comma is punctuation
         cleaned = token.replace(",", "")
         if len(cleaned) == 1:          # list markers, "Item 7", etc.
@@ -39,6 +51,24 @@ def _numbers(text: str) -> set[float]:
 def numbers_in(text: str) -> set[float]:
     """Public wrapper: the numeric values in a text, as the checks compare them."""
     return _numbers(text)
+
+
+def rounds_from_millions(value: float, decimals: int, evidence: set[float]) -> bool:
+    """True if `value` (in billions) is a figure in millions from the page, rounded.
+
+    "$331.8 billion" matches 331,839 (millions) because 331,839 / 1,000 rounds to 331.8.
+    """
+    tolerance = 0.5 * 10 ** -decimals + 1e-9
+    return any(abs(e / 1000 - value) <= tolerance for e in evidence)
+
+
+def _billion_figures(text: str) -> dict[float, int]:
+    """Numbers written before "billion", with their number of decimal places."""
+    figures = {}
+    for token in BILLION_RE.findall(text):
+        cleaned = token.replace(",", "")
+        figures[float(cleaned)] = len(cleaned.split(".")[1]) if "." in cleaned else 0
+    return figures
 
 
 def split_sentences(answer: str) -> list[str]:
@@ -106,7 +136,10 @@ def check_citations(answer: str, passages: list[dict], computed: set[float] | No
         if not valid_pages:            # already reported as invalid_pages
             continue
         evidence = _numbers(" ".join(page_text[pg] for pg in valid_pages))
+        billions = _billion_figures(sentence)
         for number in sorted(numbers - evidence):
+            if number in billions and rounds_from_millions(number, billions[number], evidence):
+                continue
             unsupported.append({"sentence": sentence, "number": number, "pages": sentence_pages})
 
     missing = not pages and NOT_FOUND not in answer

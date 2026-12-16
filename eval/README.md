@@ -318,3 +318,115 @@ question got worse.
   analyzer could replace it later, and would need the same evaluation.
 
 Run file: `results/20261215_2300_filters_affected.jsonl`.
+
+---
+
+# Phase 15: hybrid search (BM25 + vector)
+
+## What was added
+
+- **`lexical.py`**: BM25 keyword search written from the formula (term
+  frequency with saturation, inverse document frequency, length
+  normalisation), a tokenizer that keeps numbers and codes such as "10-k",
+  "1a" and "245,122" whole, and reciprocal rank fusion (RRF).
+- **`Retriever(mode="vector" | "bm25" | "hybrid")`**: in hybrid mode the top 20
+  chunks from each method are merged with RRF (score = sum of 1 / (60 + rank)),
+  and the top 5 are kept. Each result records `vector_rank`, `bm25_rank`,
+  `bm25_score` and `rrf_score`, so you can see which method found a chunk.
+- **Retrieval-only evaluation** (`evaluate_retrieval`, `retrieval_metrics`,
+  `compare_modes`): Hit@5 and MRR without calling the LLM, so retrieval can be
+  compared for free before paying for answers.
+
+## Design decisions
+
+- **Fuse by rank, not by score.** Cosine scores run from 0 to 1 and BM25 scores
+  from 0 to about 20 here, so averaging them is meaningless. RRF only uses ranks.
+- **The 0.65 threshold applies to the vector side only.** It is a cosine
+  threshold, calibrated on vector scores in Phase 8. Applying it to keyword
+  matches would remove exactly the chunks hybrid search is meant to add: the
+  cash flow row for tab_02 matched the question's words but had cosine 0.643.
+  Consequence: hybrid retrieval almost never returns nothing, so refusing
+  unanswerable questions depends entirely on the prompt (re-tested below).
+- **BM25 written by hand**, about 40 lines, tested against a hand-calculated
+  score. No new dependency.
+
+## Retrieval results (35 answerable questions, no API cost)
+
+Same settings as the pipeline: top 5, threshold 0.65, Phase 14 analyzer filters.
+
+| Mode | Hit@5 | MRR |
+|---|---|---|
+| Vector (before) | 0.886 (31/35) | 0.677 |
+| BM25 only | 0.914 (32/35) | 0.730 |
+| **Hybrid** | **0.943 (33/35)** | **0.750** |
+
+The two methods fail on different questions, which is why the combination
+beats both:
+
+| Missed by | Questions |
+|---|---|
+| Vector | fact_03, exp_01, cmp_02, tab_02 |
+| BM25 | exp_02, seg_04, mh_04 |
+| Hybrid | exp_02, tab_02 |
+
+Beyond the 3 new hits, the first correct page moved up to rank 1 for fact_05,
+exp_04, cmp_04, seg_02 and tab_03 (from rank 4-5) and mh_01 (from rank 2).
+Six questions slipped by one or more ranks but stayed hits.
+
+**Why hybrid still loses some chunks.** RRF rewards chunks found by both
+methods. A chunk found by only one method needs a very high rank there to
+survive. exp_02 lost p. 37 (vector rank 2) because "operating expenses"
+appears on many pages and BM25 did not rank it. tab_02's cash flow row was
+BM25 rank 4 but below the cosine threshold, so it had only one RRF
+contribution.
+
+## Answer results (all 41 questions, Claude Haiku 5.5, $0.028)
+
+Judged by hand against the ground truth (`judgments_v1_hybrid.csv`).
+
+| | Phase 13 (vector) | Phase 15 (hybrid) |
+|---|---|---|
+| Original 25 answerable | 20 correct, 1 partial, 4 wrong | **22 correct, 1 partial, 2 wrong** |
+| Table questions | 9/10 | 9/10 |
+| Unanswerable refused | 6/6 | **6/6** |
+
+- **Fixed:** fact_03 (cash from operations, the crowding regression from
+  Phase 13) and cmp_02 (operating income change). exp_04 (effective tax rate)
+  improved from partial to correct.
+- **Worse:** exp_02 (why operating expenses increased) went from correct to
+  partial: without p. 37 the answer covers sales and marketing and G&A, says
+  honestly that the total is not explained, and misses the main drivers.
+- **Still wrong:** seg_01, mh_04 and tab_02. All three are refusals, not
+  invented answers. mh_04 and tab_02 need "capital expenditures" to match
+  "additions to property and equipment", which is a target for query
+  rewriting (Phase 17).
+- **Refusals held at 6/6** even though hybrid retrieval always hands Claude
+  5 keyword-matched chunks.
+
+## Citation checker false alarms found in this run
+
+4 of 41 answers were flagged as invalid; all 4 are checker errors, not
+citation errors:
+
+- "inputs from p. 38" written in prose: the sentence splitter treats "p." as a
+  sentence end, so "38." looks like an unsupported number (cmp_04, mh_01).
+- The day in "June 30, 2026" is flagged as an unsupported number (tab_10).
+- "$331.8 billion" as a rounded form of $331,839 million is not recognised
+  outside calculator results (fact_01).
+
+All four were fixed in `citations.py` (each with a test). Re-checking the
+saved answers of this run with the fixed checker, without calling the LLM
+again: **41/41 citations valid**, and no other answer changed status.
+
+## Honest scope
+
+- The gain is 2 questions out of 35 on retrieval and 2 out of 25 on answers.
+  It is consistent across both measurements, but the set is small.
+- Hit@5 is measured at page level: a hit means an expected page was
+  retrieved, not necessarily the chunk with the answer (seg_01 and mh_04 are
+  hits whose answers are wrong).
+- RRF parameters (20 candidates per method, k = 60) were not tuned.
+
+Run files: `results/20261215_2353_retrieval_modes.jsonl` (retrieval, three
+modes), `results/20261216_1132_hybrid_all.jsonl` (answers); judgments in
+`judgments_v1_hybrid.csv`.

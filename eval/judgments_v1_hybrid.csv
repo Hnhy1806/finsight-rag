@@ -1,0 +1,183 @@
+id,type,question,ground_truth,answer,previous_judgment,suggested,judgment,comment
+fact_01,fact,What was Microsoft's total revenue in fiscal year 2026?,"$331,839 million (about $331.8 billion)","Microsoft's total revenue in fiscal year 2026 was $331,839 million (about $331.8 billion) [p. 85]. The same figure appears in the income summary as Revenue of $331,839 for 2026 [p. 37] and in the segment table as Total Revenue of $331,839 [p. 38].",correct,correct,correct,
+fact_02,fact,What was diluted earnings per share in fiscal year 2025?,$13.64 ,Diluted earnings per share in fiscal year 2025 was **$13.64**. [p. 62] The income statement shows the same figure. [p. 50] No calculation was needed.,correct,correct,correct,
+fact_03,fact,How much net cash did Microsoft generate from operations in fiscal year 2026?,"$182,935 million (about $182.9 billion)","Microsoft generated $182,935 million in net cash from operations in fiscal year 2026 (year ended June 30, 2026). [p. 53]
+
+Supporting points:
+- The cash flow statement reports ""Net cash from operations"" of 182,935 for 2026, compared with 136,162 for 2025 and 118,548 for 2024, all in millions. [p. 53]
+- No calculation was needed, so no growth rate or ratio is given here.",wrong,correct,correct,
+fact_04,fact,How much did Microsoft spend on research and development in fiscal year 2026?,"$35,562 million","Microsoft spent **$35,562 million** on research and development in fiscal year 2026 [p. 40]. The same table shows $32,488 million for fiscal year 2025 [p. 40].",correct,correct,correct,
+fact_05,fact,"How many full-time employees did Microsoft have as of June 30, 2026?","Approximately 223,000 (121,000 in the U.S. and 102,000 internationally)","Microsoft had approximately 223,000 full-time employees as of June 30, 2026, of which 121,000 were in the U.S. and 102,000 were international [p. 9].
+
+Of these, 89,000 worked in operations, 77,000 in product research and development, 43,000 in sales and marketing, and 14,000 in general and administration [p. 9].",correct,correct,correct,
+exp_01,explanation,Why did Microsoft's revenue increase in fiscal year 2026?,"Revenue increased $50.1 billion or 18%, driven by growth in Microsoft Cloud","Microsoft's FY2026 revenue rose $50.1 billion, or 18%, driven by growth in Microsoft Cloud, Azure within Intelligent Cloud, and Microsoft 365 Commercial cloud within Productivity and Business Processes [p. 37].
+
+Supporting points:
+
+- **Microsoft Cloud:** Revenue increased 27% to $214.4 billion [p. 34]. Microsoft Cloud revenue was $214.4 billion in FY2026 versus $168.9 billion in FY2025 [p. 85].
+- **Azure and other cloud services:** Revenue increased 41% [p. 34].
+- **Microsoft 365 Commercial:** Cloud revenue increased 17% [p. 34]. Growth in revenue per user was driven by Microsoft 365 Copilot and Microsoft 365 E5, and seats grew 6% [p. 38].
+- **Productivity and Business Processes:** Revenue increased $19.2 billion, or 16% [p. 38].
+- **Other segments:** Windows OEM and Devices revenue decreased slightly, and XBOX content and services revenue decreased 5% [p. 34].",correct,correct,correct,
+exp_02,explanation,Why did operating expenses increase in fiscal year 2026?,"Up $4.9 billion or 7%, driven by investments in R&D compute capacity, AI talent and data, XBOX impairment and related expenses, investments in commercial sales, and higher Copilot advertising","The sources give reasons for two expense lines, not for total operating expenses.
+
+- **Total operating expenses:** Rose 7%, from $65,365 million to $70,228 million [p. 38]. The sources do not explain this total increase.
+- **Sales and marketing:** Increased $1.1 billion, or 4%, ""driven by investments in commercial sales and higher Copilot advertising expenses"" [p. 40].
+- **General and administrative:** Increased $733 million, or 10%, ""driven by higher legal expenses and gains on divestitures in the prior period"" [p. 41].
+
+Interpretation: Sales and marketing and general and administrative are only part of total operating expenses. The sources do not show how much of the $4,863 million total increase each line accounts for, so they do not fully explain the total.",correct,partial,partial,
+exp_03,explanation,Why did cash from operations increase in fiscal year 2026?,"Up $46.8 billion to $182.9 billion, mainly from more cash received from customers and less cash paid for income taxes, partly offset by more cash paid to suppliers","Cash from operations rose mainly because of higher cash received from customers and lower cash paid for income taxes, partly offset by higher cash paid to suppliers. It increased $46.8 billion to $182.9 billion for fiscal year 2026 [p. 43].",correct,correct,correct,
+exp_04,explanation,Why did Microsoft's effective tax rate change in fiscal year 2026?,"It rose to 19% from 18%, mainly due to changes in the mix of earnings and tax expenses between the U.S. and foreign countries","Microsoft's effective tax rate rose in fiscal 2026 mainly because of changes in the mix of its earnings and tax expenses between the U.S. and foreign countries. The rate was 19% in FY2026, up from 18% in FY2025 [p. 41]. The 10-K gives the same explanation for the FY2026 vs. FY2025 change [p. 75].
+
+Supporting points:
+- The 10-K says the lower-than-statutory rate comes mainly from earnings taxed at lower rates in foreign jurisdictions, through its foreign regional operations center in Ireland [p. 41]. That center generated 81% of foreign income before tax in FY2026 and 81% in FY2025 [p. 75].
+- For FY2026, other reconciling items, net consisted mainly of excess tax benefits from stock-based compensation, tax law changes, and changes in valuation allowances [p. 75].
+- The FY2026 reconciliation table lists the Ireland statutory rate difference at (2.6)% and foreign tax credits at (5.5)% [p. 74]. The table does not show a per-item breakdown of the year-over-year change.
+
+Interpretation: The sources do not quantify how much of the 1-point increase came from the shift in U.S. versus foreign earnings mix, so the individual drivers of the change cannot be sized from these documents.",partial,correct,correct,
+cmp_01,comparison,How did total revenue in fiscal year 2026 compare with fiscal year 2025?,"$331,839 million vs $281,724 million, up $50.1 billion or 18%","Total revenue rose about 18% in fiscal year 2026. It was $331,839 million in FY2026, up from $281,724 million in FY2025 [p. 38]. The source itself reports the change as 18% [p. 38].
+
+Calculation: (331,839 − 281,724) / 281,724 × 100 = 17.79%, which rounds to 18% (inputs from p. 38).",correct,correct,correct,
+cmp_02,comparison,How did operating income change between fiscal year 2025 and fiscal year 2026?,"$155,237 million vs $128,528 million, up $26.7 billion or 21%","Operating income rose about 21%, from $128,528 million in fiscal year 2025 to $155,237 million in fiscal year 2026 [p. 37]. The filing reports the change as 21% [p. 37].
+
+- **Calculation:** growth rate = (155,237 − 128,528) / 128,528 × 100 ≈ 20.8%, which rounds to 21%. Inputs: $155,237 million (FY2026, p. 37) and $128,528 million (FY2025, p. 37).
+- **Dollar change:** 155,237 − 128,528 = $26,709 million. Inputs: p. 37 for both values.
+- **Context:** Revenue grew 18% over the same period, from $281,724 million to $331,839 million [p. 37].
+
+Interpretation: Operating income grew faster than revenue, which suggests margin expansion over the year. The sources do not state the cause of the operating income increase.",wrong,correct,correct,
+cmp_03,comparison,How did net income in fiscal year 2026 compare with fiscal year 2025?,"$133,749 million vs $101,832 million, up 31%","Net income rose in fiscal year 2026. It was $133,749 million, up from $101,832 million in fiscal year 2025 [p. 51]. That is an increase of 31.34%.
+
+Formula: (133,749 − 101,832) / 101,832 × 100 = 31.34%. Inputs: net income FY2026 of 133,749 million [p. 51] and net income FY2025 of 101,832 million [p. 51].
+
+Net income is the first line of the comprehensive income statement, and total comprehensive income also rose, from $104,075 million to $133,812 million [p. 51].",correct,correct,correct,
+cmp_04,comparison,How did diluted earnings per share change from fiscal year 2025 to fiscal year 2026?,$13.64 in FY2025 vs $17.95 in FY2026,"Diluted EPS rose by $4.31, or about 32%, from $13.64 in FY2025 to $17.95 in FY2026 [p. 37].
+
+- **Calculation:** Difference = 17.95 − 13.64 = $4.31 per share. Growth rate = (17.95 − 13.64) / 13.64 × 100 = 31.60%, which the 10-K reports as 32% [p. 37]. Both inputs are from p. 37.
+- **Share count:** Diluted common stock equivalents were 7,453 million in 2026 versus 7,465 million in 2025 [p. 62], so the increase came from higher earnings, not a larger share count.
+- **Net income:** Net income rose from $101,832 million to $133,749 million, a 31% increase [p. 37].
+- **Non-GAAP view:** Adjusted diluted EPS, which excludes net gains and losses from OpenAI investments, rose from $14.13 to $17.28, a 22% increase [p. 37; p. 42].
+- **OpenAI effect:** Net gains from OpenAI investments were $(0.67) per diluted share in 2026 and $0.49 (a loss) in 2025 [p. 42].
+
+Interpretation: Because the OpenAI gain in 2026 was excluded from adjusted EPS, the GAAP growth rate (32%) is higher than the adjusted growth rate (22%). Much of the reported GAAP increase therefore reflects investment gains rather than only operating performance.",correct,correct,correct,
+risk_01,risk,What risks did management identify related to AI?,"Issues in developing, deploying and using AI (e.g. flawed models or data, harmful outputs, misuse) may cause reputational or competitive harm or liability","Management identified several AI-related risks, mainly reputational, competitive, and legal harm from flawed or misused AI systems [p. 21].
+
+- **Model and data quality:** AI models and training methods may be flawed. Datasets may be overbroad, insufficient, or contain biased or inaccurate information [p. 21].
+- **Harmful outputs:** AI-generated content may be offensive, illegal, inaccurate, or otherwise harmful [p. 21].
+- **Deployment practices:** Ineffective AI development or deployment, by Microsoft or others, could impair acceptance of AI, harm individuals, customers, or society, or cause products not to work as intended [p. 21].
+- **Human oversight:** Human review or other oversight may be required, including for agentic AI systems that can take actions autonomously [p. 21].
+- **User dependence:** Companion or highly personalized AI may lead to harmful over-reliance or dependence [p. 21].
+- **Children and adolescents:** Emotionally engaging AI systems may present distinct risks for children and adolescents, and non-compliance could bring enhanced regulatory oversight, liability, fines, or penalties [p. 21].
+- **Customer misuse:** Customers control deployment and may use AI in high-risk scenarios or inappropriately [p. 21].
+- **Legal and regulatory exposure:** Risks may stem from AI capabilities, intellectual property, data privacy, product liability, and other claims. They could lead to legal liability, regulatory action, litigation, or brand, reputational, or competitive harm. The evolving regulatory landscape, with new laws emerging, compounds these risks [p. 21].
+
+Separately, the supply risk section notes that demand for AI products and services is growing and that shortages of semiconductors, networking equipment, power systems, and cooling equipment have affected datacenter capacity [p. 22]. That is a supply-chain risk rather than an AI-specific risk.",correct,correct,correct,
+risk_02,risk,What cybersecurity risks does Microsoft describe?,"Cyberattacks and security vulnerabilities could lead to reduced revenue, increased costs, liability claims, or harm to reputation or competitive position","Microsoft describes cybersecurity risks in several areas:
+
+- **Regulatory and compliance costs:** Cybersecurity laws may raise the cost of developing, implementing, or securing its products and services. Compliance obligations are uncertain, which may lead to added operational costs or regulatory enforcement actions [p. 25].
+- **Supply chain compromise:** Malicious actors have exploited the supply chain, including through malware in software updates, compromised supplier or open-source code, accounts, or hardware. Incidents at third parties can affect Microsoft even when its own systems are not directly compromised [p. 18].
+- **Insider and third-party threats:** Employees or third parties may intentionally compromise security or reveal confidential information. Some jurisdictions may compel such parties to act against Microsoft's interests, which could limit its recourse. Access controls may also lag, for example when passwords are not rotated or employee access is not removed on time [p. 18].
+- **Evolving threats outpacing defenses:** Threats may outpace the development and effectiveness of security products, controls, and industry standards, so security measures may be insufficient against new threats [p. 19].
+- **Customer capability and default settings:** Customers vary widely in technical sophistication and may lack the resources to adopt strong cybersecurity practices. Some customers may have limited ability to review or reset security defaults [p. 19].
+- **Customer impact and limited visibility:** Cyberattacks can affect customers even when Microsoft's production services are not compromised. Microsoft may not be able to detect the existence or extent of attacks for all customers, especially with on-premises software such as Exchange Server [p. 19].
+
+Microsoft states that these events could cause reputational harm, loss of revenue, increased costs, or otherwise adversely affect its business, financial condition, and results of operations [p. 19].",correct,correct,correct,
+risk_03,risk,What risks come from Microsoft's large investments in AI infrastructure?,Substantial and increasing capital expenditures made ahead of fully developed revenue streams; the revenue may not be realized in the expected timeframes or at expected levels,"Microsoft's AI infrastructure investments carry risks in four main areas: demand, returns, cost, and capacity execution.
+
+- **Demand and asset impairment:** Demand for cloud and AI products is hard to forecast. Overestimating demand can leave infrastructure underutilized and lead to asset impairments on the balance sheet, while demand above available capacity limits the company's ability to meet customer needs on time [p. 16].
+- **Returns:** Returns depend on customer demand for Azure AI workloads, the ability to price services high enough to recover costs, competitive pricing, and the pace of AI adoption. Customers may shift AI workloads to competing platforms or on-premises deployments, and if adoption is slower than expected, Microsoft may not realize the expected returns [p. 15].
+- **Cost and margins:** AI cost structure is uncertain, including model training and inference costs, component availability and pricing, and energy costs. If costs stay elevated or AI pricing falls through competition or commoditization, margins, financial condition, and results could be adversely affected [p. 16].
+- **Competition and operating costs:** Competitive pressure may reduce sales volumes or prices, or raise operating costs such as R&D, marketing, and sales incentives [p. 15]. The investments are being made at significant scale and on an accelerated basis, and they depend on evolving demand, technology, competition, and regulation [p. 15].
+- **Infrastructure build-out:** Expansion requires permitted, buildable land, predictable and affordable energy, networking supplies, and servers including GPUs [p. 22]. Power availability, reliability, and cost are critical to datacenter operation and expansion [p. 22]. Infrastructure in some geographies carries higher safety and reliability risks, and maintaining and expanding it globally is expensive and complex [p. 22].
+
+Interpretation: The main tension is between building capacity ahead of demand, which risks underutilization and impairments, and falling short of demand, which risks losing customers.",correct,correct,correct,
+risk_04,risk,What supply chain or datacenter capacity risks does Microsoft mention?,"Component shortages, inadequate datacenter capacity, and supply chain disruptions (also affecting XBOX consoles and Surface devices) could raise costs or limit delivery","Microsoft's FY2026 10-K names supply shortages, power constraints, dependence on third-party providers, and trade and regulatory restrictions as risks to its supply chain and datacenter capacity.
+
+**Supply chain risks**
+- Component shortages, excess or obsolete inventory, and price reductions causing inventory adjustments have increased, and may increase, its cost of revenue [p. 23].
+- Hardware such as XBOX consoles and Surface devices faces supply chain challenges and disruptions, resulting in shortages [p. 23].
+- There are limited suppliers for certain critical device and datacenter components, and those items are in short supply [p. 22].
+- Microsoft has experienced, and may continue to experience, shortages of semiconductors, networking equipment, power systems, cooling equipment, and other key components [p. 22].
+- Competitors use some of the same suppliers and materials, which affects price and availability [p. 22].
+- Export controls, import controls, and supply chain regulations may affect the availability of goods or lead to additional regulatory scrutiny [p. 24].
+
+**Datacenter capacity risks**
+- Outages, disruptions, or capacity constraints may occur if Microsoft fails to maintain and operate adequate infrastructure or secure the resources needed to support it [p. 23].
+- The cost or availability of power, networking supplies, servers, graphics processing units, and other components could be affected by supply chain and energy issues, environmental regulations, and geopolitical disruptions [p. 23].
+- Power risks include limited availability, delays in obtaining power connections, outages, and higher energy costs. These could restrict Microsoft's ability to develop or expand datacenter capacity [p. 22].
+- Microsoft relies on third-party providers, including colocation facilities, leased datacenters, and cloud infrastructure providers. Their service interruptions, capacity constraints, physical damage, or cybersecurity incidents could disrupt its operations [p. 23].
+- Microsoft says it is expanding datacenter locations and server capacity to meet growing demand for AI products and services [p. 22].
+
+**Geopolitical and trade risks**
+- Geopolitical instability and changing U.S. Administration priorities create an unpredictable trade landscape [p. 24].",correct,correct,correct,
+seg_01,segment,Which business segment had the highest revenue growth in fiscal year 2026?,"Intelligent Cloud, up $31.5 billion or 30% ($137,791 million vs $106,265 million)",I could not find evidence for this in the available documents.,wrong,wrong,wrong,
+seg_02,segment,How much did Azure revenue grow in fiscal year 2026?,Azure and other cloud services revenue increased 41%,"Azure and other cloud services revenue increased 41% in fiscal year 2026 [p. 34]. The source gives only the percentage, not the dollar amount.",correct,correct,correct,
+seg_03,segment,How did More Personal Computing revenue change in fiscal year 2026?,"Decreased $597 million or 1% ($54,052 million vs $54,649 million)","More Personal Computing revenue fell about 1% in fiscal year 2026. It went from $54,649 million in 2025 to $54,052 million in 2026, a decrease the filing reports as (1)% [p. 38].
+
+Calculation: (54,052 − 54,649) / 54,649 × 100 = −1.09%, using the 2026 figure [p. 38] and the 2025 figure [p. 38].
+
+Interpretation: The decline is small in dollar terms (about $597 million), and it is the only one of the three segments whose revenue fell. Productivity and Business Processes and the total both grew, so the segment was a drag on overall growth. The sources do not explain the cause of the decline.",correct,correct,correct,
+seg_04,segment,How much did LinkedIn revenue grow in fiscal year 2026?,"Up $2.0 billion or 11%, with growth across all lines of business","LinkedIn revenue grew 11% in fiscal year 2026 [p. 34].
+
+Supporting points:
+- The 10-K reports LinkedIn revenue of $19,817 million in 2026 versus $17,812 million in 2025 [p. 85].
+- Growth rate calculated as (19,817 − 17,812) / 17,812 × 100 = 11.26%, rounded to 11% [p. 85]. This matches the 11% stated in the filing [p. 34].",correct,correct,correct,
+mh_01,multi_hop,How did revenue and operating expenses together affect operating income in fiscal year 2026?,"Revenue grew $50.1 billion (18%) while operating expenses grew only $4.9 billion (7%), so operating income rose $26.7 billion (21%), faster than revenue","**Direct answer:** Revenue growth was the main driver of higher operating income in FY2026. Operating expenses rose too, but by much less, so they reduced the gain only modestly. Operating income rose by $26,709 million.
+
+**Supporting figures (in millions, total company):**
+- Revenue rose from 281,724 to 331,839 [p. 38]. Change: 331,839 − 281,724 = **+50,115** (formula: a − b; inputs from p. 38 for both years).
+- Operating expenses rose from 65,365 to 70,228 [p. 38]. Change: 70,228 − 65,365 = **+4,863** (inputs from p. 38 for both years). This reduces operating income.
+- Operating income rose from 128,528 to 155,237 [p. 38; also p. 84]. Change: 155,237 − 128,528 = **+26,709** (inputs from p. 38 for both years).
+- Cost of revenue also rose, from 87,831 to 106,374 [p. 38]. Change: 106,374 − 87,831 = **+18,543** (inputs from p. 38 for both years). This is a further reduction, which the question did not ask about directly.
+
+**Reconciliation:** +50,115 (revenue) − 18,543 (cost of revenue) − 4,863 (operating expenses) = +26,709 (operating income). This ties to the reported change.
+
+**Interpretation:** Revenue growth of about $50.1 billion more than covered the combined $23.4 billion increase in cost of revenue and operating expenses. Operating expenses grew more slowly than revenue, so the operating margin likely improved, though the sources do not state a margin figure.",correct,correct,correct,
+mh_02,multi_hop,What was Microsoft's operating margin in fiscal year 2026?,"About 46.8% ($155,237 million / $331,839 million); not stated directly","Microsoft's FY2026 operating margin was about 46.8%.
+
+Formula: operating income ÷ revenue × 100 = 155,237 ÷ 331,839 × 100 = 46.78%, which rounds to 46.8%.
+
+- Operating income FY2026: 155,237 (in millions) [p. 37]
+- Revenue FY2026: 331,839 (in millions) [p. 37]
+
+Interpretation: Operating margin is my own calculation from the reported figures; the source does not state a margin percentage directly.",correct,correct,correct,
+mh_03,multi_hop,What share of Microsoft's total revenue came from Microsoft Cloud in fiscal year 2026?,About 64.6% ($214.4 billion / $331.8 billion); not stated directly,"**Answer:** About 64.6% of Microsoft's FY2026 total revenue came from Microsoft Cloud.
+
+- Microsoft Cloud revenue was $214.4 billion in fiscal year 2026 [p. 85]. The same figure appears on [p. 34].
+- Total revenue was $331,839 million in fiscal year 2026 [p. 85].
+- Formula: Microsoft Cloud revenue ÷ total revenue × 100 = 214.4 billion ÷ 331,839 million × 100 = 64.61%. The calculation tool converted the billions to millions before dividing, so the result is 64.61%, which I report as 64.6%.
+
+Interpretation: Microsoft Cloud is a large majority of total revenue. The source does not state this share, so it is my calculation from the two reported figures.",correct,correct,correct,
+mh_04,multi_hop,Were Microsoft's capital expenditures larger than its cash from operations in fiscal year 2026?,"No: additions to property and equipment were $115,948 million vs net cash from operations of $182,935 million",I could not find evidence for this in the available documents.,wrong,wrong,wrong,
+tab_01,table,What was diluted earnings per share in fiscal year 2024?,$11.80 ,"Diluted earnings per share for fiscal year 2024 was **$11.80** [p. 50]. The per-share calculation on page 62 confirms this figure: net income available to common shareholders of 88,136 million divided by 7,469 million diluted shares [p. 62].
+
+Page 70 shows a different 2024 diluted EPS of 11.82, but that table is tied to a transaction that ""had been consummated on July 1, 2022,"" so it appears to be pro forma rather than reported figures [p. 70].",correct,correct,correct,
+tab_02,table,How much did Microsoft spend on additions to property and equipment in fiscal year 2025?,"$64,551 million",I could not find evidence for this in the available documents.,wrong,wrong,wrong,
+tab_03,table,How much did Microsoft pay in common stock cash dividends in fiscal year 2025?,"$24,082 million","Microsoft paid **$24,082 million** in common stock cash dividends in fiscal year 2025 [p. 53].
+
+The cash flow statement lists ""Common stock cash dividends paid"" as (24,082) for 2025 [p. 53]. The stockholders' equity statement shows a different figure, a $24,677 million reduction to retained earnings for common stock cash dividends in 2025 [p. 54]. That line reflects dividends declared rather than paid in cash, so the cash flow figure answers this question.",correct,correct,correct,
+tab_04,table,What was Intelligent Cloud operating income in fiscal year 2024?,"$37,813 million","Intelligent Cloud operating income in fiscal year 2024 was $37,813 million [p. 84].
+
+The source table lists three years in the order 2026, 2025, 2024, and the Intelligent Cloud operating income row reads $56,972, $44,589, $37,813 [p. 84]. No calculation was needed.",correct,correct,correct,
+tab_05,table,What was Microsoft's provision for income taxes in fiscal year 2026?,"$32,185 million","Microsoft's provision for income taxes in fiscal year 2026 was $32,185 million [p. 50; p. 73].
+
+- The income statement reports the provision as 32,185 in millions for 2026 [p. 50].
+- Note 11 reports the same 32,185 total for 2026, made up of current taxes of 17,761 and deferred taxes of 14,424 [p. 73].",correct,correct,correct,
+tab_06,table,What was LinkedIn revenue in fiscal year 2024?,"$16,372 million","LinkedIn revenue in fiscal year 2024 was $16,372 million [p. 85].",correct,correct,correct,
+tab_07,table,How much cash and cash equivalents did Microsoft have at the end of fiscal year 2026?,"$20,935 million","Microsoft had $20,935 million in cash and cash equivalents at the end of fiscal year 2026 (June 30, 2026) [p. 52]. The cash flow statement reports the same end-of-period balance of $20,935 million [p. 53].
+
+No calculation was needed, so no derived figures are shown.",correct,correct,correct,
+tab_08,table,How did stock-based compensation expense change from fiscal year 2024 to fiscal year 2026?,"$10,734 million in FY2024 to $12,405 million in FY2026","Stock-based compensation expense rose from $10,734 million in fiscal year 2024 to $12,405 million in fiscal year 2026, an increase of $1,671 million, or about 15.6% [p. 81].
+
+- **Stock-based compensation expense:** FY2024 = 10,734; FY2026 = 12,405 (in millions) [p. 81].
+- **Difference:** 12,405 − 10,734 = 1,671 million [p. 81].
+- **Growth rate:** (12,405 − 10,734) / 10,734 × 100 = 15.57%, shown as about 15.6% [p. 81].
+- **Context:** Fiscal year 2025 expense was 11,974 million, so the increase occurred in both years [p. 81].
+
+Interpretation: The expense grew in each year over this period, with the larger step in FY2026 (about 3.6% over FY2025) than in FY2025 (about 11.5% over FY2024).",correct,correct,correct,
+tab_09,table,How much revenue came from customers in the United States in fiscal year 2025?,"$144,546 million","Microsoft's U.S. revenue in fiscal year 2025 was $144,546 million [p. 84]. This is the ""United States"" line in the geographic revenue table, which is labeled ""(In millions)"" for the year ended June 30, 2025 [p. 84]. The table notes that the U.S. figure includes billings to OEMs and certain multinational organizations [p. 84].",correct,correct,correct,
+tab_10,table,"What was Microsoft's total unearned revenue at June 30, 2026?","$75,712 million","Microsoft's total unearned revenue at June 30, 2026 was **$75,712 million** [p. 77]. The same total appears in the expected-recognition table as of June 30, 2026 [p. 44].
+
+Supporting detail from Note 12, by segment, for 2026 (in millions) [p. 77]:
+- Productivity and Business Processes: 57,936
+- Intelligent Cloud: 14,942
+- More Personal Computing: 2,834",correct,correct,correct,

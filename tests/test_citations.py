@@ -136,3 +136,33 @@ def test_year_followed_by_a_comma_is_not_checked():
     answer = "R&D was $35,562 million in fiscal year 2026, up from $32,488 million in 2025. [p. 40]"
     check = check_citations(answer, passages)
     assert check["unsupported_numbers"] == [] and check["valid"]
+
+
+# --- false alarms found in the Phase 15 run ---
+
+def test_prose_page_reference_is_not_a_figure_or_a_sentence_end():
+    passages = [passage(38, "Revenue\n331,839\n281,724")]
+    answer = "Change: 331,839 - 281,724 = 50,115 (inputs from p. 38 for both years). [p. 38]"
+    assert len(split_sentences(answer)) == 1
+    check = check_citations(answer, passages, computed={50115.0})
+    assert check["unsupported_numbers"] == [] and check["valid"]
+
+
+def test_prose_page_reference_at_end_of_sentence():
+    passages = [passage(37, "Diluted earnings per share\n17.95\n13.64")]
+    answer = "Diluted EPS rose from $13.64 to $17.95 [p. 37]. Both inputs are from p. 37."
+    assert check_citations(answer, passages)["valid"]
+
+
+def test_day_in_a_date_is_not_a_figure():
+    passages = [passage(77, "Total unearned revenue\n75,712")]
+    answer = "Total unearned revenue at June 30, 2026 was $75,712 million [p. 77]."
+    assert check_citations(answer, passages)["valid"]
+
+
+def test_billions_rounded_from_millions_are_supported():
+    passages = [passage(85, "Total\n331,839\n281,724")]
+    good = "Revenue was $331,839 million (about $331.8 billion) [p. 85]."
+    assert check_citations(good, passages)["valid"]
+    wrong = "Revenue was about $335.8 billion [p. 85]."     # no page figure rounds to this
+    assert not check_citations(wrong, passages)["valid"]

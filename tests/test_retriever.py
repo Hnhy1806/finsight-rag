@@ -101,3 +101,53 @@ def test_fallback_fills_free_places_from_unfiltered_search(retriever):
     assert all(not r["filtered"] for r in results[1:])
     assert {r["chunk_id"] for r in results[1:]} <= {"a", "b"}       # the revenue chunks
     assert [r["rank"] for r in results] == [1, 2, 3]
+
+
+# --- keyword and hybrid modes (Phase 15) ---
+
+def test_invalid_mode_rejected(retriever):
+    with pytest.raises(ValueError):
+        retriever.retrieve("revenue", mode="magic")
+    with pytest.raises(ValueError):
+        Retriever(retriever.model, retriever.store, mode="magic")
+
+
+def test_bm25_finds_a_word_the_embedding_model_ignores(retriever):
+    # FakeModel has no direction for "segment", so vector search can't tell chunks apart.
+    results = retriever.retrieve("segment", top_k=1, mode="bm25")
+    assert [r["chunk_id"] for r in results] == ["b"]
+
+
+def test_hybrid_results_show_both_ranks(retriever):
+    results = retriever.retrieve("cash from operations", top_k=3, mode="hybrid")
+    top = results[0]
+    assert top["chunk_id"] == "d"                   # first in both lists
+    assert top["vector_rank"] == 1 and top["bm25_rank"] == 1
+    assert top["rrf_score"] > results[1]["rrf_score"]
+    assert top["score"] == pytest.approx(1.0, abs=1e-3)   # score stays the cosine similarity
+
+
+def test_min_score_only_applies_to_the_vector_side(retriever):
+    # No chunk reaches cosine 0.99, but chunk e contains the words "trading policy".
+    assert retriever.retrieve("trading policy", min_score=0.99) == []
+    results = retriever.retrieve("trading policy", top_k=3, min_score=0.99, mode="hybrid")
+    assert [r["chunk_id"] for r in results] == ["e"]
+    assert results[0]["vector_rank"] is None
+
+
+def test_filters_apply_in_hybrid_mode(retriever):
+    results = retriever.retrieve("revenue risk cash", top_k=5, mode="hybrid",
+                                 filters={"item": "Item 7"})
+    assert {r["chunk_id"] for r in results} == {"a", "b"}
+    assert all(r["filtered"] for r in results)
+
+
+def test_default_mode_comes_from_constructor(retriever):
+    hybrid = Retriever(retriever.model, retriever.store, mode="hybrid")
+    assert "rrf_score" in hybrid.retrieve("revenue", top_k=1)[0]
+    assert "rrf_score" not in retriever.retrieve("revenue", top_k=1)[0]
+
+
+def test_results_table_shows_keyword_columns_in_hybrid_mode(retriever):
+    table = results_table(retriever.retrieve("cash", top_k=2, mode="hybrid"))
+    assert {"bm25", "vec_rank", "bm25_rank"} <= set(table.columns)

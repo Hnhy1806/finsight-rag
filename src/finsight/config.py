@@ -20,6 +20,11 @@ ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
 # The ranges overlap, so this does NOT detect unanswerable questions; the prompt does.
 RETRIEVAL_MIN_SCORE = 0.65
 
+# Retrieval mode for the project: "vector", "bm25" or "hybrid".
+# Hybrid won in Phase 15: Hit@5 0.886 -> 0.943, 20 -> 22 of 25 answers correct.
+# The Retriever class itself still defaults to "vector", so older notebooks reproduce.
+RETRIEVAL_MODE = "hybrid"
+
 # LLM settings. Switch models here only.
 LLM_MODEL = "claude-haiku-5-5"            # or "claude-sonnet-5-5"
 LLM_TEMPERATURE: float | None = None

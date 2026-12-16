@@ -3,8 +3,8 @@ import pandas as pd
 import pytest
 
 from finsight.evaluation import (
-    evaluate_one, first_hit_rank, judgment_sheet, load_eval_set, load_judgments,
-    run_eval, save_results, summarize_by_type,
+    compare_modes, evaluate_one, evaluate_retrieval, first_hit_rank, judgment_sheet,
+    load_eval_set, load_judgments, retrieval_metrics, run_eval, save_results, summarize_by_type,
 )
 from finsight.rag_pipeline import NOT_FOUND
 
@@ -103,3 +103,48 @@ def test_results_keep_retrieved_chunk_ids_and_scores():
     row = evaluate_one(RAG, ITEMS[0])
     assert row["retrieved_chunk_ids"] == ["DOC_p038_c00", "DOC_p050_c00", "DOC_p085_c00"]
     assert row["retrieved_scores"] == [0.79, 0.78, 0.77]
+
+
+# --- retrieval-only evaluation (Phase 15) ---
+
+class FakeRetriever:
+    """Returns fixed pages per (question, mode) and records the calls."""
+    PAGES = {("Revenue?", "vector"): [38, 50, 85], ("Revenue?", "hybrid"): [50, 38, 85],
+             ("Azure growth?", "vector"): [38, 39, 85], ("Azure growth?", "hybrid"): [39, 34, 85]}
+
+    def __init__(self):
+        self.calls = []
+
+    def retrieve(self, question, mode, **kwargs):
+        self.calls.append((question, mode, kwargs))
+        return [{"page": p, "rank": i, "chunk_id": f"DOC_p{p:03d}_c00"}
+                for i, p in enumerate(self.PAGES[(question, mode)], start=1)]
+
+
+def test_evaluate_retrieval_skips_unanswerable_questions():
+    retriever = FakeRetriever()
+    rows = evaluate_retrieval(retriever, ITEMS, mode="vector")
+    assert [r["id"] for r in rows] == ["fact_01", "seg_02"]
+    assert [r["hit_rank"] for r in rows] == [2, None]
+    assert all(q != "Apple revenue?" for q, _, _ in retriever.calls)
+
+
+def test_evaluate_retrieval_uses_analyzer_filters_with_fallback():
+    retriever = FakeRetriever()
+    analyzer = lambda q: {"filters": {"item": "Item 7"}, "reasons": ["x"], "unknown_company": None}
+    evaluate_retrieval(retriever, ITEMS[:1], mode="vector", analyzer=analyzer)
+    _, _, kwargs = retriever.calls[0]
+    assert kwargs["filters"] == {"item": "Item 7"} and kwargs["fallback"] is True
+
+
+def test_retrieval_metrics_and_mode_comparison():
+    retriever = FakeRetriever()
+    rows = (evaluate_retrieval(retriever, ITEMS, mode="vector")
+            + evaluate_retrieval(retriever, ITEMS, mode="hybrid"))
+    metrics = retrieval_metrics(rows)
+    assert metrics.loc["vector", "hit_at_k"] == 0.5
+    assert metrics.loc["vector", "mrr"] == pytest.approx((1 / 2 + 0) / 2)
+    assert metrics.loc["hybrid", "hit_at_k"] == 1.0
+    assert metrics.loc["hybrid", "mrr"] == pytest.approx((1 + 1 / 2) / 2)
+    changed = compare_modes(rows, "vector", "hybrid")
+    assert list(changed.index) == ["fact_01", "seg_02"]
