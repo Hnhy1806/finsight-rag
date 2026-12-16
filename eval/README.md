@@ -430,3 +430,104 @@ again: **41/41 citations valid**, and no other answer changed status.
 Run files: `results/20261215_2353_retrieval_modes.jsonl` (retrieval, three
 modes), `results/20261216_1132_hybrid_all.jsonl` (answers); judgments in
 `judgments_v1_hybrid.csv`.
+
+---
+
+# Phase 16: reranking with cross-encoders
+
+## What was added
+
+- **`reranker.py`**: `rerank()` scores every (question, chunk) pair with a
+  cross-encoder and re-sorts the chunks, keeping the old position as
+  `retrieval_rank`. `RerankingRetriever` wraps the hybrid retriever with the
+  same `retrieve()` interface: it asks for the top 20, the reranker keeps the
+  best 5. Filters, fallback, threshold and mode pass through unchanged, so the
+  RAG pipeline needed no change.
+- **Retrieval evaluation** now records seconds per question and can label
+  setups (`hybrid+bge`), because a reranker's main cost is time.
+
+Retriever vs reranker: the retriever scores each chunk without reading it
+together with the question (embeddings are computed in advance; BM25 counts
+words; RRF only merges ranks). It is fast but rough. A cross-encoder reads
+question and chunk as one input, which is more accurate but too slow for all
+553 chunks, so it only re-sorts the retriever's top 20.
+
+Two models were compared:
+
+| Name | Model | Size |
+|---|---|---|
+| MiniLM | `cross-encoder/ms-marco-MiniLM-L-6-v2` | ~90 MB |
+| bge | `BAAI/bge-reranker-base` | ~1.1 GB |
+
+## The ceiling
+
+Hybrid retrieval puts an expected page in the **top 20 for all 35** answerable
+questions (Hit@20 = 1.0). Every top-5 miss was retrieved but ranked too low,
+so a perfect reranker could in principle fix all of them.
+
+## Retrieval results (top 5, 35 answerable questions, no API cost)
+
+| Setup | Hit@5 | MRR | Seconds per question |
+|---|---|---|---|
+| Hybrid (Phase 15) | 0.943 | 0.750 | 0.016 |
+| Hybrid + MiniLM | 0.857 | 0.672 | 0.19 |
+| Hybrid + bge | 0.943 | 0.723 | 1.07 |
+
+- **MiniLM made retrieval worse**: it lost 3 hits (risk_03, tab_03, tab_08)
+  and gained none. Two of the three are table questions (table hit rate
+  0.90 -> 0.70). MiniLM is trained on web search passages (MS MARCO), and table
+  rows such as "Revenue | 331,839 | 281,724" do not look like web text. For
+  "Why did operating expenses increase?" it ranked a foreign-exchange chunk
+  first. It was not tested further.
+- **bge tied on Hit@5 but changed which pages come first.** It gained tab_02
+  (cash flow statement p. 53 at rank 1, a row whose cosine score was below the
+  threshold) and moved p. 37 to rank 1 for exp_01 and cmp_01-03. It lost
+  seg_04 and pushed some risk and segment pages down.
+- **Page-level Hit@5 undersells a reranker.** For exp_02 bge chose pp. 40-41,
+  which contain the details of the operating expense increase, but the label
+  lists only p. 37. For risk questions it chose other Item 1A pages. Narrow
+  page labels give no credit for different-but-relevant evidence, so the
+  answer run decided.
+
+## Answer results (all 41 questions, Claude Haiku 5.5, $0.027)
+
+Judged by hand against the ground truth (`judgments_v1_hybrid_bge.csv`).
+
+| | Hybrid (Phase 15) | Hybrid + bge |
+|---|---|---|
+| Original 25 answerable | 22 correct, 1 partial, 2 wrong | 22 correct, 1 partial, 2 wrong |
+| Table questions | 9/10 | **10/10** |
+| Unanswerable refused | 6/6 | 6/6 |
+| Citations valid (checker) | 41/41 | 40/41 |
+
+- **Fixed:** tab_02 (additions to property and equipment, FY2025: $64,551
+  million). This question failed in every earlier phase.
+- **exp_02 stayed partial, for a new reason.** It now gives the right drivers
+  (XBOX impairment, R&D compute capacity, AI talent and data), which were
+  missing in Phase 15, but opens with a wrong headline figure ("$940 million,
+  or 6%"; the total rose $4.9 billion or 7%). The $940 million is a real number
+  on the cited page, attached to the wrong line item, so the citation checker
+  cannot catch it. Only human judgment did.
+- **Still wrong:** seg_01 (does not name Intelligent Cloud) and mh_04 (refuses).
+- **The one flagged citation (exp_04)** is a misplaced citation, not an
+  invented number: a line cites p. 74 for an 18% figure that comes from p. 41.
+
+## Decision
+
+bge reranking answers one more question correctly (32/35 vs 31/35) without
+breaking refusals, at about 1 extra second per question. By the decision rule
+set before the run (adopt only if answers improve and refusals hold), it
+qualifies. The effect is one question, so it is small and could be noise on a
+set this size.
+
+## Honest scope
+
+- One question of difference on 35; a larger evaluation set (Phase 19) is
+  needed to confirm it.
+- Only top-20 candidates and two off-the-shelf models were tested; no
+  fine-tuning, no tuning of the candidate count.
+- Latency was measured on a laptop CPU with one thread (OMP_NUM_THREADS=1).
+
+Run files: `results/20261216_1546_rerank_retrieval.jsonl` (top-20 ceiling and
+three top-5 setups), `results/20261216_1557_hybrid_bge_all.jsonl` (answers);
+judgments in `judgments_v1_hybrid_bge.csv`.

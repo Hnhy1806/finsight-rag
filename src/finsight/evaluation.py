@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+import time
 from datetime import datetime
 from pathlib import Path
 
@@ -128,12 +129,15 @@ def summarize_by_type(rows: list[dict], judgments: dict[str, str] | None = None)
 # --- Retrieval-only evaluation (Phase 15): no LLM, no API cost ---
 
 def evaluate_retrieval(retriever, items: list[dict], mode: str, top_k: int = 5,
-                       min_score: float | None = None, analyzer=None) -> list[dict]:
+                       min_score: float | None = None, analyzer=None,
+                       label: str | None = None) -> list[dict]:
     """Retrieve for every answerable question the way the pipeline would, and record the hit rank.
 
     Questions without expected pages (unanswerable) are skipped: retrieval metrics
     need a right answer to look for. With an analyzer, its filters are applied with
     fallback, and questions it refuses (unknown company) are skipped too.
+    `label` names the setup in the results (default: the mode), e.g. "hybrid+minilm".
+    Each row records the retrieval time in seconds.
     """
     rows = []
     for item in items:
@@ -143,24 +147,27 @@ def evaluate_retrieval(retriever, items: list[dict], mode: str, top_k: int = 5,
         if analysis and analysis["unknown_company"]:
             continue
         filters = analysis["filters"] if analysis else None
+        start = time.perf_counter()
         retrieved = retriever.retrieve(item["question"], top_k=top_k, min_score=min_score,
                                        filters=filters, fallback=bool(filters), mode=mode)
+        seconds = time.perf_counter() - start
         hit_rank = first_hit_rank(item["expected_pages"], retrieved)
         rows.append({
             "id": item["id"],
             "type": item["type"],
-            "mode": mode,
+            "mode": label or mode,
             "expected_pages": item["expected_pages"],
             "retrieved_pages": [r["page"] for r in retrieved],
             "retrieved_chunk_ids": [r["chunk_id"] for r in retrieved],
             "hit": hit_rank is not None,
             "hit_rank": hit_rank,
+            "seconds": round(seconds, 4),
         })
     return rows
 
 
 def retrieval_metrics(rows: list[dict]) -> pd.DataFrame:
-    """Hit@k and MRR per mode.
+    """Hit@k, MRR and average retrieval time per mode.
 
     Hit@k: share of questions with at least one expected page in the top k.
     MRR (mean reciprocal rank): average of 1 / rank of the first expected page,
@@ -172,6 +179,7 @@ def retrieval_metrics(rows: list[dict]) -> pd.DataFrame:
         n=("id", "count"),
         hit_at_k=("hit", "mean"),
         mrr=("reciprocal_rank", "mean"),
+        avg_seconds=("seconds", "mean"),
     ).round(3)
 
 

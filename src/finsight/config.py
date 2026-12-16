@@ -25,6 +25,13 @@ RETRIEVAL_MIN_SCORE = 0.65
 # The Retriever class itself still defaults to "vector", so older notebooks reproduce.
 RETRIEVAL_MODE = "hybrid"
 
+# Reranking (Phase 16): the retriever returns RERANK_CANDIDATES chunks, a cross-encoder
+# re-sorts them, and the best top_k go to the LLM. bge won: 32/35 answers correct vs
+# 31/35 for hybrid alone, refusals 6/6, about 1 s extra per question on a laptop CPU.
+# Set RERANKER_MODEL = None to switch reranking off (faster, loses tab_02).
+RERANKER_MODEL: str | None = "BAAI/bge-reranker-base"
+RERANK_CANDIDATES = 20
+
 # LLM settings. Switch models here only.
 LLM_MODEL = "claude-haiku-5-5"            # or "claude-sonnet-5-5"
 LLM_TEMPERATURE: float | None = None

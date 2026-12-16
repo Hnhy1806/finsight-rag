@@ -148,3 +148,10 @@ def test_retrieval_metrics_and_mode_comparison():
     assert metrics.loc["hybrid", "mrr"] == pytest.approx((1 + 1 / 2) / 2)
     changed = compare_modes(rows, "vector", "hybrid")
     assert list(changed.index) == ["fact_01", "seg_02"]
+
+
+def test_retrieval_rows_have_label_and_timing():
+    rows = evaluate_retrieval(FakeRetriever(), ITEMS, mode="hybrid", label="hybrid+fake")
+    assert {r["mode"] for r in rows} == {"hybrid+fake"}
+    assert all(r["seconds"] >= 0 for r in rows)
+    assert "avg_seconds" in retrieval_metrics(rows).columns
