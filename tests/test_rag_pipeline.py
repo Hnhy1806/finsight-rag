@@ -244,3 +244,44 @@ def test_context_shows_fiscal_year_end_when_known():
          "company": "NVIDIA", "period_end": "2026-01-25"}
     context = format_context(merge_adjacent_chunks([c]))
     assert context.startswith("[Source 1 | NVDA FY2026 | NVIDIA 10-K, fiscal year ended January 25, 2026 | p. 40")
+
+
+# --- two companies (Phase 18) ---
+
+class CompanyRetriever:
+    """Returns chunks of the company in the filter (or of both without one)."""
+    def __init__(self):
+        self.calls = []
+
+    def retrieve(self, question, top_k, min_score, filters=None, **kwargs):
+        self.calls.append({"top_k": top_k, "filters": filters, **kwargs})
+        companies = [filters["company"]] if filters and "company" in filters else ["Microsoft", "NVIDIA"]
+        out = []
+        for name in companies:
+            doc = "MSFT_FY2026_10K.pdf" if name == "Microsoft" else "NVDA_FY2026_10K.pdf"
+            out += [{**chunk(30 + i, i, f"{name} text {i}", i + 1), "company": name, "document": doc}
+                    for i in range(top_k)]
+        return out[:top_k]
+
+
+def test_comparison_retrieves_each_company_separately_and_interleaves():
+    from finsight.query_analysis import make_analyzer
+    retriever = CompanyRetriever()
+    chunks = [{"company": "Microsoft"}, {"company": "NVIDIA"}]
+    pipeline = RAGPipeline(retriever, FakeClient("x [MSFT FY2026, p. 30]"), analyzer=make_analyzer(chunks),
+                           top_k_per_company=3)
+    result = pipeline.answer("Which company grew revenue faster?")
+    assert [c["filters"]["company"] for c in retriever.calls] == ["Microsoft", "NVIDIA"]
+    assert all(c["top_k"] == 3 for c in retriever.calls)
+    assert [r["company"] for r in result["retrieved"]] == ["Microsoft", "NVIDIA"] * 3
+    assert [r["rank"] for r in result["retrieved"]] == [1, 2, 3, 4, 5, 6]
+    assert result["analysis"]["comparison"] is True
+
+
+def test_chosen_company_limits_retrieval_even_without_a_name_in_the_question():
+    from finsight.query_analysis import make_analyzer
+    retriever = CompanyRetriever()
+    chunks = [{"company": "Microsoft"}, {"company": "NVIDIA"}]
+    pipeline = RAGPipeline(retriever, FakeClient(), analyzer=make_analyzer(chunks))
+    pipeline.answer("What was diluted EPS in fiscal year 2025?", company="Microsoft")
+    assert retriever.calls[0]["filters"] == {"company": "Microsoft"} and retriever.calls[0]["fallback"] is True

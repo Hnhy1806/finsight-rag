@@ -151,3 +151,18 @@ def test_default_mode_comes_from_constructor(retriever):
 def test_results_table_shows_keyword_columns_in_hybrid_mode(retriever):
     table = results_table(retriever.retrieve("cash", top_k=2, mode="hybrid"))
     assert {"bm25", "vec_rank", "bm25_rank"} <= set(table.columns)
+
+
+# --- the company filter is never relaxed (Phase 18) ---
+
+def test_fallback_keeps_the_company_filter():
+    model = FakeModel()
+    chunks = [{**c, "company": "Microsoft" if c["chunk_id"] in "ab" else "NVIDIA"} for c in CHUNKS]
+    store = VectorStore.build(embed_texts(model, [c["text"] for c in chunks]), chunks, "fake")
+    retriever = Retriever(model, store)
+    # Item 8 + Microsoft matches nothing: fill from Microsoft only, never from NVIDIA
+    results = retriever.retrieve("revenue", top_k=3, filters={"company": "Microsoft", "item": "Item 8"}, fallback=True)
+    assert {r["company"] for r in results} == {"Microsoft"} and len(results) == 2
+    # Only a company filter: nothing to relax, so no NVIDIA chunks either
+    results = retriever.retrieve("risk cash", top_k=5, filters={"company": "Microsoft"}, fallback=True)
+    assert {r["company"] for r in results} == {"Microsoft"}

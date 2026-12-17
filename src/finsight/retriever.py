@@ -17,6 +17,10 @@ logger = logging.getLogger(__name__)
 # or a function that returns True for values to keep.
 Filters = dict[str, Any]
 
+# Filters the fallback never drops: a question about one company must not be
+# answered with another company's evidence.
+HARD_FILTERS = ("company",)
+
 EXCLUDE_EXHIBITS: Filters = {"item": lambda item: not str(item).startswith("Exhibit")}
 
 # Retrieval score below which a chunk is treated as off-topic junk.
@@ -109,9 +113,12 @@ class Retriever:
         for r in results:
             r["filtered"] = bool(filters)
 
-        if fallback and filters and len(results) < top_k:
+        # The company is a hard constraint (Phase 18): the fallback relaxes the other
+        # filters (e.g. Item 1A) but never fills places with another company's chunks.
+        relaxed = {k: v for k, v in (filters or {}).items() if k in HARD_FILTERS} or None
+        if fallback and filters and relaxed != filters and len(results) < top_k:
             seen = {r["chunk_id"] for r in results}
-            for extra in self.retrieve(question, top_k, min_score, filters=None, mode=mode):
+            for extra in self.retrieve(question, top_k, min_score, filters=relaxed, mode=mode):
                 if len(results) >= top_k:
                     break
                 if extra["chunk_id"] not in seen:

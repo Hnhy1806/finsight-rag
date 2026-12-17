@@ -163,3 +163,21 @@ def test_answer_rows_do_not_carry_over_a_previous_rewrite():
     rag = FakeRAG({"Revenue?": ("Revenue was $331,839 million [p. 50].", [50])})
     rag.retriever = RetrieverWithRewrite()
     assert evaluate_one(rag, ITEMS[0])["rewrite"] is None
+
+
+# --- two reports (Phase 18) ---
+
+def test_expected_page_can_name_its_report():
+    from finsight.evaluation import first_hit_rank
+    retrieved = [{"page": 37, "rank": 1, "document": "MSFT_FY2026_10K.pdf", "fiscal_year": 2026},
+                 {"page": 37, "rank": 2, "document": "NVDA_FY2026_10K.pdf", "fiscal_year": 2026}]
+    assert first_hit_rank(["NVDA FY2026 p. 37"], retrieved) == 2
+    assert first_hit_rank([37], retrieved) == 1
+
+
+def test_attribution_checks_the_companies_cited():
+    from finsight.evaluation import cited_companies
+    result = {"passages": [{"document": "MSFT_FY2026_10K.pdf", "fiscal_year": 2026, "company": "Microsoft"},
+                           {"document": "NVDA_FY2026_10K.pdf", "fiscal_year": 2026, "company": "NVIDIA"}],
+              "citation_check": {"cited_sources": ["NVDA FY2026 p. 40", "NVDA FY2026 p. 51"]}}
+    assert cited_companies(result) == ["NVIDIA"]

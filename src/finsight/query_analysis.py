@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import re
 
+from finsight.config import DOCUMENTS
+
 # Section rules: (pattern in the question, item filter, reason shown in results)
 SECTION_RULES = [
     (re.compile(r"\brisks?\b|\bthreats?\b|\buncertaint", re.IGNORECASE),
@@ -31,10 +33,34 @@ OTHER_COMPANIES = (
 )
 
 
-def analyze(question: str, indexed_companies: set[str]) -> dict:
-    """Return suggested filters and the reasons for them.
+# Words that ask about several companies at once, even without naming them
+COMPARISON_RE = re.compile(
+    r"\b(both|each company|which company|which of the|compare[sd]?|comparison|versus|vs\.?|"
+    r"the two companies|between the companies|differ(ence)?s? between)\b", re.IGNORECASE)
 
-    {"filters": dict | None, "reasons": [str], "unknown_company": str | None}
+
+def named_companies(question: str, indexed_companies: set[str],
+                    aliases: dict[str, list[str]] | None = None) -> list[str]:
+    """Indexed companies the question names (by name or alias, any capitalisation)."""
+    found = []
+    for company in sorted(indexed_companies):
+        names = [company, *(aliases or {}).get(company, [])]
+        if any(re.search(rf"\b{re.escape(n)}\b", question, re.IGNORECASE) for n in names):
+            found.append(company)
+    return found
+
+
+def analyze(question: str, indexed_companies: set[str],
+            aliases: dict[str, list[str]] | None = None) -> dict:
+    """Return suggested filters, the companies asked about, and the reasons.
+
+    {"filters": dict | None, "reasons": [str], "unknown_company": str | None,
+     "companies": [str], "comparison": bool}
+
+    With several reports indexed (Phase 18):
+    - one company named          -> filter to that company
+    - two named, or "which company" / "both" / "compare" -> comparison: retrieve per company
+    - none named                 -> no company filter; the answer labels each fact
     """
     reasons: list[str] = []
     filters: dict = {}
@@ -58,10 +84,24 @@ def analyze(question: str, indexed_companies: set[str]) -> dict:
             filters["item"] = item_filter
             reasons.append(reason)
 
-    return {"filters": filters or None, "reasons": reasons, "unknown_company": unknown}
+    companies: list[str] = []
+    comparison = False
+    if len(indexed_companies) > 1 and not unknown:
+        companies = named_companies(question, indexed_companies, aliases)
+        if len(companies) >= 2 or (COMPARISON_RE.search(question) and len(companies) != 1):
+            companies = companies if len(companies) >= 2 else sorted(indexed_companies)
+            comparison = True
+            reasons.append(f"comparison -> retrieve separately for {', '.join(companies)}")
+        elif len(companies) == 1:
+            filters["company"] = companies[0]
+            reasons.append(f"names {companies[0]} -> {companies[0]}'s report only")
+
+    return {"filters": filters or None, "reasons": reasons, "unknown_company": unknown,
+            "companies": companies, "comparison": comparison}
 
 
-def make_analyzer(chunks: list[dict]):
-    """An analyzer bound to the companies actually present in the index."""
+def make_analyzer(chunks: list[dict], documents: list[dict] = DOCUMENTS):
+    """An analyzer bound to the companies actually present in the index (and their aliases)."""
     companies = {c["company"] for c in chunks if c.get("company")}
-    return lambda question: analyze(question, companies)
+    aliases = {d["company"]: d.get("aliases", []) for d in documents}
+    return lambda question: analyze(question, companies, aliases)

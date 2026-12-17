@@ -47,3 +47,43 @@ def test_indexed_company_is_never_unknown_whatever_its_spelling():
     for question in ["What was NVIDIA's revenue?", "What was Nvidia's revenue?"]:
         assert analyze(question, {"Microsoft", "NVIDIA"})["unknown_company"] is None
     assert analyze("What was Apple's revenue?", {"Microsoft", "NVIDIA"})["unknown_company"] == "Apple"
+
+
+# --- two companies indexed (Phase 18) ---
+
+BOTH = {"Microsoft", "NVIDIA"}
+ALIASES = {"Microsoft": ["MSFT"], "NVIDIA": ["NVDA"]}
+
+
+def test_one_named_company_becomes_a_company_filter():
+    result = analyze("What was Nvidia's revenue in fiscal 2026?", BOTH, ALIASES)
+    assert result["filters"] == {"company": "NVIDIA"} and not result["comparison"]
+    assert analyze("MSFT capex?", BOTH, ALIASES)["filters"] == {"company": "Microsoft"}
+
+
+def test_two_named_companies_or_comparison_words_mean_per_company_retrieval():
+    for question in ["Did Microsoft or NVIDIA grow revenue faster?",
+                     "Which company had the higher operating margin?",
+                     "What risks do both companies mention?"]:
+        result = analyze(question, BOTH, ALIASES)
+        assert result["comparison"] and result["companies"] == ["Microsoft", "NVIDIA"], question
+        assert "company" not in (result["filters"] or {})
+
+
+def test_risk_comparison_keeps_the_section_filter():
+    result = analyze("What risks do both companies mention?", BOTH, ALIASES)
+    assert result["filters"]["item"]("Item 1A")
+
+
+def test_no_company_named_searches_both_reports():
+    result = analyze("What was diluted earnings per share in fiscal year 2025?", BOTH, ALIASES)
+    assert result["filters"] is None and not result["comparison"] and result["companies"] == []
+
+
+def test_comparing_one_company_with_itself_is_not_a_company_comparison():
+    result = analyze("Compare Microsoft's revenue in 2025 vs 2026", BOTH, ALIASES)
+    assert result["filters"] == {"company": "Microsoft"} and not result["comparison"]
+
+
+def test_with_one_report_there_is_no_company_filter():
+    assert analyze("What was Microsoft's revenue?", {"Microsoft"})["filters"] is None

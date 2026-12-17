@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import logging
+from itertools import zip_longest
 
 from finsight.calculator import CALCULATE_TOOL, run_calculation, supported_forms
 from finsight.citations import check_citations, source_code, source_list
@@ -121,7 +122,7 @@ class RAGPipeline:
 
     def __init__(self, retriever, client, model: str = LLM_MODEL, top_k: int = 5,
                  min_score: float | None = RETRIEVAL_MIN_SCORE, max_tokens: int = LLM_MAX_TOKENS,
-                 temperature: float | None = LLM_TEMPERATURE, analyzer=None):
+                 temperature: float | None = LLM_TEMPERATURE, analyzer=None, top_k_per_company: int = 4):
         self.retriever = retriever
         self.client = client
         self.model = model
@@ -130,21 +131,38 @@ class RAGPipeline:
         self.max_tokens = max_tokens
         self.temperature = temperature
         self.analyzer = analyzer      # optional: question -> suggested filters (query_analysis)
+        self.top_k_per_company = top_k_per_company   # comparisons: chunks per company
 
-    def answer(self, question: str, filters: dict | None = None) -> dict:
+    def answer(self, question: str, filters: dict | None = None, company: str | None = None) -> dict:
+        """Answer one question.
+
+        `company` is a choice made outside the question (the app's company picker, or an
+        evaluation of one company's questions): retrieval is limited to that company.
+        """
         analysis = self.analyzer(question) if self.analyzer and filters is None else None
         if analysis and analysis["unknown_company"]:
             logger.info("Question is about %s, which is not indexed; skipping retrieval and the LLM",
                         analysis["unknown_company"])
             return self._result(question, NOT_FOUND, [], [], llm_called=False, analysis=analysis)
 
-        extra = {}
-        if analysis:
-            filters = analysis["filters"]
-            extra["fallback"] = True          # a wrong filter must not remove the answer
-        retrieved = self.retriever.retrieve(
-            question, top_k=self.top_k, min_score=self.min_score, filters=filters, **extra
-        )
+        if company:
+            if analysis:
+                analysis = {**analysis, "filters": {**(analysis["filters"] or {}), "company": company},
+                            "companies": [company], "comparison": False,
+                            "reasons": [*analysis["reasons"], f"company chosen: {company}"]}
+            else:
+                filters = {**(filters or {}), "company": company}
+
+        if analysis and analysis.get("comparison"):
+            retrieved = self._retrieve_per_company(question, analysis)
+        else:
+            extra = {}
+            if analysis:
+                filters = analysis["filters"]
+                extra["fallback"] = True          # a wrong filter must not remove the answer
+            retrieved = self.retriever.retrieve(
+                question, top_k=self.top_k, min_score=self.min_score, filters=filters, **extra
+            )
         if not retrieved:
             logger.info("No chunks passed the threshold; skipping the LLM call")
             return self._result(question, NOT_FOUND, [], [], llm_called=False, analysis=analysis)
@@ -190,6 +208,31 @@ class RAGPipeline:
                             stop_reason=response.stop_reason, calculations=calculations,
                             error=error, analysis=analysis)
 
+    def _retrieve_per_company(self, question: str, analysis: dict) -> list[dict]:
+        """Comparison questions: the same retrieval run once per company, then interleaved.
+
+        Each company gets `top_k_per_company` chunks, so one company's evidence can never
+        crowd out the other's. If a section filter (e.g. Item 1A) leaves a company with
+        too few chunks, the rest come from that company's whole report, never from the
+        other company.
+        """
+        section = {k: v for k, v in (analysis["filters"] or {}).items() if k != "company"}
+        per_company = []
+        for name in analysis["companies"]:
+            found = self.retriever.retrieve(question, top_k=self.top_k_per_company, min_score=self.min_score,
+                                            filters={**section, "company": name})
+            if section and len(found) < self.top_k_per_company:
+                seen = {r["chunk_id"] for r in found}
+                for extra in self.retriever.retrieve(question, top_k=self.top_k_per_company,
+                                                     min_score=self.min_score, filters={"company": name}):
+                    if len(found) < self.top_k_per_company and extra["chunk_id"] not in seen:
+                        found.append({**extra, "filtered": False})
+            per_company.append(found)
+        merged = [chunk for group in zip_longest(*per_company) for chunk in group if chunk is not None]
+        for rank, chunk in enumerate(merged, start=1):
+            chunk["rank"] = rank        # interleaved: best of each company first
+        return merged
+
     def _result(self, question, text, passages, retrieved, llm_called, input_tokens=0,
                 output_tokens=0, stop_reason=None, calculations=None, error=None,
                 analysis=None) -> dict:
@@ -211,7 +254,8 @@ class RAGPipeline:
             "sources": source_list(text, passages),
             "citation_check": check_citations(text, passages, computed),
             "calculations": calculations,
-            "analysis": {"reasons": analysis["reasons"], "unknown_company": analysis["unknown_company"]}
+            "analysis": {"reasons": analysis["reasons"], "unknown_company": analysis["unknown_company"],
+                         "companies": analysis.get("companies", []), "comparison": analysis.get("comparison", False)}
                         if analysis else None,
             "passages": passages,
             "retrieved": retrieved,

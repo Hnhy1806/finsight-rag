@@ -660,3 +660,108 @@ Run files: `results/20261216_1758_rewrite_retrieval.jsonl` (retrieval, three
 setups; rw_09 recomputed above with the corrected label),
 `results/20261216_1753_answers_{none,glossary,llm}.jsonl` (answers);
 judgments in `judgments_rewrite.csv`.
+
+---
+
+# Phase 18: a second report and cross-company comparison
+
+## 18a: indexing NVIDIA's 10-K
+
+NVIDIA's FY2026 10-K (93 pages, fiscal year ended **January 25, 2026**) was
+added to Microsoft's (fiscal year ended **June 30, 2026**). Both say "fiscal
+2026", but the periods are about five months apart.
+
+What did not generalise from Microsoft's layout, and the fixes:
+
+- **Section labels.** Microsoft prints "PART II / Item 7 / 37" at the top of
+  every page; NVIDIA prints a "Table of Contents" link at the top and the page
+  number at the bottom, with no Item. Unchanged, every NVIDIA page would have
+  had no Item and the Item 1A risk filter would silently find nothing. The
+  cleaner now also follows the section headings in the text ("Item 1A. Risk
+  Factors"), carries the Item from page to page, and labels chunks after a
+  mid-page heading with the new Item. It ignores the table of contents and
+  references such as "see Item 15". Result: 0 pages without an Item in either
+  report. NVIDIA puts its financial statements under Item 15, not Item 8.
+- **Tables.** NVIDIA's column headers are dates ("Jan 25, 2026"), the table
+  finder leaves the header row outside the table, and "67" and "%" sit in
+  separate cells. All three are handled; NVIDIA has 44 table chunks.
+- **Microsoft unchanged.** Re-running Microsoft's PDF through the new code
+  gives identical pages and text chunks; the table fixes add 3 Microsoft table
+  chunks.
+
+**Citations name the report**: `[MSFT FY2026, p. 37]`, `[NVDA FY2026, p. 40]`.
+Every number must appear on the cited page *of the cited report*, so a real
+NVIDIA figure cited to a Microsoft page is flagged. With two reports a
+page-only citation is ambiguous and invalid. The calculator takes a source
+code per input, and prompt rule 7 asks for the company on every fact and each
+company's fiscal year end in comparisons.
+
+## 18b: company-aware retrieval
+
+| Question | Retrieval |
+|---|---|
+| names one company ("Nvidia's revenue", "MSFT capex") | that company's report only |
+| names both, or "which company" / "both" / "compare" | the full pipeline once per company, 4 chunks each, interleaved |
+| names none | both reports; the answer labels each fact |
+
+Section filters combine with this: "What risks do both companies mention?"
+gets Item 1A *and* per-company retrieval.
+
+**Bug found in the run and fixed:** the Phase 14 fallback filled empty places
+from an unfiltered search, which with two reports means either company. For
+"goodwill?" with Microsoft chosen, NVIDIA chunks filled the places and the
+answer gave NVIDIA's goodwill. The company filter is now a hard constraint:
+the fallback may relax a section filter, never the company.
+
+## Results
+
+**New question set** (`questions_multi.jsonl`, 13 questions; 4 questions
+written by Kat): NVIDIA-only facts, comparisons, fiscal periods, a judgment
+question and an unanswerable one. Judged by hand (`judgments_multi.csv`).
+
+| | Result |
+|---|---|
+| Answerable (12) | **10 correct**, 1 partial, 1 wrong |
+| Unanswerable (1) | refused |
+| Attribution (answers citing exactly the companies asked about) | **11/11** answered |
+| Citations valid | 13/13 |
+
+- The analyzer classified all 13 questions as intended, including unnamed
+  comparisons ("which company has higher revenue?").
+- Comparison answers gave both fiscal year ends; operating margins were
+  calculated with the calculator for both companies.
+- **Partial:** mc_03 (NVIDIA export-control risks) misses the $4.5 billion H20
+  charge, which is in Item 1 and so excluded by the risk filter.
+- **Wrong:** mc_11 "which company has higher investment in AI?" was refused.
+  Safe, but the evidence exists as separate measures (Microsoft's $115.9
+  billion of additions to property and equipment, NVIDIA's $17.5 billion of
+  ecosystem investments and R&D); no single "AI investment" figure exists.
+
+**Regression** (the 51 Microsoft questions on the combined store, Microsoft
+chosen, $0.045): pages, status or citations changed for 18 answerable
+questions, which were re-judged; the rest keep their Phase 17 judgments.
+
+| | Phase 17 (one report) | Phase 18 (two reports) |
+|---|---|---|
+| Answerable (44) | 39 correct | **38 correct**, 2 partial, 4 wrong |
+| Unanswerable refused | 7/7 | 7/7 |
+
+The one change is seg_01 (highest segment growth), back to a refusal because
+the segment table (p. 84) was not retrieved. It was correct only in the Phase
+17 LLM-rewriting run: its result depends on which queries the LLM rewriter
+produces, which vary between runs. Adding NVIDIA did not otherwise change any
+Microsoft answer's correctness.
+
+## Honest scope
+
+- Two companies and 13 new questions. Company detection is rule-based (names
+  and tickers in `config.DOCUMENTS`); a third company needs its aliases added.
+- Comparisons use 8 chunks (4 per company); a comparison of three companies
+  would need a larger context or fewer chunks each.
+- Fiscal periods are stated, not aligned: the system does not convert NVIDIA's
+  year to a calendar year.
+
+Run files: `results/20261216_2020_multi.jsonl` (new set),
+`results/20261216_2018_regression_msft.jsonl` and
+`results/20261216_2023_regression_msft_fixed.jsonl` (regression, before and
+after the fallback fix); judgments in `judgments_multi.csv`.

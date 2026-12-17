@@ -20,20 +20,43 @@ def load_eval_set(path: str | Path) -> list[dict]:
         return [json.loads(line) for line in f if line.strip()]
 
 
-def first_hit_rank(expected_pages: list[int], retrieved: list[dict]) -> int | None:
+def _is_expected(chunk: dict, expected_pages: list) -> bool:
+    """An expected page is a number (any report) or "NVDA FY2026 p. 40" (one report)."""
+    from finsight.citations import source_code
+    label = f"{source_code(chunk)} p. {chunk['page']}"
+    return any(chunk["page"] == e if isinstance(e, int) else label == e for e in expected_pages)
+
+
+def first_hit_rank(expected_pages: list, retrieved: list[dict]) -> int | None:
     """Rank (1-based) of the first retrieved chunk on an expected page, or None if none."""
     for r in retrieved:
-        if r["page"] in expected_pages:
+        if _is_expected(r, expected_pages):
             return r["rank"]
     return None
 
 
-def evaluate_one(rag, item: dict) -> dict:
-    """Ask one question and record what happened, ready for scoring."""
+def cited_companies(result: dict) -> list[str]:
+    """Companies whose reports the answer cites, from its citations and the passages shown."""
+    by_code = {}
+    for p in result.get("passages", []):
+        from finsight.citations import source_code
+        by_code[source_code(p)] = p["company"]
+    codes = [s.rsplit(" p. ", 1)[0] for s in result["citation_check"].get("cited_sources", [])]
+    return sorted({by_code[c] for c in codes if c in by_code})
+
+
+def evaluate_one(rag, item: dict, company: str | None = None) -> dict:
+    """Ask one question and record what happened, ready for scoring.
+
+    `company` simulates the app's company picker (e.g. the Microsoft regression run).
+    If the item lists `companies`, the answer's citations are checked against them.
+    """
     retriever = getattr(rag, "retriever", None)
     if hasattr(retriever, "last_rewrite"):
         retriever.last_rewrite = None        # a question that skips retrieval must not show the previous rewrite
-    result = rag.answer(item["question"])
+    result = rag.answer(item["question"], company=company) if company else rag.answer(item["question"])
+    companies = cited_companies(result)
+    expected_companies = item.get("companies")
     answerable = bool(item["expected_pages"])
     hit_rank = first_hit_rank(item["expected_pages"], result["retrieved"]) if answerable else None
     return {
@@ -54,6 +77,13 @@ def evaluate_one(rag, item: dict) -> dict:
         "hit_rank": hit_rank,
         "refused_correctly": (not result["found"]) if not answerable else None,
         "cited_pages": result["citation_check"]["cited_pages"],
+        "cited_sources": result["citation_check"].get("cited_sources", []),
+        "cited_companies": companies,
+        "expected_companies": expected_companies,
+        # Phase 18: does the answer cite exactly the companies the question is about?
+        "attribution_ok": (sorted(companies) == sorted(expected_companies))
+                          if expected_companies and result["found"] else None,
+        "comparison": (result.get("analysis") or {}).get("comparison", False),
         "citations_valid": result["citation_check"]["valid"],
         "invalid_pages": result["citation_check"].get("invalid_pages", []),
         "unsupported_numbers": result["citation_check"].get("unsupported_numbers", []),
@@ -68,12 +98,12 @@ def evaluate_one(rag, item: dict) -> dict:
     }
 
 
-def run_eval(rag, items: list[dict]) -> list[dict]:
-    """Evaluate every item, logging progress."""
+def run_eval(rag, items: list[dict], company: str | None = None) -> list[dict]:
+    """Evaluate every item, logging progress. `company`: see evaluate_one."""
     rows = []
     for i, item in enumerate(items, start=1):
         logger.info("[%d/%d] %s", i, len(items), item["id"])
-        rows.append(evaluate_one(rag, item))
+        rows.append(evaluate_one(rag, item, company=company))
     return rows
 
 

@@ -1,0 +1,205 @@
+run,id,type,question,ground_truth,answer,cited_companies,previous_judgment,suggested,note,judgment,comment
+multi,mc_01,nvidia,What was NVIDIA's Data Center revenue in fiscal year 2026?,"$193,737 million, up 68% from fiscal year 2025","NVIDIA's Data Center revenue for fiscal year 2026 was $193,737 million (year ended Jan 25, 2026) [NVDA FY2026, p. 79].
+
+The same figure appears in both the notes table and a companion table on that page. The 10-K also states that Data Center revenue was up 68% from a year ago [NVDA FY2026, p. 37].",NVIDIA,,correct,,correct,
+multi,mc_02,nvidia,How much did NVIDIA spend on research and development in fiscal 2026?,"$18,497 million","NVIDIA spent **$18,497 million** on research and development in fiscal 2026, the year ended January 25, 2026 [NVDA FY2026, p. 51].
+
+- The figure appears in the Consolidated Statements of Income, which are stated in millions except per-share data [NVDA FY2026, p. 51].
+- The MD&A operating expenses table shows the same amount, $18,497 million, for the year ended Jan 25, 2026 [NVDA FY2026, p. 41].
+- R&D was 8.6% of revenue in fiscal 2026 [NVDA FY2026, p. 40].",NVIDIA,,correct,,correct,
+multi,mc_03,nvidia,What risks does NVIDIA describe related to export controls on sales to China?,"U.S. export restrictions and licensing requirements on its chips (e.g. H20) to China and other regions limit sales and competitiveness, can push customers to alternatives (including Chinese suppliers), and led to a $4.5 billion H20 charge in Q1 fiscal 2026","NVIDIA describes several export-control risks tied to China, including foreclosure from China's data center compute market and possible penalties.
+
+**China-specific risks**
+- **Market foreclosure:** The company states it is ""unable to create and deliver a competitive product for China's data center market that receives approval from both the USG and the Chinese government."" It says that ""as of the end of fiscal year 2026, we were effectively foreclosed from competing in China's data center computing/compute market"" [NVDA FY2026, p. 27].
+- **Complex and changing rules:** China export controls address ""the total processing performance of a chip, the 'performance density' of a chip, the interconnect bandwidth of a chip, and the memory bandwidth of a chip"" [NVDA FY2026, p. 27]. The company says it has faced ""a series of shifting and expanding export control restrictions"" [NVDA FY2026, p. 26].
+- **Specific products:** The August 2022 restrictions ""specifically impact our A100 and H100 integrated circuits, DGX or any other systems"" [NVDA FY2026, p. 26].
+- **Penalties and operational limits:** The company may face ""financial penalties, restrictions on our ability to conduct our business, restrictions or other orders regarding our networking business, products, and services, or otherwise impact our operations in China"" [NVDA FY2026, p. 26].
+- **Licensed sales:** If it sells licensed products into China, it ""may be subject to litigation, increased costs, and a harmed competitive position"" [NVDA FY2026, p. 27].
+
+**Broader supply, demand and competitive risks**
+- **Downstream restrictions:** Export controls on AI-related GPUs may subject downstream users to restrictions on the ""use, resale, repair, or transfer"" of its products, and could affect NVIDIA AI cloud services and customers' services ""even outside China"" [NVDA FY2026, p. 26].
+- **Supply and distribution disruption:** Export controls ""have and could in the future disrupt our supply chain and distribution channels,"" affecting its ability to serve demand, including outside China and for non-data-center products [NVDA FY2026, p. 26]. A substantial portion of its products are ""warehoused in and distributed from Hong Kong,"" which may be disrupted [NVDA FY2026, p. 28].
+- **Networking products:** Restricting data center GPU sales may ""negatively impact demand for our networking products."" The U.S. government may also impose controls on networking products such as high-speed network interconnects [NVDA FY2026, p. 28].
+- **Competitive disadvantage:** The company says export controls ""have and are likely in the future to have a disproportionate impact on NVIDIA and may disadvantage us against certain of our competitors"" [NVDA FY2026, p. 28].",NVIDIA,,correct,"Covers China foreclosure and shifting export rules (Item 1A); does not mention the H20 $4.5B charge (Item 1, excluded by the risk filter)",partial,
+multi,mc_04,nvidia,What was NVIDIA's net cash provided by operating activities in fiscal 2026?,"$102,718 million","NVIDIA's net cash provided by operating activities in fiscal 2026 was **$102,718 million**, for the year ended January 25, 2026 [NVDA FY2026, p. 55]. The MD&A table reports the same figure [NVDA FY2026, p. 43].
+
+Operating cash flow rose from $64,089 million in fiscal 2025 [NVDA FY2026, p. 43]. The MD&A attributes the increase to higher revenue [NVDA FY2026, p. 43].",NVIDIA,,correct,,correct,
+multi,mc_05,comparison,"Which company had faster revenue growth in fiscal year 2026, Microsoft or NVIDIA?","NVIDIA: revenue up 65% ($130,497M -> $215,938M, fiscal year ended January 25, 2026) vs Microsoft up 18% ($281,724M -> $331,839M, fiscal year ended June 30, 2026). The fiscal years end on different dates","**NVIDIA had faster revenue growth in fiscal year 2026.** NVIDIA's revenue grew 65%, compared with 18% for Microsoft.
+
+- **NVIDIA:** Fiscal year 2026 revenue was $215.9 billion, up 65% from a year ago. Fiscal year end: January 25, 2026. [NVDA FY2026, p. 37]
+- **Microsoft:** Revenue increased $50.1 billion, or 18%, to $331,839 million in fiscal year 2026, from $281,724 million. Fiscal year end: June 30, 2026. [MSFT FY2026, p. 37]
+
+The two companies have different fiscal year ends, so their years cover slightly different periods. The growth percentages are as the sources report them. I did not calculate a new growth rate.","Microsoft, NVIDIA",,correct,,correct,
+multi,mc_06,comparison,Compare Microsoft's and NVIDIA's operating margins in fiscal year 2026.,"NVIDIA about 60.4% (130,387 / 215,938) vs Microsoft about 46.8% (155,237 / 331,839); NVIDIA's is higher","**Answer:** In fiscal 2026, NVIDIA's operating margin (about 60.4%) was higher than Microsoft's (about 46.8%).
+
+- **Microsoft (fiscal year ended June 30, 2026):** Operating margin is 46.78%, calculated as operating income of 155,237 ÷ revenue of 331,839 × 100. Operating income is from [MSFT FY2026, p. 50] and revenue is from [MSFT FY2026, p. 50]. The filing does not state this margin directly.
+- **NVIDIA (fiscal year ended January 25, 2026):** Operating margin is 60.38%, calculated as operating income of 130,387 ÷ revenue of 215,938 × 100. Both inputs are from [NVDA FY2026, p. 51]. NVIDIA's 10-K states the margin as 60.4% [NVDA FY2026, p. 40].
+
+**Fiscal year ends:** Microsoft's fiscal year ended June 30, 2026, and NVIDIA's ended January 25, 2026.
+
+**Interpretation:** NVIDIA's higher margin reflects a lower cost of revenue relative to revenue. Its cost of revenue was 28.9% of revenue, compared with Microsoft's total cost of revenue of 106,374 on revenue of 331,839 [NVDA FY2026, p. 40; MSFT FY2026, p. 50]. Microsoft's operating expenses were also a larger share of revenue (70,228 on revenue of 331,839) [MSFT FY2026, p. 38].","Microsoft, NVIDIA",,correct,Calculator used for both margins; NVIDIA's stated 60.4% also cited,correct,
+multi,mc_07,comparison,Which company reported higher net income in fiscal year 2026?,"Microsoft: $133,749 million vs NVIDIA $120,067 million","**Microsoft reported higher net income in fiscal year 2026.** Microsoft's net income was $133,749 million, compared with NVIDIA's $120,067 million [MSFT FY2026, p. 37; NVDA FY2026, p. 51].
+
+- **Difference:** $133,749 million − $120,067 million = $13,682 million (about $13.7 billion), calculated from MSFT FY2026 p. 37 and NVDA FY2026 p. 51.
+- **Fiscal year ends:** Microsoft's fiscal year ended June 30, 2026 [MSFT FY2026, p. 37]. NVIDIA's fiscal year ended January 25, 2026 [NVDA FY2026, p. 51]. The periods are therefore offset by about five months.
+- **NVIDIA's own reporting:** NVIDIA's net income rose 65% from $72,880 million in the prior year [NVDA FY2026, p. 37].
+- **Interpretation:** Microsoft's net income figure includes net gains from OpenAI investments. The filing says that Microsoft's other income included $6.5 billion of net gains from OpenAI investments in fiscal 2026, mainly from the dilution gain on the OpenAI Recapitalization [MSFT FY2026, p. 41]. Microsoft also reported adjusted net income (non-GAAP) of $128,786 million, which excludes these OpenAI gains and losses [MSFT FY2026, p. 37]. On that adjusted basis, Microsoft's figure is still higher than NVIDIA's GAAP net income.","Microsoft, NVIDIA",,correct,"Adds the $6.5B OpenAI gains caveat for Microsoft (correct, from the source)",correct,
+multi,mc_08,fiscal_period,Do Microsoft's and NVIDIA's fiscal years 2026 cover the same period?,"No: Microsoft's fiscal year 2026 ended June 30, 2026; NVIDIA's ended January 25, 2026 (about five months earlier)","**No.** Microsoft's FY2026 and NVIDIA's FY2026 end on different dates, so they do not cover the same period.
+
+- **Microsoft:** fiscal year ended June 30, 2026 [MSFT FY2026, p. 34].
+- **NVIDIA:** fiscal year ended January 25, 2026 [NVDA FY2026, p. 68].
+
+Interpretation: NVIDIA's fiscal year closes about five months before Microsoft's, so the two fiscal years overlap for only part of their periods. Comparing their FY2026 figures directly would mix different time windows.","Microsoft, NVIDIA",,correct,Answer right; cites MD&A pages for the year ends instead of the cover pages,correct,
+multi,mc_10,comparison,which company has higher revenue?,"Microsoft: $331,839 million (fiscal year ended June 30, 2026) vs NVIDIA $215,938 million (fiscal year ended January 25, 2026)","**Microsoft has higher revenue.** For its fiscal year 2026, Microsoft reported revenue of $331,839 million [MSFT FY2026, p. 37], while NVIDIA reported revenue of $215.9 billion for its fiscal year 2026 [NVDA FY2026, p. 37].
+
+Fiscal year ends differ:
+- Microsoft: fiscal year ended June 30, 2026 [MSFT FY2026, p. 37]
+- NVIDIA: fiscal year ended January 25, 2026 [NVDA FY2026, p. 37 and p. 78]","Microsoft, NVIDIA",,correct,,correct,
+multi,mc_11,judgment,which company has higher investment in AI?,"Not directly comparable: neither report gives one 'AI investment' figure. A good answer says so and compares labelled proxies, e.g. Microsoft's additions to property and equipment of $115,948 million (datacenter/AI infrastructure build-out) vs NVIDIA's $17.5 billion invested in private companies and infrastructure funds (AI ecosystem), R&D of $18,497 million and property and equipment purchases of $6,042 million. Microsoft's spending is far larger on these measures, but they measure different things",I could not find evidence for this in the available documents.,,,wrong,"Refused. Safe, but the evidence exists as separate proxies (capex vs NVIDIA's $17.5B investments, R&D)",wrong,
+multi,mc_12,comparison,which company has more employees?,"Microsoft: approximately 223,000 full-time employees as of June 30, 2026, vs NVIDIA approximately 42,000 employees at the end of fiscal year 2026 (January 25, 2026)","Microsoft has more employees: about 223,000 full-time employees as of June 30, 2026 [MSFT FY2026, p. 9], compared with about 42,000 employees at the end of fiscal year 2026 for NVIDIA [NVDA FY2026, p. 11].
+
+Fiscal year ends:
+- Microsoft: June 30, 2026 [MSFT FY2026, p. 34]
+- NVIDIA: January 25, 2026 [NVDA FY2026, p. 12]","Microsoft, NVIDIA",,correct,,correct,
+multi,mc_13,comparison,Which country has most long-lived assets for both company?,"The United States for both: Microsoft $300,354 million of $475,513 million (June 30, 2026); NVIDIA $5,125 million of $10,383 million (January 25, 2026), followed by Taiwan ($3,219 million). Note the two companies define long-lived assets differently","**Answer: The United States has the most long-lived assets for both companies.**
+
+**Microsoft** (fiscal year ended June 30, 2026): The United States had $300,354 million in long-lived assets at June 30, 2026, the only country shown separately [MSFT FY2026, p. 85]. Interpretation: Because the filing shows separately only countries above 10% of the total, the U.S. is likely the largest, but the other countries' amounts are cut off in the source, so this cannot be confirmed from the excerpt.
+
+**NVIDIA** (fiscal year ended January 25, 2026): The United States had $5,125 million in long-lived assets at January 25, 2026, ahead of Taiwan ($3,219 million), Israel ($1,471 million) and Other ($568 million) [NVDA FY2026, p. 79].
+
+No growth rates, shares or ratios were needed, so I did not run any calculations. The two companies' figures are in different units and dates. Microsoft reports in millions as of June 30, 2026, and NVIDIA as of January 25, 2026, so their amounts should not be compared directly.","Microsoft, NVIDIA",,correct,"Conclusion right (U.S. for both), but says it 'cannot confirm' for Microsoft although U.S. $300,354M > all other countries $175,159M",correct,
+regression,fact_03,fact,How much net cash did Microsoft generate from operations in fiscal year 2026?,"$182,935 million (about $182.9 billion)","Microsoft generated **$182,935 million** (about $182.9 billion) in net cash from operations in fiscal year 2026, which ended June 30, 2026 [MSFT FY2026, p. 53]. The MD&A gives the same figure in rounded form: ""Cash from operations increased $46.8 billion to $182.9 billion for fiscal year 2026"" [MSFT FY2026, p. 43].",Microsoft,correct,correct,,correct,
+regression,fact_04,fact,How much did Microsoft spend on research and development in fiscal year 2026?,"$35,562 million","Microsoft spent **$35,562 million** on research and development in fiscal year 2026, which ended June 30, 2026 [MSFT FY2026, p. 50]. The same figure appears in the MD&A table [MSFT FY2026, p. 40].
+
+For comparison, R&D was $32,488 million in fiscal 2025 [MSFT FY2026, p. 50]. The filing reports this as a 9% increase [MSFT FY2026, p. 40]. R&D was 11% of revenue in 2026 and 12% in 2025 [MSFT FY2026, p. 40].",Microsoft,correct,correct,,correct,
+regression,exp_03,explanation,Why did cash from operations increase in fiscal year 2026?,"Up $46.8 billion to $182.9 billion, mainly from more cash received from customers and less cash paid for income taxes, partly offset by more cash paid to suppliers","Cash from operations rose by $46.8 billion to $182.9 billion in fiscal year 2026, primarily because of an increase in cash received from customers and a decrease in cash used to pay income taxes. These were partly offset by an increase in cash paid to suppliers [MSFT FY2026, p. 43]. The cash flow statement reports net cash from operations of 182,935 (millions) for 2026 and 136,162 (millions) for 2025 [MSFT FY2026, p. 53].",Microsoft,correct,correct,,correct,
+regression,exp_04,explanation,Why did Microsoft's effective tax rate change in fiscal year 2026?,"It rose to 19% from 18%, mainly due to changes in the mix of earnings and tax expenses between the U.S. and foreign countries","Microsoft's effective tax rate rose to 19% in fiscal year 2026 from 18% in fiscal year 2025. The company attributes the increase primarily to changes in the mix of its earnings and tax expenses between the U.S. and foreign countries [MSFT FY2026, p. 41; MSFT FY2026, p. 75].
+
+Supporting points:
+- Pre-tax income shifted toward the U.S. In fiscal year 2026, U.S. income before income taxes was $103.6 billion and foreign income before income taxes was $62.3 billion. In fiscal year 2025, the figures were $69.2 billion (U.S.) and $54.4 billion (foreign) [MSFT FY2026, p. 41].
+- The rate remains below the U.S. federal statutory rate mainly because earnings are taxed at lower rates in foreign jurisdictions, through production and distribution from its foreign regional operations center in Ireland [MSFT FY2026, p. 41].
+- Interpretation: The larger U.S. share of pre-tax income is consistent with the company's explanation for the higher rate, since the lower-taxed foreign earnings make up a smaller portion of the total.
+
+Note: The rate reconciliation table on page 74 shows effective rates of 17.6% for 2025 and 18.2% for 2024. These do not match the 18% and 19% figures on page 41, and the table has no fiscal year 2026 column [MSFT FY2026, p. 74].",Microsoft,correct,correct,Answer right; checker flags a side remark citing p. 74 for the 18%/19% that are on p. 41,correct,
+regression,cmp_01,comparison,How did total revenue in fiscal year 2026 compare with fiscal year 2025?,"$331,839 million vs $281,724 million, up $50.1 billion or 18%","Total revenue rose 18% in fiscal year 2026 (FYE June 30, 2026) compared with fiscal year 2025. Revenue was $331,839 versus $281,724, an increase of $50.1 billion [MSFT FY2026, p. 37; MSFT FY2026, p. 38].
+
+- The filing attributes the increase to growth in Microsoft Cloud. Intelligent Cloud growth was driven by Azure, and Productivity and Business Processes growth was driven by Microsoft 365 Commercial cloud [MSFT FY2026, p. 37].
+- Segment detail: More Personal Computing revenue fell (1)%, to $54,052 from $54,649 [MSFT FY2026, p. 38].
+
+I did not run the calculate tool because the 18% change and the $50.1 billion increase are both stated directly in the source.",Microsoft,correct,correct,,correct,
+regression,cmp_02,comparison,How did operating income change between fiscal year 2025 and fiscal year 2026?,"$155,237 million vs $128,528 million, up $26.7 billion or 21%","Microsoft's operating income rose by $26,709 million, or about 21%, from fiscal year 2025 to fiscal year 2026. [MSFT FY2026, p. 37]
+
+**Supporting figures (Microsoft, fiscal year ended June 30, 2026):**
+- Operating income: $155,237 million in FY2026 vs. $128,528 million in FY2025. [MSFT FY2026, p. 37]
+- The source reports the percentage change as 21%. [MSFT FY2026, p. 37]
+- Difference: 155,237 − 128,528 = $26,709 million. Growth rate: (155,237 − 128,528) / 128,528 × 100 = 20.78%, which rounds to the 21% the filing reports. Both inputs are from MSFT FY2026, p. 37.",Microsoft,correct,correct,,correct,
+regression,risk_01,risk,What risks did management identify related to AI?,"Issues in developing, deploying and using AI (e.g. flawed models or data, harmful outputs, misuse) may cause reputational or competitive harm or liability","Management identified several risks related to AI, mainly reputational, legal, regulatory, and competitive harm from how AI is developed, deployed, and used.
+
+**Risks identified**
+
+- **Harm, liability, and competitive impact:** Issues in AI development, deployment, and use may cause reputational or competitive harm or liability [MSFT FY2026, p. 21].
+- **Flawed models and data:** AI models and training methods may be flawed. Datasets may be overbroad, insufficient, or contain biased or inaccurate information [MSFT FY2026, p. 21].
+- **Harmful outputs:** AI-generated content may be offensive, illegal, inaccurate, or otherwise harmful [MSFT FY2026, p. 21].
+- **Incidents and societal harm:** Ineffective AI development or deployment practices could impair acceptance of AI solutions, harm individuals, customers, or society, or cause products to not work as intended [MSFT FY2026, p. 21].
+- **Human oversight:** Human review or other oversight may be required, including for agentic AI systems that can act autonomously [MSFT FY2026, p. 21].
+- **Over-reliance:** Companion or highly personalized AI systems may cause harmful over-reliance or dependence by users [MSFT FY2026, p. 21].
+- **Legal and regulatory exposure:** AI implementation could lead to legal liability, regulatory action, or litigation. Related risks involve intellectual property, data privacy, product liability, and claims tied to AI training and outputs [MSFT FY2026, p. 21].
+- **Regulatory and ethical complexity:** New laws are emerging globally, regulatory scrutiny is increasing, and approaches differ across geographies. Certain AI uses raise ethical issues or may have uneven impacts on vulnerable groups [MSFT FY2026, p. 21].
+- **Unintended use:** AI solutions may produce unintended consequences or be used or customized in unforeseen ways by customers or partners [MSFT FY2026, p. 21].
+- **Misuse:** Cloud-based and AI products may be misused for unintended, fraudulent, abusive, or unlawful purposes. If efforts to detect and prevent misuse fail, reputational harm could result [MSFT FY2026, p. 16].
+- **AI-enabled security threats:** Customers and third parties may not adopt adequate security practices, including in response to enhanced AI-based threats. This could delay adoption of products and services and adversely affect reputation and results of operations [MSFT FY2026, p. 20].
+
+Interpretation: The AI risk factors cover the technology's design, its outputs, its use by customers and partners, and the regulatory environment, so the exposure extends beyond Microsoft's own products.",Microsoft,correct,correct,,correct,
+regression,risk_02,risk,What cybersecurity risks does Microsoft describe?,"Cyberattacks and security vulnerabilities could lead to reduced revenue, increased costs, liability claims, or harm to reputation or competitive position","Microsoft's FY2026 10-K describes cybersecurity risks in five main areas:
+
+- **Personal data misuse and insider threats:** Microsoft says its security controls may not prevent improper disclosure or misuse of customer or user data stored by it or its vendors. It also may fail to detect insider threats, and third parties with limited data access may misuse that data. This could harm its reputation, create legal exposure, or lead to liability under personal data laws [MSFT FY2026, p. 20].
+
+- **Product and service vulnerabilities:** Actual or perceived security vulnerabilities, data corruption, or reduced performance could harm its reputation. Customers could seek contractual remedies, delay or reduce purchases, or switch to competitors [MSFT FY2026, p. 20]. Microsoft also notes that the cost of protective measures could reduce its operating margins [MSFT FY2026, p. 20].
+
+- **Breaches of facilities, networks, and data:** Breaches could disrupt systems, impair service to customers, delay product development, compromise confidential information, and enable theft or misuse of intellectual property. They also expose Microsoft to ransomware and require more resources to remediate. Remediation efforts could themselves cause outages, data losses, and service disruptions [MSFT FY2026, p. 18].
+
+- **Nation-state attacks and unpatched systems:** Microsoft states that nation-state attacks against it, its customers, suppliers, or partners have occurred and may intensify, particularly during elections or periods of intense diplomatic or armed conflict. Failure to patch hardware and devices, including end-of-life and end-of-support equipment, has resulted in and may continue to result in unauthorized access. Cyber incidents could adversely affect its financial condition, results, competitive position, and reputation, or expose it to legal or regulatory risk [MSFT FY2026, p. 18].
+
+- **Account compromise, malware, and code vulnerabilities:** Adversaries that obtain user account information can compromise accounts, including those with shared attributes such as passwords. Inadequate account security may also lead to unauthorized access, and user activity may lead to ransomware or malware affecting customers [MSFT FY2026, p. 19]. Microsoft also cites errors or vulnerabilities in AI-generated code and in open-source software it increasingly incorporates. It states that its products have contained and may continue to contain vulnerabilities or undetected errors [MSFT FY2026, p. 19].",Microsoft,correct,correct,,correct,
+regression,risk_03,risk,What risks come from Microsoft's large investments in AI infrastructure?,Substantial and increasing capital expenditures made ahead of fully developed revenue streams; the revenue may not be realized in the expected timeframes or at expected levels,"Microsoft's sources describe the risk that its AI infrastructure spending may not pay off. They say the cloud and AI strategy ""could adversely affect our business, financial condition, and results of operations"" [MSFT FY2026, p. 15].
+
+**Investment-specific risks**
+- **Scale and pace:** Microsoft is making ""significant capital and operational investments"" in AI models and cloud services, including datacenters, components, and energy, ""at significant scale and on an accelerated"" pace [MSFT FY2026, p. 15]. The excerpt cuts off before the rest of that sentence.
+- **Dependence on uncertain conditions:** The strategy depends on ""evolving customer demand, technological developments, competitive dynamics, and regulatory conditions"" [MSFT FY2026, p. 15].
+- **Revenue not keeping pace with costs:** If Microsoft does not ""generate sufficient usage of our new products and services,"" the timing or magnitude of revenue growth ""may not be in line with these costs,"" which could adversely affect operations, financial condition, and results [MSFT FY2026, p. 16].
+- **Competitive pressure on margins:** Competitive pressures ""may cause decreased sales volumes, price reductions, and/or increased operating costs, such as for research and development, marketing, and sales incentives"" [MSFT FY2026, p. 15]. The excerpt does not clearly tie this to the infrastructure spending, so this is a general competitive risk.
+
+**Related AI-product risks (not specific to infrastructure spending)**
+The sources also describe liability and reputational risks from AI systems, including legal liability, regulatory action, and reputational harm if AI systems cause harm or do not work as intended [MSFT FY2026, p. 21; p. 21]. These risks come from AI deployment rather than from the investment itself.
+
+Interpretation: The most direct link between the investment and its risk is the mismatch between heavy upfront spending and uncertain customer usage and revenue growth.",Microsoft,correct,correct,,correct,
+regression,risk_04,risk,What supply chain or datacenter capacity risks does Microsoft mention?,"Component shortages, inadequate datacenter capacity, and supply chain disruptions (also affecting XBOX consoles and Surface devices) could raise costs or limit delivery","Microsoft's FY2026 10-K describes supply chain risks for components and hardware, dependence on third-party infrastructure, power constraints, and labor shortages, all of which could limit datacenter capacity or raise costs.
+
+**Supply chain risks**
+- Component shortages, excess or obsolete inventory, and price reductions have increased, and may increase, its cost of revenue [MSFT FY2026, p. 23].
+- Other hardware, such as XBOX consoles and Surface devices, faces similar supply chain challenges and shortages [MSFT FY2026, p. 23].
+- The cost or availability of critical resources, including power, networking supplies, servers, graphics processing units, and other components, could be adversely affected by supply chain and energy issues, environmental or other regulations, and geopolitical disruptions [MSFT FY2026, p. 23].
+- Limited suppliers exist for certain critical device and datacenter components [MSFT FY2026, p. 22]. The source excerpt cuts off before it describes the effects.
+
+**Datacenter capacity risks**
+- Outages, disruptions, or capacity constraints may occur if Microsoft fails to maintain and operate adequate infrastructure or secure the resources to support it [MSFT FY2026, p. 23].
+- Microsoft relies on third-party providers, including colocation facilities, leased datacenters, and cloud infrastructure providers. Their failures, service interruptions, capacity constraints, physical damage, or cybersecurity incidents could affect its services [MSFT FY2026, p. 23].
+- Insufficient or unavailable power or water supply, insufficient internet connectivity, and inadequate storage and compute capacity could degrade product quality and user experience. This could lead to contractual liability, customer and third-party claims, regulatory actions, reputational damage, and loss of users, subscribers, and advertisers [MSFT FY2026, p. 23].
+- Power availability, reliability, and cost are critical. Constraints on the grid, delays in obtaining power connections, outages, shortages, higher energy costs, or utility or regulatory requirements could restrict datacenter development or expansion [MSFT FY2026, p. 22].
+- Labor shortages, competition for talent, wage inflation, labor disputes, immigration restrictions, or shortages of specialized contractors could raise costs, extend project timelines, and slow deployment to meet demand [MSFT FY2026, p. 22].
+- Challenges involving elected officials, policymakers, and advocacy groups may delay projects, restrict development opportunities, add compliance obligations, or increase costs [MSFT FY2026, p. 22].
+
+Interpretation: Power and labor constraints appear to be the risks most directly tied to Microsoft's ability to expand datacenter capacity, since the filing says they could limit deployment pace and growth strategy [MSFT FY2026, p. 22].",Microsoft,correct,correct,,correct,
+regression,seg_01,segment,Which business segment had the highest revenue growth in fiscal year 2026?,"Intelligent Cloud, up $31.5 billion or 30% ($137,791 million vs $106,265 million)",I could not find evidence for this in the available documents.,,correct,wrong,Back to a refusal: p. 84 (segment table) not retrieved this run. Phase 17 LLM run: correct,wrong,
+regression,seg_04,segment,How much did LinkedIn revenue grow in fiscal year 2026?,"Up $2.0 billion or 11%, with growth across all lines of business","LinkedIn revenue grew 11% in fiscal year 2026 (year ended June 30, 2026). [MSFT FY2026, p. 34]
+
+Supporting points:
+- The 10-K states that ""LinkedIn revenue increased 11%."" [MSFT FY2026, p. 34]
+- The revenue table gives LinkedIn revenue of $19,817 million in 2026 and $17,812 million in 2025. [MSFT FY2026, p. 85]
+- Calculation: (19,817 − 17,812) / 17,812 × 100 = 11.26%, which rounds to 11%. Inputs: $19,817 million (MSFT FY2026, p. 85) and $17,812 million (MSFT FY2026, p. 85).",Microsoft,correct,correct,,correct,
+regression,mh_02,multi_hop,What was Microsoft's operating margin in fiscal year 2026?,"About 46.8% ($155,237 million / $331,839 million); not stated directly","Microsoft's operating margin for fiscal year 2026 (year ended June 30, 2026) was about 46.78%.
+
+- Formula: Operating income ÷ Total revenue × 100 = 155,237 ÷ 331,839 × 100 = 46.78% (calculated).
+- Operating income FY2026: 155,237 (millions) [MSFT FY2026, p. 50]
+- Total revenue FY2026: 331,839 (millions) [MSFT FY2026, p. 50]",Microsoft,correct,correct,,correct,
+regression,tab_03,table,How much did Microsoft pay in common stock cash dividends in fiscal year 2025?,"$24,082 million","Microsoft paid **$24,082 million** in common stock cash dividends in fiscal year 2025 [MSFT FY2026, p. 53]. This is the ""Common stock cash dividends paid"" line in the cash flow statement.
+
+For reference, the same filing reports $24,677 million in common stock cash dividends declared in fiscal year 2025 in the stockholders' equity statement [MSFT FY2026, p. 54]. The dividend note shows a total of $24,676 million for fiscal year 2025 [MSFT FY2026, p. 80]. These are declared amounts, not cash paid, so I have not used them for the answer.",Microsoft,correct,correct,,correct,
+regression,tab_10,table,"What was Microsoft's total unearned revenue at June 30, 2026?","$75,712 million","Microsoft's total unearned revenue at June 30, 2026 was **$75,712 million**. This is the total of the expected future recognition table as of that date [MSFT FY2026, p. 44].
+
+The table breaks the total down as follows (in millions):
+- Three months ending September 30, 2026: $28,589
+- Three months ending December 31, 2026: $22,556
+- Three months ending March 31, 2027: $15,457
+- Three months ending June 30, 2027: $6,363
+- Thereafter: $2,747
+
+[MSFT FY2026, p. 44]
+
+The balance sheet excerpt cuts off at ""Short-term unearned revenue"" without a value, so the sources do not give the current versus non-current split [MSFT FY2026, p. 52].",Microsoft,correct,correct,,correct,
+regression,rw_06,vague,goodwill?,"$119,651 million at June 30, 2026 (balance sheet; $119,509 million at June 30, 2025)","Microsoft's goodwill on the balance sheet was $119,651 million at June 30, 2026, up from $119,509 million at June 30, 2025 [MSFT FY2026, p. 52].
+
+- Change: $142 million, calculated as 119,651 − 119,509 (both inputs from MSFT FY2026, p. 52).
+- Goodwill is tested for impairment annually on May 1 at the reporting unit level, and between annual tests if events or circumstances would more likely than not reduce a reporting unit's fair value below its carrying value [MSFT FY2026, p. 46; p. 61].
+- The goodwill roll-forward note is only partly included in the sources. It shows the Productivity and Business Processes segment at $31,570 million at June 30, 2026, after $67 million of acquisitions and $46 million of ""Other"" changes in fiscal 2026 [MSFT FY2026, p. 70]. The Intelligent Cloud segment and the total roll-forward are not shown in the provided text.",Microsoft,correct,correct,"Re-run after the fallback fix: Microsoft goodwill $119,651M (the first run gave NVIDIA's goodwill)",correct,
+regression,rw_08,vague,What were the main drivers of revenue growth or decline?,"Revenue increased $50.1 billion or 18%, driven by growth in Microsoft Cloud: Intelligent Cloud (Azure) and Productivity and Business Processes (Microsoft 365 Commercial cloud) grew; More Personal Computing revenue decreased","Within the sources, the only revenue drivers given are for the More Personal Computing segment, which declined $597 million or 1% [MSFT FY2026, p. 39]. The sources do not explain the drivers of total company revenue.
+
+**More Personal Computing drivers (MSFT FY2026, p. 39):**
+- **Windows and Devices** revenue decreased $230 million or 1%. Windows OEM and Devices revenue decreased slightly, driven by a decline in Devices, offset in part by Windows OEM growth of 5%, with inventory levels that remained elevated.
+- **XBOX** revenue decreased $1.7 billion or 7%, driven by declines in XBOX content and services and XBOX hardware. XBOX content and services revenue decreased 5% against a prior-year comparable that benefited from strong first-party content, partly offset by growth in XBOX Game Pass. XBOX hardware revenue decreased 29% due to lower volume of consoles sold.
+- **Search advertising** revenue increased $1.3 billion or 9%. Excluding traffic acquisition costs, it increased 12%, driven by higher search volume and revenue per search, as well as benefit from third-party partnerships.
+
+**Not a revenue figure:** Gross margin increased $13.8 billion or 21%, driven by growth in Azure [MSFT FY2026, p. 39]. This is a profit measure, not revenue.
+
+No calculations were needed; all percentages and dollar changes are stated directly in the source.",Microsoft,partial,partial,Only More Personal Computing drivers; says total drivers are not in the sources (Phase 17: partial),partial,
+regression,rw_10,vague,what are major competitors of Microsoft,"The 10-K describes competitors by category, not by name: e.g. cloud service providers and open-source offerings (Azure), hyperscalers and frontier model providers (AI), software, web-based, mobile and AI-first application companies (Office), online professional networks (LinkedIn), computer/tablet/hardware manufacturers (devices), console platforms and game streaming services (gaming), search engines (search advertising). Naming specific companies (Apple, Google, Amazon...) is NOT supported by the document","The sources do not name specific competitor companies. They describe Microsoft's competitors by category:
+
+- **Office (productivity):** software and global application vendors, web-based and mobile application companies, AI-first application companies, and local application developers [MSFT FY2026, p. 6].
+- **Windows and PCs:** software products and alternative platforms and devices [MSFT FY2026, p. 6]. These include smartphones and tablets [MSFT FY2026, p. 14], and computer, tablet, and hardware manufacturers [MSFT FY2026, p. 9]. Operating systems licensed at low or no cost also compete with Microsoft's PC operating system [MSFT FY2026, p. 14].
+- **Security and identity (Defender, Enterprise Mobility + Security):** endpoint security solution providers, identity vendors, security solution vendors, and other security point solution vendors [MSFT FY2026, p. 6].
+- **LinkedIn:** online professional networks, recruiting, talent management, and human resource services companies [MSFT FY2026, p. 6].
+- **Free services and advertising-funded platforms:** companies that offer free applications, online services, and content funded by third-party advertising [MSFT FY2026, p. 15].
+- **Open-source and open AI models:** companies that modify and distribute open-source software at little or no cost, or use open AI models [MSFT FY2026, p. 15].
+- **Competitor size:** competitors range from diversified global companies with significant R&D resources to small, specialized firms [MSFT FY2026, p. 14].
+
+Interpretation: Microsoft's competition spans productivity software, operating systems, devices, security, professional networking, search and advertising, and AI, so its competitors are not limited to one type of company.",Microsoft,correct,correct,,correct,
