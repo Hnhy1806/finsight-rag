@@ -40,8 +40,9 @@ def analyze(question: str, indexed_companies: set[str]) -> dict:
     filters: dict = {}
 
     unknown = None
+    indexed = {c.lower() for c in indexed_companies}
     for name in OTHER_COMPANIES:
-        if name in indexed_companies:
+        if name.lower() in indexed:             # "Nvidia" and "NVIDIA" are the same company
             continue
         if re.search(rf"\b{re.escape(name)}\b", question):
             # A company named only as a counterparty ("investments in OpenAI", "competition

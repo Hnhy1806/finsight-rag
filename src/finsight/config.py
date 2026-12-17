@@ -13,6 +13,16 @@ PROCESSED_DIR = DATA_DIR / "processed"
 VECTOR_STORE_DIR = DATA_DIR / "vector_store"
 
 load_dotenv(PROJECT_ROOT / ".env")
+
+# The reports in the index (Phase 18). The file name's first part is the ticker used in
+# citations ("MSFT FY2026"). period_end matters: fiscal years end on different dates.
+DOCUMENTS = [
+    {"pdf": "MSFT_FY2026_10K.pdf", "company": "Microsoft", "fiscal_year": 2026,
+     "doc_type": "10-K", "period_end": "2026-06-30"},
+    {"pdf": "NVDA_FY2026_10K.pdf", "company": "NVIDIA", "fiscal_year": 2026,
+     "doc_type": "10-K", "period_end": "2026-01-25"},
+]
+COMBINED_STORE = "FINSIGHT_bge-small"     # vector store with every document above
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
 
 # Retrieval score below which a chunk is treated as off-topic junk.

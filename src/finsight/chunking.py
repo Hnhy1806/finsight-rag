@@ -70,13 +70,23 @@ def chunk_pages(pages: list[dict], chunk_size: int = 1000, overlap: int = 150) -
     chunks: list[dict] = []
     for page in pages:
         doc_id = Path(page["document"]).stem              # e.g. MSFT_FY2026_10K
+        search_from = 0
         for i, text in enumerate(split_text(page["text"], chunk_size, overlap)):
-            chunks.append({
+            chunk = {
                 "chunk_id": f"{doc_id}_p{page['page']:03d}_c{i:02d}",
-                **{k: v for k, v in page.items() if k not in ("text", "char_count")},
+                **{k: v for k, v in page.items() if k not in ("text", "char_count", "item_starts")},
                 "chunk_index": i,
                 "text": text,
                 "char_count": len(text),
-            })
+            }
+            if page.get("item_starts"):
+                # A new Item starts inside this page: label the chunk by where it starts
+                start = page["text"].find(text[:80], search_from)
+                start = search_from if start < 0 else start
+                search_from = start
+                for offset, item in page["item_starts"]:
+                    if offset <= start + 40:        # a heading at the very top of the chunk counts
+                        chunk["item"] = item
+            chunks.append(chunk)
     logger.info("Created %d chunks from %d pages", len(chunks), len(pages))
     return chunks

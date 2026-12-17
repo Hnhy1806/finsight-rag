@@ -4,7 +4,7 @@ from __future__ import annotations
 import logging
 
 from finsight.calculator import CALCULATE_TOOL, run_calculation, supported_forms
-from finsight.citations import check_citations, source_list
+from finsight.citations import check_citations, source_code, source_list
 
 from finsight.config import (
     ANTHROPIC_API_KEY, LLM_MAX_TOKENS, LLM_MODEL, LLM_PRICES_PER_MTOK, LLM_TEMPERATURE, RETRIEVAL_MIN_SCORE,
@@ -20,11 +20,12 @@ SYSTEM_PROMPT = f"""You are FinSight, an analyst who answers questions about com
 
 Rules:
 1. Use ONLY the numbered sources in the user's message. Never use outside knowledge, even if you know the answer.
-2. After every factual claim, cite its page like [p. 37]. Cite only pages that appear in the sources.
-3. Copy numbers, percentages and dates exactly as the sources write them. Never do arithmetic yourself: for any growth rate, difference, margin, share or ratio, call the calculate tool with each input copied exactly from the sources, with its unit and page. In the answer, give the result, the formula and the pages of both inputs.
+2. After every factual claim, cite its report and page with the source code from the source header, like [MSFT FY2026, p. 37]. Cite only reports and pages that appear in the sources.
+3. Copy numbers, percentages and dates exactly as the sources write them. Never do arithmetic yourself: for any growth rate, difference, margin, share or ratio, call the calculate tool with each input copied exactly from the sources, with its unit, page and source code. In the answer, give the result, the formula and the source and page of both inputs.
 4. Keep facts separate from interpretation. Start any sentence of your own interpretation with "Interpretation:".
 5. If the sources do not answer the question, or are about a different company or period than the question asks, reply with exactly this sentence and nothing else: {NOT_FOUND}
-6. Be concise: the direct answer first, then the supporting points."""
+6. Be concise: the direct answer first, then the supporting points.
+7. When the sources come from more than one company, name the company for every fact and never mix their numbers. Companies' fiscal years end on different dates (see each source header): when you compare companies, state each company's fiscal year end."""
 
 
 def get_client():
@@ -77,6 +78,7 @@ def _make_passage(group: list[dict]) -> dict:
     return {
         "document": first["document"], "company": first["company"],
         "fiscal_year": first["fiscal_year"], "doc_type": first["doc_type"],
+        "period_end": first.get("period_end"),
         "page": first["page"], "item": first["item"], "chunk_type": first.get("chunk_type", "text"),
         "chunk_ids": [c["chunk_id"] for c in group],
         "rank": min(c["rank"] for c in group),
@@ -85,11 +87,23 @@ def _make_passage(group: list[dict]) -> dict:
     }
 
 
+def _readable_date(iso: str) -> str:
+    """'2026-01-25' -> 'January 25, 2026', the way the reports themselves write dates."""
+    from datetime import date
+    try:
+        d = date.fromisoformat(iso)
+    except ValueError:
+        return iso
+    return f"{d:%B} {d.day}, {d.year}"
+
+
 def format_context(passages: list[dict]) -> str:
     """Label each passage as a numbered source the model can cite."""
     blocks = []
     for i, p in enumerate(passages, start=1):
-        label = f"{p['company']} FY{p['fiscal_year']} {p['doc_type']}"
+        label = f"{source_code(p)} | {p['company']} {p['doc_type']}"
+        if p.get("period_end"):
+            label += f", fiscal year ended {_readable_date(p['period_end'])}"
         blocks.append(f"[Source {i} | {label} | p. {p['page']} | {p['item']}]\n{p['text']}")
     return "\n\n".join(blocks)
 

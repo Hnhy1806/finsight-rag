@@ -84,3 +84,24 @@ def test_tool_schema_shape():
     schema = CALCULATE_TOOL["input_schema"]
     assert schema["required"] == ["operation", "a", "b"]
     assert schema["properties"]["operation"]["enum"] == ["growth_rate", "difference", "ratio"]
+
+
+# --- several reports (Phase 18) ---
+
+TWO_REPORTS = [
+    {"page": 50, "text": "Operating income 155,237 Revenue 331,839", "document": "MSFT_FY2026_10K.pdf", "fiscal_year": 2026},
+    {"page": 50, "text": "Operating income 130,387 Revenue 215,938", "document": "NVDA_FY2026_10K.pdf", "fiscal_year": 2026},
+]
+
+
+def test_two_reports_need_a_source_code():
+    result = run_calculation({"operation": "ratio", "a": op(130387), "b": op(215938)}, TWO_REPORTS)
+    assert not result["ok"] and "give each input's source code" in result["message"]
+
+
+def test_source_code_picks_the_right_report():
+    a, b = {**op(130387), "source": "NVDA FY2026"}, {**op(215938), "source": "NVDA FY2026"}
+    assert run_calculation({"operation": "ratio", "a": a, "b": b}, TWO_REPORTS)["ok"]
+    wrong = {**op(130387), "source": "MSFT FY2026"}      # NVIDIA's number, Microsoft's report
+    result = run_calculation({"operation": "ratio", "a": wrong, "b": b}, TWO_REPORTS)
+    assert not result["ok"] and "does not appear on MSFT FY2026 page 50" in result["message"]

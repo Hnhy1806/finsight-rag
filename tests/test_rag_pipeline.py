@@ -64,7 +64,7 @@ def test_passages_sorted_by_best_rank():
 
 def test_context_labels_pages():
     context = format_context(merge_adjacent_chunks([chunk(37, 1, "Revenue increased.", 1)]))
-    assert context.startswith("[Source 1 | Microsoft FY2026 10-K | p. 37 | Item 7]")
+    assert context.startswith("[Source 1 | DOC FY2026 | Microsoft 10-K | p. 37 | Item 7]")
 
 
 # --- pipeline ---
@@ -237,3 +237,10 @@ def test_explicit_filters_skip_the_analyzer():
     result = pipeline.answer("What risks?", filters={"item": "Item 7"})
     assert retriever.calls[0]["filters"] == {"item": "Item 7"} and "fallback" not in retriever.calls[0]
     assert result["analysis"] is None
+
+
+def test_context_shows_fiscal_year_end_when_known():
+    c = {**chunk(40, 0, "Revenue was $215,938 million.", 1), "document": "NVDA_FY2026_10K.pdf",
+         "company": "NVIDIA", "period_end": "2026-01-25"}
+    context = format_context(merge_adjacent_chunks([c]))
+    assert context.startswith("[Source 1 | NVDA FY2026 | NVIDIA 10-K, fiscal year ended January 25, 2026 | p. 40")

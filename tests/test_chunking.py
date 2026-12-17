@@ -81,3 +81,11 @@ def test_no_text_lost(pages, chunks):
     for p in pages:
         page_chunks = " ".join(c["text"] for c in chunks if c["page"] == p["page"])
         assert set(p["text"].split()) <= set(page_chunks.split())
+
+def test_chunks_after_a_heading_get_the_new_item():
+    text = "Business text. " * 40 + "\nItem 1A. Risk Factors\n" + "Risk text. " * 60
+    page = {"document": "NV.pdf", "page": 12, "item": "Item 1", "text": text,
+            "item_starts": [[text.index("Item 1A."), "Item 1A"]]}
+    chunks = chunk_pages([page], chunk_size=300, overlap=0)
+    assert chunks[0]["item"] == "Item 1" and chunks[-1]["item"] == "Item 1A"
+    assert "item_starts" not in chunks[0]

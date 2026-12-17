@@ -74,3 +74,38 @@ def test_income_statement_numbers_survive(cleaned):
 
 def test_no_non_breaking_spaces(cleaned):
     assert not any("\xa0" in r["text"] for r in cleaned)
+
+# --- Layout 2: page number at the bottom, Items tracked from headings (NVIDIA) ---
+
+from finsight.text_cleaning import find_headings, parse_footer  # noqa: E402
+
+
+def test_parse_footer():
+    printed, body = parse_footer("Table of Contents\nSome text.\n10\n")
+    assert printed == 10 and body.strip() == "Some text."
+
+
+def test_find_headings_ignores_references_and_the_table_of_contents():
+    text = "Part I\nItem 1A. Risk Factors\nSee Item 15 of this Annual Report.\n"
+    assert find_headings(text) == [(0, "PART I", None), (7, None, "Item 1A")]
+    toc = "\n".join(f"Item {n}. Title" for n in range(1, 8))
+    assert find_headings(toc) == []
+
+
+def layout2_page(page, text):
+    return {"document": "NV.pdf", "company": "NVIDIA", "fiscal_year": 2026, "doc_type": "10-K",
+            "page": page, "text": text, "char_count": len(text)}
+
+
+def test_layout2_items_carry_over_and_start_mid_page():
+    pages = clean_pages([
+        layout2_page(1, "Table of Contents\nCover page\n"),
+        layout2_page(2, "Table of Contents\nPart I\nItem 1. Business\nWe make chips.\n4\n"),
+        layout2_page(3, "Table of Contents\nMore business.\nItem 1A. Risk Factors\nRisks.\n5\n"),
+        layout2_page(4, "Table of Contents\nMore risks.\n6\n"),
+        layout2_page(5, "EXHIBIT 32.1\nCERTIFICATION\n"),
+    ])
+    assert [(p["page"], p["item"], p["printed_page"]) for p in pages] == [
+        (1, "Front matter", None), (2, "Item 1", 4), (3, "Item 1", 5), (4, "Item 1A", 6), (5, "Exhibit 32.1", None)]
+    assert pages[1]["part"] == "PART I"
+    assert pages[2]["item_starts"] == [[15, "Item 1A"]]

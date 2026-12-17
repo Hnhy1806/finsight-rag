@@ -22,6 +22,15 @@ import pymupdf
 logger = logging.getLogger(__name__)
 
 YEAR_RE = re.compile(r"^(19|20)\d\d$")
+# Column headers that are period-end dates, e.g. "Jan 25, 2026" (NVIDIA's layout)
+DATE_HEADER_RE = re.compile(r"^[A-Z][a-z]{2,8}\.? \d{1,2}, (19|20)\d\d$")
+
+
+UNITS_RE = re.compile(r"^\((In|\$ in) [^)]*(millions|thousands|billions)", re.IGNORECASE)
+
+
+def _is_period_header(text: str) -> bool:
+    return bool(YEAR_RE.match(text) or DATE_HEADER_RE.match(text))
 VALUE_RE = re.compile(r"^\(?-?\d[\d,]*(\.\d+)?\)?%?$|^—$|^-$")
 TOTAL_PREFIXES = ("total", "net cash", "net change", "gross margin")
 
@@ -45,16 +54,22 @@ def parse_table(rows: list[list[Cell]]) -> dict:
     headers: list[Cell] = []
     units, section, lines, skipped = "", "", [], 0
     for cells in rows:
-        filled = [(t, bb) for t, bb in cells if t and t != "$"]
+        filled: list[Cell] = []
+        for t, bb in cells:
+            if t == "%" and filled:          # "67" and "%" in separate cells (NVIDIA's layout)
+                filled[-1] = (filled[-1][0] + "%", filled[-1][1])
+            elif t and t != "$":
+                filled.append((t, bb))
         if not filled:
             continue
         texts = [t for t, _ in filled]
-        if not headers and (sum(bool(YEAR_RE.match(t)) for t in texts) >= 2 or "Percentage Change" in texts):
-            headers = [(t, bb) for t, bb in filled if YEAR_RE.match(t) or "Change" in t]
-            if texts[0].startswith("(In"):
+        if not headers and (sum(_is_period_header(t) for t in texts) >= 2 or "Percentage Change" in texts):
+            headers = [(t, bb) for t, bb in filled if _is_period_header(t) or "Change" in t]
+            section = ""                     # a label above the header row ("Year Ended") is not a section
+            if UNITS_RE.match(texts[0]):
                 units = texts[0]
             continue
-        if texts[0].startswith("(In") and len(filled) == 1:
+        if UNITS_RE.match(texts[0]) and len(filled) == 1:
             units = texts[0]
             continue
 
@@ -95,7 +110,32 @@ def table_title(page: pymupdf.Page, bbox: tuple) -> str:
     if caps:
         return caps[-1]
     intro = [l for l in lines if l.endswith(":")]
-    return intro[-1] if intro else ""
+    if intro:
+        return intro[-1]
+    # Mixed-case titles (NVIDIA: "Revenue by Reportable Segments"): the last line above
+    # the table that is not a column header, a units note or a fragment
+    plain = [l for l in lines if not _is_period_header(l) and not UNITS_RE.match(l)
+             and l not in ("Year Ended", "$", "%", "Change", "$ Change", "% Change", "Table of Contents")
+             and len(l) > 3 and l[0].isupper()]
+    return plain[-1] if plain else ""
+
+
+def headers_above(page: pymupdf.Page, bbox: tuple, max_gap: float = 45) -> list[Cell]:
+    """Period headers printed just above a table whose ruled area leaves them out.
+
+    The table finder sometimes draws the table below its header row (NVIDIA's
+    statements). The text lines just above it are searched for period headers
+    ("Jan 25, 2026", "2025"); each becomes a header cell at its own position.
+    """
+    clip = pymupdf.Rect(bbox[0], max(0, bbox[1] - max_gap), bbox[2], bbox[1] + 1)
+    cells: list[Cell] = []
+    for block in page.get_text("dict", clip=clip)["blocks"]:
+        for line in block.get("lines", []):
+            text = " ".join(span["text"] for span in line["spans"]).replace("\xa0", " ").strip()
+            text = re.sub(r"\s+", " ", text)
+            if _is_period_header(text) or text in ("$ Change", "% Change"):
+                cells.append((text, tuple(line["bbox"])))
+    return cells if sum(_is_period_header(t) for t, _ in cells) >= 2 else []
 
 
 def extract_page_tables(page: pymupdf.Page) -> list[dict]:
@@ -109,6 +149,10 @@ def extract_page_tables(page: pymupdf.Page) -> list[dict]:
     for table in page.find_tables(strategy="lines").tables:
         rows = [[(page.get_text("text", clip=pymupdf.Rect(bb)).replace("\n", " ").strip() if bb else "", bb)
                  for bb in row.cells] for row in table.rows]
+        if not any(_is_period_header(t) for row in rows for t, _ in row):
+            header_row = headers_above(page, table.bbox)
+            if header_row:
+                rows = [header_row, *rows]
         parsed = parse_table(rows)
         if parsed["rows"]:
             tables.append({**parsed, "title": table_title(page, table.bbox)})

@@ -166,3 +166,54 @@ def test_billions_rounded_from_millions_are_supported():
     assert check_citations(good, passages)["valid"]
     wrong = "Revenue was about $335.8 billion [p. 85]."     # no page figure rounds to this
     assert not check_citations(wrong, passages)["valid"]
+
+
+# --- several reports (Phase 18) ---
+
+from finsight.citations import cited_refs, source_code  # noqa: E402
+
+TWO_DOCS = [
+    {**passage(37, "Revenue\n331,839\n281,724"), "document": "MSFT_FY2026_10K.pdf"},
+    {**passage(40, "Revenue\n215,938\n130,497", item="Item 7"), "document": "NVDA_FY2026_10K.pdf",
+     "company": "NVIDIA"},
+]
+
+
+def test_source_code_comes_from_file_name_and_year():
+    assert source_code(TWO_DOCS[0]) == "MSFT FY2026" and source_code(TWO_DOCS[1]) == "NVDA FY2026"
+
+
+def test_cited_refs_with_source_codes():
+    text = "A [MSFT FY2026, p. 37]. B [MSFT FY2026, p. 37; NVDA FY2026, p. 40, 41]. C [NVDA FY2026 10-K, p. 42]."
+    assert cited_refs(text) == [("MSFT FY2026", 37), ("NVDA FY2026", 40), ("NVDA FY2026", 41), ("NVDA FY2026", 42)]
+
+
+def test_each_number_is_checked_against_its_own_report():
+    good = "Microsoft revenue was $331,839 million [MSFT FY2026, p. 37]; NVIDIA's was $215,938 million [NVDA FY2026, p. 40]."
+    check = check_citations(good, TWO_DOCS)
+    assert check["valid"] and check["cited_sources"] == ["MSFT FY2026 p. 37", "NVDA FY2026 p. 40"]
+    # NVIDIA's revenue attributed to Microsoft's page: the right number, the wrong company
+    wrong = "Microsoft revenue was $215,938 million [MSFT FY2026, p. 37]."
+    assert not check_citations(wrong, TWO_DOCS)["valid"]
+
+
+def test_page_only_citation_is_ambiguous_with_two_reports():
+    check = check_citations("Revenue was $331,839 million [p. 37].", TWO_DOCS)
+    assert not check["valid"] and check["invalid_sources"] == ["? (no source named) p. 37"]
+
+
+def test_page_of_the_other_report_is_invalid():
+    check = check_citations("Revenue was $215,938 million [MSFT FY2026, p. 40].", TWO_DOCS)
+    assert check["invalid_sources"] == ["MSFT FY2026 p. 40"]
+
+
+def test_source_list_with_two_reports():
+    sources = source_list("X [NVDA FY2026, p. 40]. Y [MSFT FY2026, p. 37].", TWO_DOCS)
+    assert [(s["source"], s["page"]) for s in sources] == [("NVDA FY2026", 40), ("MSFT FY2026", 37)]
+    assert sources[0]["label"].startswith("NVIDIA FY2026 10-K, p. 40")
+
+
+def test_iso_date_is_not_a_figure():
+    # Found in the Phase 18a run: "The fiscal year ended 2026-01-25" was flagged (the "01")
+    passages = [{**passage(37, "Revenue for fiscal year 2026 was $215.9 billion."), "document": "NVDA_FY2026_10K.pdf"}]
+    assert check_citations("The fiscal year ended 2026-01-25 [NVDA FY2026, p. 37].", passages)["valid"]

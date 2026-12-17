@@ -40,3 +40,10 @@ def test_people_and_products_are_not_companies():
 def test_indexed_company_is_not_flagged():
     analyzer = make_analyzer([{"company": "Microsoft"}, {"company": "Apple"}])
     assert analyzer("What was Apple's revenue in fiscal 2026?")["unknown_company"] is None
+
+
+def test_indexed_company_is_never_unknown_whatever_its_spelling():
+    from finsight.query_analysis import analyze
+    for question in ["What was NVIDIA's revenue?", "What was Nvidia's revenue?"]:
+        assert analyze(question, {"Microsoft", "NVIDIA"})["unknown_company"] is None
+    assert analyze("What was Apple's revenue?", {"Microsoft", "NVIDIA"})["unknown_company"] == "Apple"

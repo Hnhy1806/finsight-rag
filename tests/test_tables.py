@@ -109,3 +109,34 @@ def test_table_chunk_metadata(table_chunks):
         assert c["chunk_type"] == "table" and c["char_count"] <= 1000
         assert c["text"].startswith("TABLE: ") and f"p. {c['page']}" in c["text"].splitlines()[0]
         assert c["company"] == "Microsoft" and c["item"]
+
+
+# --- NVIDIA's layout (Phase 18) ---
+
+def test_date_headers_and_separate_percent_cells():
+    rows = [
+        row("", "Jan 25, 2026", "Jan 26, 2025", "% Change"),
+        row("($ in millions)", "", "", ""),
+        row("Graphics", "22,459", "14,304", "57", "%"),
+    ]
+    rows[2][4] = ("%", (330, 0, 340, 10))          # the "%" sits just right of "57"
+    parsed = parse_table(rows)
+    assert parsed["units"] == "($ in millions)"
+    assert parsed["rows"] == ["Graphics | Jan 25, 2026: 22,459 | Jan 26, 2025: 14,304 | % Change: 57%"]
+
+
+def test_label_above_the_header_row_is_not_a_section():
+    rows = [row("Year Ended", "", ""), row("", "2026", "2025"), row("Revenue", "215,938", "130,497")]
+    assert parse_table(rows)["rows"] == ["Revenue | 2026: 215,938 | 2025: 130,497"]
+
+
+NVDA_PDF = RAW_DIR / "NVDA_FY2026_10K.pdf"
+
+
+@pytest.mark.skipif(not NVDA_PDF.exists(), reason="NVIDIA 10-K not downloaded")
+def test_nvidia_income_statement_rows():
+    from finsight.document_loader import load_pdf
+    from finsight.text_cleaning import clean_pages
+    pages = clean_pages(load_pdf(NVDA_PDF, "NVIDIA", 2026))
+    text = all_rows(build_table_chunks(NVDA_PDF, pages), 51)
+    assert "Net income per share: Diluted | Jan 25, 2026: 4.90 | Jan 26, 2025: 2.94 | Jan 28, 2024: 1.19" in text

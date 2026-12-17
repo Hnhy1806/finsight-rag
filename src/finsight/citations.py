@@ -1,10 +1,19 @@
-"""Check an answer's [p. N] citations against the sources the model was actually given."""
+"""Check an answer's citations against the sources the model was actually given.
+
+Citations name a source document and a page: [MSFT FY2026, p. 37]. With one document
+the short form [p. 37] is also accepted, because it can only mean that document.
+"""
 from __future__ import annotations
 
 import re
+from pathlib import Path
 
-# "[p. 43]", "[p. 43, 53]", "[pp. 43-44]", "[p.43; p. 53]"
-CITATION_RE = re.compile(r"\[\s*pp?\.\s*[^\]]*\]")
+# A source code identifies one report: ticker + fiscal year, e.g. "MSFT FY2026"
+SOURCE_CODE = r"[A-Z]{2,6} FY\d{4}"
+# "[p. 43]", "[p. 43, 53]", "[pp. 43-44]", "[p.43; p. 53]", "[MSFT FY2026, p. 37]",
+# "[MSFT FY2026, p. 37; NVDA FY2026, p. 40]"
+CITATION_RE = re.compile(rf"\[\s*(?:{SOURCE_CODE}(?: 10-[KQ])?,?\s*)?pp?\.\s*[^\]]*\]")
+REF_PART_RE = re.compile(rf"^\s*(?:({SOURCE_CODE})(?: 10-[KQ])?,?\s*)?(?:pp?\.)?\s*(.*)$", re.DOTALL)
 # Numbers as financial text writes them: 41%, $182.9, 182,935, (1,875), 17.95
 NUMBER_RE = re.compile(r"\d[\d,]*(?:\.\d+)?")
 # A sentence ends at . ! ? followed by space, except after the abbreviations
@@ -17,24 +26,71 @@ PROSE_PAGE_RE = re.compile(r"\b(?:pages?|pp?\.)\s*\d+(?:\s*(?:,|and|-|–)\s*\d+
 # The day in a date is a label, not a figure: "June 30, 2026" -> "June , 2026"
 DATE_DAY_RE = re.compile(r"\b(January|February|March|April|May|June|July|August|September|"
                          r"October|November|December)\s+\d{1,2}\b")
+# ISO dates ("2026-01-25", as in the source headers) are labels, not figures
+ISO_DATE_RE = re.compile(r"\b(19|20)\d\d-\d\d-\d\d\b")
 # "$331.8 billion": lets a rounded billions figure match the millions figure on the page
 BILLION_RE = re.compile(r"(\d[\d,]*(?:\.\d+)?)\s*billion", re.IGNORECASE)
+
+
+def source_code(record: dict) -> str:
+    """The code a citation uses for a record's document: "MSFT FY2026"."""
+    document = record.get("document")
+    ticker = Path(document).stem.split("_")[0] if document else str(record.get("company", "DOC"))[:4].upper()
+    return f"{ticker} FY{record.get('fiscal_year', '')}"
+
+
+def cited_refs(text: str) -> list[tuple[str | None, int]]:
+    """All (source code, page) pairs cited in a text, in order of first appearance.
+
+    The code is None when a citation gives only a page ("[p. 37]"). Inside one
+    bracket, a page without a code belongs to the code before it.
+    """
+    refs: list[tuple[str | None, int]] = []
+    for citation in CITATION_RE.findall(text):
+        code = None
+        for part in citation.strip("[] ").split(";"):
+            match = REF_PART_RE.match(part)
+            code = match.group(1) or code
+            for number in re.findall(r"\d+", match.group(2)):
+                if (code, int(number)) not in refs:
+                    refs.append((code, int(number)))
+    return refs
 
 
 def cited_pages(text: str) -> list[int]:
     """All page numbers cited in a piece of text, in order of first appearance."""
     pages: list[int] = []
-    for citation in CITATION_RE.findall(text):
-        for number in re.findall(r"\d+", citation):
-            if int(number) not in pages:
-                pages.append(int(number))
+    for _, page in cited_refs(text):
+        if page not in pages:
+            pages.append(page)
     return pages
+
+
+def _resolver(passages: list[dict]):
+    """A function mapping a cited (code, page) to the full (code, page) of the sources.
+
+    A page-only citation is unambiguous when all sources come from one document;
+    with several documents it stays unresolved (code None) and counts as invalid.
+    """
+    codes = {source_code(p) for p in passages}
+    only = next(iter(codes)) if len(codes) == 1 else None
+
+    def resolve(ref: tuple[str | None, int]) -> tuple[str | None, int]:
+        code, page = ref
+        return (code or only, page)
+    return resolve
+
+
+def ref_label(ref: tuple[str | None, int]) -> str:
+    code, page = ref
+    return f"{code or '? (no source named)'} p. {page}"
 
 
 def _numbers(text: str) -> set[float]:
     """Numeric values in text, ignoring formatting ($, commas, %), lone single digits and years."""
     values = set()
     text = FORM_NAME_RE.sub("", text)
+    text = ISO_DATE_RE.sub("", text)
     text = PROSE_PAGE_RE.sub("", text)
     text = DATE_DAY_RE.sub(r"\1", text)
     for token in NUMBER_RE.findall(text):
@@ -110,42 +166,51 @@ def check_citations(answer: str, passages: list[dict], computed: set[float] | No
     """
     from finsight.rag_pipeline import NOT_FOUND  # local import avoids a circular import
 
-    page_text: dict[int, str] = {}
+    page_text: dict[tuple, str] = {}
     for p in passages:
-        page_text[p["page"]] = page_text.get(p["page"], "") + "\n" + p["text"]
+        key = (source_code(p), p["page"])
+        page_text[key] = page_text.get(key, "") + "\n" + p["text"]
+    resolve = _resolver(passages)
 
-    pages = cited_pages(answer)
-    invalid = [page for page in pages if page not in page_text]
+    refs = [resolve(ref) for ref in cited_refs(answer)]
+    invalid = [ref for ref in refs if ref not in page_text]
     unsupported, uncited = [], []
 
     sentences = []
     for line in answer.splitlines():
-        line_pages = cited_pages(line)
+        line_refs = cited_refs(line)
         for sentence in split_sentences(line):
             # A sentence with no citation of its own inherits its line's citation:
             # "- Revenue rose $1.8B or 24%. Cloud grew 28%. [p. 38]" cites p. 38 for both.
-            sentences.append((sentence, cited_pages(sentence) or line_pages))
+            own = cited_refs(sentence) or line_refs
+            sentences.append((sentence, [resolve(ref) for ref in own]))
 
-    for sentence, sentence_pages in sentences:
+    for sentence, sentence_refs in sentences:
         numbers = {n for n in _numbers(CITATION_RE.sub("", sentence)) if abs(n) not in (computed or set())}
-        if not sentence_pages:
+        if not sentence_refs:
             if numbers and not sentence.startswith("Interpretation:"):
                 uncited.append(sentence)
             continue
-        valid_pages = [pg for pg in sentence_pages if pg in page_text]
-        if not valid_pages:            # already reported as invalid_pages
+        valid_refs = [ref for ref in sentence_refs if ref in page_text]
+        if not valid_refs:             # already reported as invalid
             continue
-        evidence = _numbers(" ".join(page_text[pg] for pg in valid_pages))
+        # A number must be on a cited page OF THE CITED DOCUMENT: a figure attributed
+        # to the wrong company fails here even if the other report has that page.
+        evidence = _numbers(" ".join(page_text[ref] for ref in valid_refs))
         billions = _billion_figures(sentence)
         for number in sorted(numbers - evidence):
             if number in billions and rounds_from_millions(number, billions[number], evidence):
                 continue
-            unsupported.append({"sentence": sentence, "number": number, "pages": sentence_pages})
+            unsupported.append({"sentence": sentence, "number": number,
+                                "pages": [page for _, page in sentence_refs],
+                                "sources": [ref_label(ref) for ref in sentence_refs]})
 
-    missing = not pages and NOT_FOUND not in answer
+    missing = not refs and NOT_FOUND not in answer
     return {
-        "cited_pages": pages,
-        "invalid_pages": invalid,
+        "cited_pages": [page for _, page in dict.fromkeys(refs)],
+        "cited_sources": [ref_label(ref) for ref in dict.fromkeys(refs)],
+        "invalid_pages": [page for _, page in invalid],
+        "invalid_sources": [ref_label(ref) for ref in invalid],
         "unsupported_numbers": unsupported,
         "uncited_sentences": uncited,
         "missing_citations": missing,
@@ -155,15 +220,17 @@ def check_citations(answer: str, passages: list[dict], computed: set[float] | No
 
 def source_list(answer: str, passages: list[dict]) -> list[dict]:
     """The cited sources, in citation order, with a human-readable label and the passage text."""
+    resolve = _resolver(passages)
     sources = []
-    for page in cited_pages(answer):
-        matching = [p for p in passages if p["page"] == page]
+    for code, page in dict.fromkeys(resolve(ref) for ref in cited_refs(answer)):
+        matching = [p for p in passages if p["page"] == page and source_code(p) == code]
         if not matching:
             continue
         first = matching[0]
         sources.append({
             "label": f"{first['company']} FY{first['fiscal_year']} {first['doc_type']}, "
                      f"p. {page} ({first['item']})",
+            "source": code,
             "page": page,
             "chunk_ids": [cid for p in matching for cid in p["chunk_ids"]],
             "text": "\n\n".join(p["text"] for p in matching),
