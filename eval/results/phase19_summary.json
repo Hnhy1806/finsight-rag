@@ -1,0 +1,95 @@
+{
+ "retrieval": [
+  {
+   "set": "Microsoft",
+   "k": 1,
+   "hit": 0.545,
+   "recall": 0.276,
+   "precision": 0.545,
+   "reciprocal_rank": 0.683
+  },
+  {
+   "set": "Microsoft",
+   "k": 3,
+   "hit": 0.886,
+   "recall": 0.635,
+   "precision": 0.53,
+   "reciprocal_rank": 0.683
+  },
+  {
+   "set": "Microsoft",
+   "k": 5,
+   "hit": 0.909,
+   "recall": 0.746,
+   "precision": 0.468,
+   "reciprocal_rank": 0.683
+  },
+  {
+   "set": "two companies",
+   "k": 1,
+   "hit": 0.75,
+   "recall": 0.227,
+   "precision": 0.75,
+   "reciprocal_rank": 0.819
+  },
+  {
+   "set": "two companies",
+   "k": 3,
+   "hit": 0.833,
+   "recall": 0.48,
+   "precision": 0.611,
+   "reciprocal_rank": 0.819
+  },
+  {
+   "set": "two companies",
+   "k": 5,
+   "hit": 0.917,
+   "recall": 0.617,
+   "precision": 0.567,
+   "reciprocal_rank": 0.819
+  },
+  {
+   "set": "two companies",
+   "k": 8,
+   "hit": 1.0,
+   "recall": 0.632,
+   "precision": 0.406,
+   "reciprocal_rank": 0.791
+  }
+ ],
+ "correctness": {
+  "correct": {
+   "Microsoft": 45,
+   "two companies": 11
+  },
+  "partial": {
+   "Microsoft": 2,
+   "two companies": 1
+  },
+  "wrong": {
+   "Microsoft": 4,
+   "two companies": 1
+  }
+ },
+ "citations_valid": [
+  63,
+  64
+ ],
+ "attribution": [
+  11,
+  11
+ ],
+ "judge_agreement_same_text": {
+  "n": 30,
+  "exact": 1.0,
+  "kappa": 1.0,
+  "confusion": {}
+ },
+ "faithful": 0.969,
+ "relevant": 1.0,
+ "failures": {
+  "retrieval": 4,
+  "over-cautious refusal": 3,
+  "generation": 1
+ }
+}

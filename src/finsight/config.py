@@ -51,6 +51,7 @@ QUERY_REWRITER = "llm"
 # LLM settings. Switch models here only.
 LLM_MODEL = "claude-haiku-5-5"            # or "claude-sonnet-5-5"
 LLM_TEMPERATURE: float | None = None
+JUDGE_MODEL = "claude-sonnet-5-5"         # Phase 19: grades answers; a different, stronger model
 LLM_MAX_TOKENS = 4000
 
 # USD per million tokens (input, output), from the Claude pricing page, Dec 2026.

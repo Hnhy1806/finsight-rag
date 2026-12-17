@@ -1,3 +1,91 @@
+# FinSight RAG: evaluation results (final system, Phase 19)
+
+All numbers below are measured on the final pipeline: company detection,
+LLM query rewriting, hybrid BM25 + vector search, bge reranking and Claude
+Haiku 5.5 with a calculator tool, over Microsoft's and NVIDIA's FY2026 10-Ks.
+64 questions: 51 about Microsoft (asked with Microsoft chosen) and 13 about
+both companies; 9 of them were written by Kat, the rest drafted with AI
+assistance and verified against the PDF text. The sections after this one
+record how each phase got here.
+
+## Retrieval (page level, 56 answerable questions)
+
+| Set | Hit@5 | Recall@5 | Precision@5 | MRR |
+|---|---|---|---|---|
+| Microsoft (44) | 0.909 | 0.746 | 0.468 | 0.683 |
+| Two companies (12) | 0.917 | 0.617 | 0.567 | 0.819 |
+| Two companies, all 8 chunks (4 per company) | 1.000 | 0.632 | 0.406 | 0.791 |
+
+- **Hit@K**: an expected page is in the top K. **Recall@K**: share of the
+  expected pages in the top K (labels list every page with the answer, but one
+  is enough, so recall is lower than hit). **Precision@K**: share of the top K
+  chunks from expected pages. **MRR**: mean of 1 / rank of the first expected page.
+- Weakest question types: vague phrasings (Hit@5 0.67) and segment questions
+  (MRR 0.54: the right page tends to come late).
+
+## Answers
+
+| | Microsoft | Two companies |
+|---|---|---|
+| Answerable: correct / partial / wrong (hand-judged) | **38 / 2 / 4** of 44 | **10 / 1 / 1** of 12 |
+| Unanswerable questions refused | 7 / 7 | 1 / 1 |
+| Faithful (no unsupported claims; LLM judge) | 98.0% | 92.3% |
+| Complete (covers the reference's key points; LLM judge) | 84.3% | 76.9% |
+| Relevant (answers the question asked; LLM judge) | 100% | 100% |
+
+- **Citations valid** (automatic checker: cited pages exist, every number is on
+  its cited page of the cited report): 63 / 64 answers.
+- **Attribution** (two-company answers cite exactly the companies asked about): 11 / 11.
+
+## Can the LLM judge be trusted?
+
+The judge is Claude Sonnet 5.5, a different and stronger model than the one
+that wrote the answers. Its correctness verdicts were compared with the hand
+judgments:
+
+| | Agreement | Cohen's kappa |
+|---|---|---|
+| 30 answers judged by hand on the same text | 100% | 1.00 |
+| All 56 answerable (26 judgments carried over from earlier runs) | 100% | 1.00 |
+
+Caveats, all observed in this phase:
+
+- The judge sees the reference answer, which makes correctness easy to grade;
+  the agreement is high partly for that reason.
+- **The judge is not deterministic.** The first run (without source headers)
+  disagreed with the hand judgment on seg_04; the second agreed.
+- **It catches some unfaithful claims, not all.** Of four problems found by
+  reading the answers, the final run flagged two (exp_02 attributing a
+  segment figure to the company total; mc_13 claiming different units). It no
+  longer flagged rw_07 (a cause the passages do not state) and mc_12 (true
+  fiscal year ends cited to pages that do not state them; citation pages are
+  the checker's job, and the judge was told header facts count as supported).
+  The faithfulness rates are therefore an upper bound.
+- **A setup error was found and fixed**: the first judge run saw the passages
+  without the source headers the answering model had, and flagged fiscal year
+  ends taken from those headers as unsupported (faithfulness 87.5%). The
+  judge now sees the same headers.
+
+## Where the system fails (8 wrong or partial answers)
+
+| Failure type | Count | Questions |
+|---|---|---|
+| Retrieval: the evidence never reached the model | 4 | exp_02, rw_03, rw_08, rw_09 |
+| Over-cautious refusal: evidence retrieved, "not found" answered | 3 | seg_01, mh_04, mc_11 |
+| Generation: evidence retrieved, answer incomplete | 1 | mc_03 |
+
+Next improvements follow from this: better retrieval for vague questions, and
+a prompt that answers from partial evidence (with caveats) instead of refusing.
+
+**Label fixes from the audit** (answers judged correct although no labelled
+page was retrieved): seg_04 gained p. 34 and mc_08 gained MSFT p. 34; both
+pages state the answer in their text.
+
+Files: `results/20261216_2312_judge.jsonl` (judge verdicts),
+`results/phase19_summary.json`, notebook `14_evaluation.ipynb`.
+
+---
+
 # Evaluation: question types (Phase 11 baseline)
 
 How well does FinSight RAG answer different kinds of questions about the
