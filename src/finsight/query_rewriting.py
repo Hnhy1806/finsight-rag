@@ -190,3 +190,33 @@ class RewritingRetriever:
         self.last_rewrite = {**rewrite, "queries_used": queries}
         logger.info("Searched %d queries for %r (%s)", len(queries), question, rewrite["method"])
         return results
+
+
+class CachedRewriter:
+    """Wraps a rewriter so each question is rewritten once and then reused.
+
+    Phase 21: the LLM rewriter gives different queries on every call. When comparing
+    chunk sizes, every configuration must search with the same queries, or a
+    difference in rewrites would look like a difference in chunk size.
+    """
+
+    def __init__(self, rewriter, cache: dict | None = None):
+        self.rewriter = rewriter
+        self.cache: dict[str, dict] = dict(cache or {})
+        self.calls = 0
+
+    def __call__(self, question: str) -> dict:
+        if question not in self.cache:
+            self.calls += 1
+            self.cache[question] = self.rewriter(question)
+            return self.cache[question]
+        return {**self.cache[question], "cost_usd": 0.0, "cached": True}
+
+    def save(self, path) -> None:
+        with open(path, "w", encoding="utf-8") as f:
+            json.dump(self.cache, f, indent=1)
+
+    @classmethod
+    def load(cls, rewriter, path) -> "CachedRewriter":
+        with open(path, encoding="utf-8") as f:
+            return cls(rewriter, json.load(f))

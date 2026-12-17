@@ -38,3 +38,12 @@ def test_combined_store_has_unique_ids_from_both_reports(documents):
     companies = {c["company"] for c in store.chunks}
     assert companies == {"Microsoft", "NVIDIA"}
     assert store.index.ntotal == len(store.chunks) == len({c["chunk_id"] for c in store.chunks})
+
+
+def test_chunk_size_changes_text_chunks_only(documents):
+    from finsight.config import DOCUMENTS
+    small = process_document(DOCUMENTS[1], out_dir=None, chunk_size=500, overlap=75)
+    nvidia = next(d for d in documents if d["spec"]["company"] == "NVIDIA")
+    assert len(small["text_chunks"]) > 1.5 * len(nvidia["text_chunks"])
+    assert max(len(c["text"]) for c in small["text_chunks"]) <= 500
+    assert len(small["table_chunks"]) == len(nvidia["table_chunks"])

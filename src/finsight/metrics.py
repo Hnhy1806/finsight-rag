@@ -107,12 +107,15 @@ Definitions:
 - relevant: does the answer address the question that was asked?"""
 
 
-def _format_passages(chunks: list[dict], max_chars: int = 1500) -> str:
+def _format_passages(chunks: list[dict], max_chars: int | None = None) -> str:
     """The passages with the same kind of header the answering model saw.
 
     Phase 19 finding: without the company and fiscal year end in the header, the judge
     flagged "the fiscal year ended June 30, 2026" as unsupported, although the answering
     model had been given exactly that in its source headers.
+    Phase 21 finding: passages used to be cut at 1,500 characters, so with 2,000-character
+    chunks the judge flagged claims from the unseen end of a chunk. Passages are now
+    shown in full unless max_chars is set.
     """
     from finsight.rag_pipeline import _readable_date
     blocks = []
@@ -120,7 +123,7 @@ def _format_passages(chunks: list[dict], max_chars: int = 1500) -> str:
         header = f"{source_code(c)} | {c.get('company', '')} {c.get('doc_type', '10-K')}"
         if c.get("period_end"):
             header += f", fiscal year ended {_readable_date(c['period_end'])}"
-        blocks.append(f"[{header} | p. {c['page']} | {c.get('item', '')}]\n{c['text'][:max_chars]}")
+        blocks.append(f"[{header} | p. {c['page']} | {c.get('item', '')}]\n{c['text'][:max_chars] if max_chars else c['text']}")
     return "\n\n".join(blocks)
 
 

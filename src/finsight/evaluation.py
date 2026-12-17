@@ -232,3 +232,46 @@ def compare_modes(rows: list[dict], base: str, other: str) -> pd.DataFrame:
     })
     changed = out[f"{base}_rank"].fillna(99) != out[f"{other}_rank"].fillna(99)
     return out[changed]
+
+
+# --- retrieval through the full pipeline (Phase 21) ---
+
+def evidence_numbers(ground_truth: str) -> set[float]:
+    """The figures in a reference answer ("$182,935 million" -> 182935.0), years excluded."""
+    from finsight.citations import numbers_in
+    return {n for n in numbers_in(ground_truth) if n >= 100 or n != int(n)}
+
+
+def evaluate_pipeline_retrieval(rag, items: list[dict], company: str | None = None,
+                                label: str = "") -> list[dict]:
+    """Retrieve exactly as rag.answer() would (company analysis, per-company comparisons,
+    rewriting, reranking) without calling the answering LLM.
+
+    evidence_hit: does any retrieved chunk contain a figure from the reference answer?
+    Page-level hits cannot tell whether the chunk WITH the answer was retrieved or just
+    another chunk of the same page; chunk size changes exactly that.
+    """
+    from finsight.citations import numbers_in
+    rows = []
+    for item in items:
+        if not item["expected_pages"]:
+            continue
+        start = time.perf_counter()
+        found = rag.retrieve_only(item["question"], company=company)
+        seconds = time.perf_counter() - start
+        retrieved = found["retrieved"]
+        hit_rank = first_hit_rank(item["expected_pages"], retrieved)
+        figures = evidence_numbers(item["ground_truth"])
+        chunk_figures = set().union(*(numbers_in(r["text"]) for r in retrieved)) if retrieved else set()
+        rows.append({
+            "id": item["id"], "type": item["type"], "mode": label,
+            "expected_pages": item["expected_pages"],
+            "retrieved_pages": [r["page"] for r in retrieved],
+            "retrieved_chunk_ids": [r["chunk_id"] for r in retrieved],
+            "hit": hit_rank is not None, "hit_rank": hit_rank,
+            "evidence_figures": sorted(figures),
+            "evidence_hit": bool(figures & chunk_figures) if figures else None,
+            "context_chars": sum(len(r["text"]) for r in retrieved),
+            "seconds": round(seconds, 4),
+        })
+    return rows

@@ -110,3 +110,10 @@ def test_judge_sees_the_fiscal_year_end_like_the_answering_model():
     c = {**chunk(37), "company": "Microsoft", "doc_type": "10-K", "period_end": "2026-06-30", "item": "Item 7"}
     assert _format_passages([c]).startswith(
         "[MSFT FY2026 | Microsoft 10-K, fiscal year ended June 30, 2026 | p. 37 | Item 7]")
+
+
+def test_judge_sees_long_chunks_in_full():
+    # Phase 21: 2,000-character chunks were cut at 1,500 characters for the judge
+    from finsight.metrics import _format_passages
+    long_chunk = {**chunk(40), "text": "x" * 1990 + " END"}
+    assert _format_passages([long_chunk]).endswith(" END")

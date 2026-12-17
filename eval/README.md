@@ -77,6 +77,14 @@ and refused 4 answerable questions (7.1%). A more helpful prompt removed all
 false refusals but made 6 unsupported claims, so the current prompt was kept.
 Details in the Phase 20 section below.
 
+## Chunk size (Phase 21)
+
+1,000-character chunks with 150 overlap were tested against 500 and 2,000 with
+identical search queries. 1,000 had the most correct answers (55 vs 54 and 53),
+the fewest false refusals (3 vs 6 and 5) and no invalid citations (vs 5 and 6),
+so the original choice is kept, now as a measured one. Small chunks found the
+evidence most often but fragmented comparisons; large chunks mixed topics.
+
 ## Where the system fails (8 wrong or partial answers)
 
 | Failure type | Count | Questions |
@@ -961,3 +969,95 @@ Run files: `results/20261217_0001_halluc_promptA.jsonl`,
 `results/20261217_0002_halluc_promptB.jsonl`,
 `results/20261217_0027_promptA_64.jsonl`, `results/20261217_0008_promptB_64.jsonl`
 and the matching `judge_*` files; judgments in `judgments_hallucination.csv`.
+
+---
+
+# Phase 21: chunk-size experiment
+
+The 1,000-character chunks with 150 characters of overlap were chosen in Phase 5
+as a sensible default. This phase measures that choice against smaller and
+larger chunks.
+
+## Setup
+
+| Configuration | Chunk size / overlap | Text chunks | Average text chunk |
+|---|---|---|---|
+| Small | 500 / 75 | 1,816 | 418 chars |
+| **Current** | 1,000 / 150 | 934 | 853 chars |
+| Large | 2,000 / 300 | 503 | 1,595 chars |
+
+To make it a controlled experiment:
+
+- Only text chunks change; table chunks (one labelled row group each) are the
+  same in all three, and chunks still never cross pages.
+- **The same search queries for every size.** The LLM rewriter gives different
+  queries on each call (seg_01 flipped between runs because of this), so each
+  question's rewrites were generated once, cached (`CachedRewriter`,
+  `results/phase21_rewrites.json`) and reused.
+- Retrieval was measured through the full pipeline without the answering LLM
+  (`RAGPipeline.retrieve_only`), including per-company retrieval for comparisons.
+- All three sizes were answered on the same day with prompt A and judged by
+  Sonnet against the chunks of their own store.
+
+A new metric, **evidence hit**: does any retrieved chunk contain a figure from
+the reference answer? Page-level hits cannot tell whether the chunk *with* the
+answer was retrieved or just another chunk from the same page, which is exactly
+what chunk size changes.
+
+## Retrieval (56 answerable questions)
+
+| | 500 / 75 | 1,000 / 150 | 2,000 / 300 |
+|---|---|---|---|
+| Page Hit@5 | 0.946 | 0.929 | 0.946 |
+| MRR | 0.647 | **0.727** | 0.667 |
+| Evidence hit | **0.935** | 0.891 | 0.913 |
+| Context sent to the model | **2,763 chars** | 4,695 chars | 8,414 chars |
+| Retrieval time | 2.2 s | **1.2 s** | 2.0 s |
+
+The sizes disagreed on evidence for 5 questions: small chunks isolated precise
+facts (seg_01 segment rows, rw_08 a single driver sentence), large chunks kept
+long explanations together (exp_02, mh_01 operating expense drivers).
+
+## Answers (64 questions per size)
+
+| | 500 / 75 | **1,000 / 150** | 2,000 / 300 |
+|---|---|---|---|
+| Judged correct (Sonnet) | 54 | **55** | 53 |
+| Answerable questions refused (of 56) | 6 | **3** | 5 |
+| Unanswerable questions refused (of 8) | 8 | 8 | 8 |
+| Invalid citations (code checker) | 5 | **0** | 6 |
+| Unsupported claims (judge; reviewed) | 3 | **2** | 12 flagged |
+| Cost of answers | **$0.043** | $0.049 | $0.058 |
+
+- **Small chunks fragment comparisons.** With 4 chunks of about 400 characters
+  per company, the model lacked context and refused three comparisons the
+  current size answers (higher net income, higher revenue, more employees);
+  hand-judged wrong (`judgments_chunk_size.csv`). Best at retrieving evidence,
+  but the pieces were too small to answer from.
+- **Large chunks mix topics.** The code checker found 6 invalid citations,
+  including a changed digit (128,536 instead of 128,528) and an arithmetic
+  error; a segment-level figure was again presented as a company total.
+- **Judge flaw found and fixed:** the judge saw each passage cut at 1,500
+  characters (set in Phase 19 for 1,000-character chunks), so with 2,000-
+  character chunks it flagged claims from the unseen end of a chunk. Of the
+  5 large-chunk flags reviewed by hand, 2 were this artifact and 3 were real.
+  Passages are now shown to the judge in full.
+
+## Decision
+
+**1,000 / 150 stays**, now as a measured choice: it had the most correct
+answers, the fewest false refusals, no invalid citations and the fewest
+unsupported claims, and it is the fastest. The rule set before the runs
+(switch only if another size answers more questions correctly without more
+unsupported claims) is not met by either alternative.
+
+## Honest scope
+
+- Three sizes with 15% overlap; overlap itself and sizes between the three were
+  not tested.
+- One run per size; differences of one or two answers are within run-to-run
+  variation, but the direction is the same on every measure.
+
+Run files: `results/20261217_1134_chunk_retrieval.jsonl` (retrieval),
+`results/*_chunk_answers_{c500,c1000,c2000}.jsonl` and
+`results/*_chunk_judge_*.jsonl`; hand checks in `judgments_chunk_size.csv`.

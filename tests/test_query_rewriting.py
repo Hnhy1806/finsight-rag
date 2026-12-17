@@ -134,3 +134,20 @@ def test_rrf_merge_without_reranker_prefers_chunks_found_by_both_queries():
     results = RewritingRetriever(FakeRetriever(), rewriter).retrieve("q", top_k=3)
     assert results[0]["chunk_id"] == "a" and results[0]["found_by_queries"] == [0, 1]
     assert [r["rank"] for r in results] == [1, 2, 3]
+
+
+# --- cached rewrites (Phase 21) ---
+
+def test_cached_rewriter_calls_once_per_question_and_survives_a_save(tmp_path):
+    from finsight.query_rewriting import CachedRewriter
+    calls = []
+    def rewriter(q):
+        calls.append(q)
+        return {"method": "llm", "queries": [f"{q} rewritten {len(calls)}"], "cost_usd": 0.001}
+    cached = CachedRewriter(rewriter)
+    first, second = cached("capex?"), cached("capex?")
+    assert first["queries"] == second["queries"] == ["capex? rewritten 1"]
+    assert second["cost_usd"] == 0.0 and calls == ["capex?"]
+    cached.save(tmp_path / "rewrites.json")
+    reloaded = CachedRewriter.load(rewriter, tmp_path / "rewrites.json")
+    assert reloaded("capex?")["queries"] == ["capex? rewritten 1"] and calls == ["capex?"]

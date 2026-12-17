@@ -21,14 +21,19 @@ from finsight.text_cleaning import clean_pages
 logger = logging.getLogger(__name__)
 
 
-def process_document(spec: dict, raw_dir: Path = RAW_DIR, out_dir: Path | None = PROCESSED_DIR) -> dict:
-    """Pages, text chunks and table chunks for one report, with its metadata on every record."""
+def process_document(spec: dict, raw_dir: Path = RAW_DIR, out_dir: Path | None = PROCESSED_DIR,
+                     chunk_size: int = 1000, overlap: int = 150) -> dict:
+    """Pages, text chunks and table chunks for one report, with its metadata on every record.
+
+    chunk_size / overlap apply to text chunks only; table chunks are one labelled row
+    group each and stay the same (Phase 21 varies text chunks only).
+    """
     pdf = Path(raw_dir) / spec["pdf"]
     records = load_pdf(pdf, spec["company"], spec["fiscal_year"], spec.get("doc_type", "10-K"))
     for record in records:
         record["period_end"] = spec.get("period_end")
     pages = clean_pages(records)
-    text_chunks = chunk_pages(pages)
+    text_chunks = chunk_pages(pages, chunk_size=chunk_size, overlap=overlap)
     table_chunks = build_table_chunks(pdf, pages)
     if out_dir is not None:
         stem = pdf.stem

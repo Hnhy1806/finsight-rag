@@ -181,3 +181,22 @@ def test_attribution_checks_the_companies_cited():
                            {"document": "NVDA_FY2026_10K.pdf", "fiscal_year": 2026, "company": "NVIDIA"}],
               "citation_check": {"cited_sources": ["NVDA FY2026 p. 40", "NVDA FY2026 p. 51"]}}
     assert cited_companies(result) == ["NVIDIA"]
+
+
+# --- retrieval through the pipeline (Phase 21) ---
+
+def test_evidence_hit_looks_for_the_reference_figures_in_the_chunk_text():
+    from finsight.evaluation import evaluate_pipeline_retrieval, evidence_numbers
+    assert evidence_numbers("$182,935 million (about $182.9 billion) in fiscal year 2026") == {182935.0, 182.9}
+
+    class RetrievalOnly:
+        def retrieve_only(self, question, company=None):
+            return {"retrieved": [{"page": 53, "rank": 1, "chunk_id": "c1", "text": "Net cash from operations 182,935"},
+                                  {"page": 53, "rank": 2, "chunk_id": "c2", "text": "Other lines 1,234"}],
+                    "analysis": None, "unknown_company": False}
+    items = [{"id": "f", "type": "fact", "question": "q", "ground_truth": "$182,935 million", "expected_pages": [53]},
+             {"id": "g", "type": "fact", "question": "q", "ground_truth": "$99,999 million", "expected_pages": [53]},
+             {"id": "u", "type": "unanswerable", "question": "q", "ground_truth": "NOT IN DOCUMENT", "expected_pages": []}]
+    rows = evaluate_pipeline_retrieval(RetrievalOnly(), items, label="c1000")
+    assert [(r["id"], r["hit"], r["evidence_hit"]) for r in rows] == [("f", True, True), ("g", True, False)]
+    assert rows[0]["context_chars"] == len("Net cash from operations 182,935") + len("Other lines 1,234")

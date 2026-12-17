@@ -305,3 +305,13 @@ def test_pipeline_sends_the_chosen_prompt():
     assert client.requests[0]["system"] == PROMPTS["B"]
     with pytest.raises(ValueError):
         RAGPipeline(FakeRetriever([]), client, prompt="C")
+
+
+# --- retrieval without the LLM (Phase 21) ---
+
+def test_retrieve_only_does_not_call_the_llm():
+    client = FakeClient()
+    retrieved = [chunk(37, 1, "Revenue increased 18%.", 1)]
+    found = RAGPipeline(FakeRetriever(retrieved), client).retrieve_only("Why did revenue grow?")
+    assert [r["chunk_id"] for r in found["retrieved"]] == [r["chunk_id"] for r in retrieved]
+    assert client.requests == [] and found["unknown_company"] is False

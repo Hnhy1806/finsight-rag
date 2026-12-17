@@ -1,0 +1,689 @@
+{
+ "What was Microsoft's total revenue in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft total revenue fiscal year 2026",
+   "Microsoft consolidated income statement total revenue"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 5.5299999999999996e-05,
+  "error": null
+ },
+ "What was diluted earnings per share in fiscal year 2025?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 8.31e-05,
+  "error": null
+ },
+ "How much net cash did Microsoft generate from operations in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft net cash from operations fiscal year 2026",
+   "net cash from operations cash flow statement"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001637,
+  "error": null
+ },
+ "How much did Microsoft spend on research and development in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft research and development expense fiscal year 2026",
+   "research and development expenses total fiscal 2026 10-K"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.000122,
+  "error": null
+ },
+ "How many full-time employees did Microsoft have as of June 30, 2026?": {
+  "method": "llm",
+  "queries": [
+   "full-time employees as of June 30, 2026",
+   "human capital number of employees",
+   "total employees headcount June 30"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001595,
+  "error": null
+ },
+ "Why did Microsoft's revenue increase in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft total revenue increased fiscal year 2026",
+   "revenue increased primarily due to fiscal year 2026",
+   "Microsoft revenue drivers fiscal year 2026 results of operations"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001375,
+  "error": null
+ },
+ "Why did operating expenses increase in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "operating expenses increased fiscal year 2026",
+   "factors contributing to increase in operating expenses"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0002496,
+  "error": null
+ },
+ "Why did cash from operations increase in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "net cash provided by operating activities increase fiscal 2026",
+   "cash flows from operating activities changes in working capital fiscal 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 5.91e-05,
+  "error": null
+ },
+ "Why did Microsoft's effective tax rate change in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "effective tax rate fiscal year 2026",
+   "provision for income taxes effective tax rate change"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.00016869999999999998,
+  "error": null
+ },
+ "How did total revenue in fiscal year 2026 compare with fiscal year 2025?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001249,
+  "error": null
+ },
+ "How did operating income change between fiscal year 2025 and fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "operating income fiscal 2026 compared to fiscal 2025",
+   "change in operating income year over year",
+   "results of operations operating income increase decrease"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 6.0700000000000005e-05,
+  "error": null
+ },
+ "How did net income in fiscal year 2026 compare with fiscal year 2025?": {
+  "method": "llm",
+  "queries": [
+   "net income fiscal 2026 compared to fiscal 2025",
+   "net income increase decrease fiscal year 2026 versus 2025"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 5.97e-05,
+  "error": null
+ },
+ "How did diluted earnings per share change from fiscal year 2025 to fiscal year 2026?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0002007,
+  "error": null
+ },
+ "What risks did management identify related to AI?": {
+  "method": "llm",
+  "queries": [
+   "risk factors artificial intelligence",
+   "risks related to AI technologies",
+   "artificial intelligence risks management identified"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 9.779999999999999e-05,
+  "error": null
+ },
+ "What cybersecurity risks does Microsoft describe?": {
+  "method": "llm",
+  "queries": [
+   "cybersecurity risks",
+   "security breaches and cyber attacks risk factors"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001559,
+  "error": null
+ },
+ "What risks come from Microsoft's large investments in AI infrastructure?": {
+  "method": "llm",
+  "queries": [
+   "risk factors artificial intelligence infrastructure capital expenditures",
+   "risks associated with AI infrastructure investments data centers",
+   "capital expenditures for cloud and AI infrastructure risk"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 6.94e-05,
+  "error": null
+ },
+ "What supply chain or datacenter capacity risks does Microsoft mention?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft supply chain risks datacenter capacity risk factors",
+   "datacenter capacity constraints supply chain disruption risk",
+   "risks related to availability of datacenter capacity and component supply"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 6.95e-05,
+  "error": null
+ },
+ "Which business segment had the highest revenue growth in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "segment revenue growth fiscal 2026"
+  ],
+  "dropped": [
+   {
+    "query": "net sales by reportable segment fiscal 2026 compared to fiscal 2025",
+    "reason": "adds years ['2025']"
+   }
+  ],
+  "ambiguous": false,
+  "cost_usd": 5.95e-05,
+  "error": null
+ },
+ "How much did Azure revenue grow in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Azure revenue growth percentage",
+   "Azure and other cloud services revenue increased fiscal year 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.00013069999999999998,
+  "error": null
+ },
+ "How did More Personal Computing revenue change in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001089,
+  "error": null
+ },
+ "How much did LinkedIn revenue grow in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "LinkedIn revenue increased percentage fiscal year 2026",
+   "LinkedIn revenue growth",
+   "LinkedIn segment revenue fiscal year 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001455,
+  "error": null
+ },
+ "How did revenue and operating expenses together affect operating income in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "total revenue and total operating expenses fiscal 2026",
+   "income from operations fiscal 2026"
+  ],
+  "dropped": [
+   {
+    "query": "operating income change fiscal 2026 compared to fiscal 2025",
+    "reason": "adds years ['2025']"
+   }
+  ],
+  "ambiguous": false,
+  "cost_usd": 0.0002648,
+  "error": null
+ },
+ "What was Microsoft's operating margin in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft operating income total revenue fiscal year 2026",
+   "Microsoft income statement operating income fiscal 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.00014130000000000002,
+  "error": null
+ },
+ "What share of Microsoft's total revenue came from Microsoft Cloud in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft Cloud revenue percentage of total revenue fiscal year 2026",
+   "Microsoft Cloud revenue fiscal year 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.000209,
+  "error": null
+ },
+ "Were Microsoft's capital expenditures larger than its cash from operations in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "additions to property and equipment fiscal year 2026",
+   "net cash from operations fiscal year 2026",
+   "cash flows from operating activities fiscal year 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 6.440000000000001e-05,
+  "error": null
+ },
+ "What was diluted earnings per share in fiscal year 2024?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 7.06e-05,
+  "error": null
+ },
+ "How much did Microsoft spend on additions to property and equipment in fiscal year 2025?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 8.85e-05,
+  "error": null
+ },
+ "How much did Microsoft pay in common stock cash dividends in fiscal year 2025?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0002095,
+  "error": null
+ },
+ "What was Intelligent Cloud operating income in fiscal year 2024?": {
+  "method": "llm",
+  "queries": [
+   "Intelligent Cloud segment operating income",
+   "Intelligent Cloud operating income fiscal year 2024"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001605,
+  "error": null
+ },
+ "What was Microsoft's provision for income taxes in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 9.31e-05,
+  "error": null
+ },
+ "What was LinkedIn revenue in fiscal year 2024?": {
+  "method": "llm",
+  "queries": [
+   "LinkedIn revenue fiscal year 2024",
+   "LinkedIn segment revenue"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001857,
+  "error": null
+ },
+ "How much cash and cash equivalents did Microsoft have at the end of fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft cash and cash equivalents end of fiscal year 2026",
+   "Microsoft balance sheets cash and cash equivalents June 30, 2026",
+   "Microsoft cash, cash equivalents, and short-term investments fiscal 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001637,
+  "error": null
+ },
+ "How did stock-based compensation expense change from fiscal year 2024 to fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "stock-based compensation expense fiscal 2026 compared to fiscal 2024",
+   "share-based compensation expense increase decrease"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 5.98e-05,
+  "error": null
+ },
+ "How much revenue came from customers in the United States in fiscal year 2025?": {
+  "method": "llm",
+  "queries": [
+   "revenue by geographic area United States fiscal 2025",
+   "net sales attributed to United States customers",
+   "geographic information revenues United States"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001179,
+  "error": null
+ },
+ "What was Microsoft's total unearned revenue at June 30, 2026?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.000156,
+  "error": null
+ },
+ "capex FY26?": {
+  "method": "llm",
+  "queries": [
+   "additions to property and equipment fiscal 2026",
+   "capital expenditures fiscal 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001232,
+  "error": null
+ },
+ "opex - why up?": {
+  "method": "llm",
+  "queries": [
+   "operating expenses increased compared to prior year",
+   "factors contributing to increase in operating expenses",
+   "changes in operating expenses"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001127,
+  "error": null
+ },
+ "How's Azure doing?": {
+  "method": "llm",
+  "queries": [
+   "Azure revenue growth",
+   "Azure and other cloud services revenue",
+   "Intelligent Cloud segment revenue and operating income"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.00014890000000000001,
+  "error": null
+ },
+ "EPS this year?": {
+  "method": "llm",
+  "queries": [
+   "earnings per share",
+   "diluted earnings per share"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 8.37e-05,
+  "error": null
+ },
+ "goodwill?": {
+  "method": "llm",
+  "queries": [
+   "goodwill",
+   "goodwill impairment",
+   "goodwill balance sheet"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001391,
+  "error": null
+ },
+ "How did revenue and net income change year over year?": {
+  "method": "llm",
+  "queries": [
+   "total revenue increase decrease compared to prior year",
+   "net income increase decrease compared to prior year",
+   "results of operations revenue and net income year over year change"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001154,
+  "error": null
+ },
+ "What were the main drivers of revenue growth or decline?": {
+  "method": "llm",
+  "queries": [
+   "factors contributing to changes in net sales",
+   "revenue increased decreased primarily due to",
+   "results of operations comparison of revenues"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.00013680000000000002,
+  "error": null
+ },
+ "how much dividend paid to shareholders?": {
+  "method": "llm",
+  "queries": [
+   "dividends paid to shareholders",
+   "cash dividends paid",
+   "payments of dividends financing activities"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 5.2400000000000007e-05,
+  "error": null
+ },
+ "what are major competitors of Microsoft": {
+  "method": "llm",
+  "queries": [
+   "Microsoft competition risk factors",
+   "competitors in our markets intense competition",
+   "competitive landscape products and services compete with"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001048,
+  "error": null
+ },
+ "What was NVIDIA's Data Center revenue in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Data Center revenue fiscal year 2026",
+   "Data Center segment revenue"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001237,
+  "error": null
+ },
+ "How much did NVIDIA spend on research and development in fiscal 2026?": {
+  "method": "llm",
+  "queries": [
+   "NVIDIA research and development expenses fiscal 2026",
+   "research and development operating expenses",
+   "NVIDIA operating expenses research and development fiscal year 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.00011,
+  "error": null
+ },
+ "What risks does NVIDIA describe related to export controls on sales to China?": {
+  "method": "llm",
+  "queries": [
+   "export controls China sales risk factors",
+   "export restrictions China revenue impact",
+   "U.S. government export license requirements China customers"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001264,
+  "error": null
+ },
+ "What was NVIDIA's net cash provided by operating activities in fiscal 2026?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001134,
+  "error": null
+ },
+ "Which company had faster revenue growth in fiscal year 2026, Microsoft or NVIDIA?": {
+  "method": "llm",
+  "queries": [
+   "revenue growth fiscal 2026 results of operations"
+  ],
+  "dropped": [
+   {
+    "query": "Microsoft total revenue fiscal year 2026 increase compared with fiscal year 2025",
+    "reason": "adds years ['2025']"
+   },
+   {
+    "query": "NVIDIA total revenue fiscal 2026 compared with fiscal 2025",
+    "reason": "adds years ['2025']"
+   }
+  ],
+  "ambiguous": false,
+  "cost_usd": 0.000147,
+  "error": null
+ },
+ "Compare Microsoft's and NVIDIA's operating margins in fiscal year 2026.": {
+  "method": "llm",
+  "queries": [
+   "Microsoft operating income total revenue fiscal 2026",
+   "NVIDIA operating income revenue fiscal 2026",
+   "operating margin fiscal 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001367,
+  "error": null
+ },
+ "Which company reported higher net income in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": true,
+  "cost_usd": 0.000137,
+  "error": null
+ },
+ "Do Microsoft's and NVIDIA's fiscal years 2026 cover the same period?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft fiscal year end date",
+   "NVIDIA fiscal year end date"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001802,
+  "error": null
+ },
+ "which company has higher revenue?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": true,
+  "cost_usd": 0.0001165,
+  "error": null
+ },
+ "which company has higher investment in AI?": {
+  "method": "llm",
+  "queries": [
+   "artificial intelligence investments",
+   "capital expenditures for artificial intelligence infrastructure"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001847,
+  "error": null
+ },
+ "which company has more employees?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": true,
+  "cost_usd": 0.0001148,
+  "error": null
+ },
+ "Which country has most long-lived assets for both company?": {
+  "method": "llm",
+  "queries": [
+   "long-lived assets by country",
+   "geographic information long-lived assets"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001796,
+  "error": null
+ },
+ "What was Microsoft's cryptocurrency revenue?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft cryptocurrency revenue",
+   "digital assets revenue",
+   "bitcoin revenue"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001135,
+  "error": null
+ },
+ "How many electric vehicles did Microsoft sell?": {
+  "method": "llm",
+  "queries": [
+   "electric vehicles sold",
+   "vehicle unit sales"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001438,
+  "error": null
+ },
+ "What was Microsoft's revenue in fiscal year 2027?": {
+  "method": "llm",
+  "queries": [
+   "Microsoft total revenue fiscal year 2027",
+   "Microsoft consolidated income statements revenue 2027"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001207,
+  "error": null
+ },
+ "How much salary did Satya Nadella receive in fiscal year 2026?": {
+  "method": "llm",
+  "queries": [
+   "Satya Nadella salary",
+   "summary compensation table salary",
+   "named executive officers compensation fiscal 2026"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.00014,
+  "error": null
+ },
+ "Who won the 2026 World Cup?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.0001314,
+  "error": null
+ },
+ "Why was it down?": {
+  "method": "llm",
+  "queries": [],
+  "dropped": [],
+  "ambiguous": true,
+  "cost_usd": 3.52e-05,
+  "error": null
+ },
+ "How much revenue did each company earn in Brazil?": {
+  "method": "llm",
+  "queries": [
+   "revenues by geographic area Brazil",
+   "net sales Brazil geographic information"
+  ],
+  "dropped": [],
+  "ambiguous": false,
+  "cost_usd": 0.00016319999999999998,
+  "error": null
+ }
+}

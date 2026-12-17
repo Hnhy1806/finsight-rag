@@ -154,17 +154,19 @@ class RAGPipeline:
             raise ValueError(f"prompt must be one of {sorted(PROMPTS)}")
         self.prompt = prompt                          # Phase 20: which version of rule 5
 
-    def answer(self, question: str, filters: dict | None = None, company: str | None = None) -> dict:
-        """Answer one question.
+    def retrieve_only(self, question: str, filters: dict | None = None,
+                      company: str | None = None) -> dict:
+        """Everything answer() does before calling the LLM: analysis, filters, retrieval.
 
-        `company` is a choice made outside the question (the app's company picker, or an
-        evaluation of one company's questions): retrieval is limited to that company.
+        Returns {"retrieved": [...], "analysis": dict | None, "unknown_company": bool}.
+        Used by answer() and by retrieval experiments (Phase 21), so both measure
+        exactly the same retrieval.
         """
         analysis = self.analyzer(question) if self.analyzer and filters is None else None
         if analysis and analysis["unknown_company"]:
             logger.info("Question is about %s, which is not indexed; skipping retrieval and the LLM",
                         analysis["unknown_company"])
-            return self._result(question, NOT_FOUND, [], [], llm_called=False, analysis=analysis)
+            return {"retrieved": [], "analysis": analysis, "unknown_company": True}
 
         if company:
             if analysis:
@@ -184,6 +186,18 @@ class RAGPipeline:
             retrieved = self.retriever.retrieve(
                 question, top_k=self.top_k, min_score=self.min_score, filters=filters, **extra
             )
+        return {"retrieved": retrieved, "analysis": analysis, "unknown_company": False}
+
+    def answer(self, question: str, filters: dict | None = None, company: str | None = None) -> dict:
+        """Answer one question.
+
+        `company` is a choice made outside the question (the app's company picker, or an
+        evaluation of one company's questions): retrieval is limited to that company.
+        """
+        found = self.retrieve_only(question, filters=filters, company=company)
+        retrieved, analysis = found["retrieved"], found["analysis"]
+        if found["unknown_company"]:
+            return self._result(question, NOT_FOUND, [], [], llm_called=False, analysis=analysis)
         if not retrieved:
             logger.info("No chunks passed the threshold; skipping the LLM call")
             return self._result(question, NOT_FOUND, [], [], llm_called=False, analysis=analysis)
