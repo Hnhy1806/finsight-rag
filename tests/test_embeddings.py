@@ -82,3 +82,48 @@ def test_real_model_understands_meaning(model):
     results = search("Why did sales go up?", model, docs,
                      [{"chunk_id": "a"}, {"chunk_id": "b"}], top_k=2)
     assert results[0]["chunk_id"] == "a"   # "sales go up" ~ "revenue increased", no shared keywords
+
+# --- API embeddings behind the same interface (Phase 22) ---
+
+from types import SimpleNamespace  # noqa: E402
+
+from finsight.embeddings import VoyageEmbedder, embed_query  # noqa: E402
+
+
+class FakeVoyageClient:
+    """Records calls; fails once with a rate-limit error if asked to."""
+    def __init__(self, fail_once=False):
+        self.calls, self.fail_once = [], fail_once
+
+    def embed(self, texts, model, input_type):
+        if self.fail_once:
+            self.fail_once = False
+            raise RuntimeError("429 rate limit exceeded")
+        self.calls.append((len(texts), input_type))
+        return SimpleNamespace(embeddings=[[3.0, 4.0]] * len(texts), total_tokens=10 * len(texts))
+
+
+def test_voyage_documents_and_queries_use_their_own_input_type():
+    client = FakeVoyageClient()
+    model = VoyageEmbedder("voyage-finance-2", client=client, batch_size=2)
+    vectors = embed_texts(model, ["a", "b", "c"])
+    query = embed_query(model, "revenue?")
+    assert vectors.shape == (3, 2) and np.allclose(vectors[0], [0.6, 0.8])     # normalized
+    assert np.allclose(query, [0.6, 0.8])
+    assert client.calls == [(2, "document"), (1, "document"), (1, "query")]
+    assert model.tokens == 40
+
+
+def test_voyage_retries_rate_limits(monkeypatch):
+    import finsight.embeddings as emb
+    monkeypatch.setattr(emb.time, "sleep", lambda s: None)
+    client = FakeVoyageClient(fail_once=True)
+    VoyageEmbedder("voyage-finance-2", client=client).embed_documents(["a"])
+    assert client.calls == [(1, "document")]
+
+
+def test_voyage_embeds_each_question_once():
+    client = FakeVoyageClient()
+    model = VoyageEmbedder("voyage-finance-2", client=client)
+    embed_query(model, "revenue?"), embed_query(model, "revenue?")
+    assert client.calls == [(1, "query")]

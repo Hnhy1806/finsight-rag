@@ -24,6 +24,7 @@ DOCUMENTS = [
 ]
 COMBINED_STORE = "FINSIGHT_bge-small"     # vector store with every document above
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY")
+VOYAGE_API_KEY = os.getenv("VOYAGE_API_KEY")      # Phase 22: Voyage embeddings (optional)
 
 # Retrieval score below which a chunk is treated as off-topic junk.
 # Calibrated in Phase 8 on 13 questions: answerable 0.682-0.786, unanswerable 0.511-0.719.

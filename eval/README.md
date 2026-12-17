@@ -85,6 +85,15 @@ the fewest false refusals (3 vs 6 and 5) and no invalid citations (vs 5 and 6),
 so the original choice is kept, now as a measured one. Small chunks found the
 evidence most often but fragmented comparisons; large chunks mixed topics.
 
+## Embedding model (Phase 22)
+
+bge-small (local, 384 dimensions) was compared with bge-base (local, 768) and
+voyage-finance-2 (API, 1,024, trained on financial text). On vector search
+alone the alternatives were better, but in the full pipeline (hybrid search +
+reranker) bge-small was best or tied, and it is 10 times faster at embedding
+a question, so it was kept. The reranker makes the system robust to the
+embedding model.
+
 ## Where the system fails (8 wrong or partial answers)
 
 | Failure type | Count | Questions |
@@ -1061,3 +1070,88 @@ unsupported claims) is not met by either alternative.
 Run files: `results/20261217_1134_chunk_retrieval.jsonl` (retrieval),
 `results/*_chunk_answers_{c500,c1000,c2000}.jsonl` and
 `results/*_chunk_judge_*.jsonl`; hand checks in `judgments_chunk_size.csv`.
+
+---
+
+# Phase 22: embedding-model comparison
+
+The embedding model (BAAI/bge-small-en-v1.5, chosen in Phase 6 for being small,
+free and local) was compared with a larger local model and a finance-specific
+API model.
+
+## Candidates
+
+| | bge-small (current) | bge-base | voyage-finance-2 |
+|---|---|---|---|
+| Runs | locally | locally | Voyage AI API |
+| Dimensions | 384 | 768 | 1,024 |
+| Index size | **1.6 MB** | 3.2 MB | 4.2 MB |
+| Time to embed one question | **16 ms** | 34 ms | 151 ms (network) |
+| Building the index | not timed (Phase 18) | 183 s | 50 s |
+| Cost | free | free | free for the first 50M tokens, then $0.12 per million |
+
+Indexing both reports with Voyage used 235,890 tokens (free tier). Voyage
+embeds documents and queries differently (`input_type`), which plays the role
+of the BGE query prefix; `VoyageEmbedder` puts it behind the same interface as
+a local model, with retries for rate limits and a cache so each question is
+embedded once.
+
+**Practical finding:** without a payment method, the Voyage account was
+rate-limited to roughly one request per minute, too slow to build the index.
+Adding a payment method (usage stayed inside the free tokens) fixed it.
+
+## Fair comparison
+
+- The same 1,000 / 150 chunks, the same cached Phase 21 rewrites, the same
+  reranker; only the embedding model changes.
+- **No score threshold for any model**: 0.65 was calibrated on bge-small's
+  similarity scale, and other models score on different scales. Switching
+  models would require recalibrating it.
+- Measured at two levels, because the pipeline can hide the embedding model:
+  vector search alone (the model's own quality) and the full pipeline.
+
+## Results (56 answerable questions)
+
+| | bge-small | bge-base | voyage-finance-2 |
+|---|---|---|---|
+| **Vector search alone**: Hit@5 / MRR | 0.857 / 0.650 | **0.893 / 0.707** | 0.857 / 0.672 |
+| Vector search alone: evidence hit | 0.804 | 0.848 | **0.891** |
+| **Full pipeline**: Hit@5 / MRR | **0.946** / 0.712 | 0.911 / **0.715** | 0.875 / 0.701 |
+| Full pipeline: evidence hit | **0.891** | 0.870 | 0.804 |
+
+- **On its own, the current model is the weakest.** The larger model ranks
+  pages best, and the finance-specific model finds the actual evidence most
+  often.
+- **In the full pipeline, the advantage disappears.** BM25 keyword search and
+  the bge reranker compensate for the weaker embedder, and bge-small ends up
+  best or tied on every measure. The reranker makes the system robust to the
+  choice of embedding model.
+- Voyage lost evidence on four short, casual questions that bge-small handles
+  ("capex FY26?", "opex - why up?", "goodwill?", rw_08). One possible
+  explanation is that a model trained on financial documents handles very
+  short informal queries less well; with four questions this is a hypothesis.
+
+## Decision
+
+**bge-small stays.** The rule was to switch only if answers improve, and to run
+answers only if full-pipeline retrieval changes meaningfully. Neither
+alternative retrieved better in the full pipeline, so the answer runs (about
+$1.20) were skipped: they could not show an improvement that retrieval does not
+deliver. bge-small is also about 10 times faster at embedding a question than
+the API, has the smallest index, costs nothing and needs no external service.
+
+For deployment, an API embedding model would avoid running an embedding model
+on the server, but the reranker still needs PyTorch there, and Voyage retrieved
+worse, so it does not solve the hosting problem.
+
+Side observation: without the 0.65 threshold, bge-small's full-pipeline Hit@5
+was 0.946, against 0.929 with it in Phase 21. The threshold may be slightly too
+strict; one result is not enough to change it.
+
+## Honest scope
+
+- Retrieval only; answers were not compared, by the rule above.
+- One run per model, 56 questions.
+
+Run file: `results/20261217_1717_embedding_retrieval.jsonl`; notebook
+`17_embeddings.ipynb`.
