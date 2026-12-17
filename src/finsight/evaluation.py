@@ -30,6 +30,9 @@ def first_hit_rank(expected_pages: list[int], retrieved: list[dict]) -> int | No
 
 def evaluate_one(rag, item: dict) -> dict:
     """Ask one question and record what happened, ready for scoring."""
+    retriever = getattr(rag, "retriever", None)
+    if hasattr(retriever, "last_rewrite"):
+        retriever.last_rewrite = None        # a question that skips retrieval must not show the previous rewrite
     result = rag.answer(item["question"])
     answerable = bool(item["expected_pages"])
     hit_rank = first_hit_rank(item["expected_pages"], result["retrieved"]) if answerable else None
@@ -58,6 +61,7 @@ def evaluate_one(rag, item: dict) -> dict:
         "calculations": result.get("calculations", []),
         "truncated": result["truncated"],
         "error": result["error"],
+        "rewrite": getattr(retriever, "last_rewrite", None),   # Phase 17: what was searched
         "output_tokens": result["output_tokens"],
         "cost_usd": result["cost_usd"],
         "model": result["model"],
@@ -162,6 +166,7 @@ def evaluate_retrieval(retriever, items: list[dict], mode: str, top_k: int = 5,
             "hit": hit_rank is not None,
             "hit_rank": hit_rank,
             "seconds": round(seconds, 4),
+            "rewrite": getattr(retriever, "last_rewrite", None),
         })
     return rows
 

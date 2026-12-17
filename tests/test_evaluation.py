@@ -155,3 +155,11 @@ def test_retrieval_rows_have_label_and_timing():
     assert {r["mode"] for r in rows} == {"hybrid+fake"}
     assert all(r["seconds"] >= 0 for r in rows)
     assert "avg_seconds" in retrieval_metrics(rows).columns
+
+
+def test_answer_rows_do_not_carry_over_a_previous_rewrite():
+    class RetrieverWithRewrite:
+        last_rewrite = {"queries_used": ["an old question"]}
+    rag = FakeRAG({"Revenue?": ("Revenue was $331,839 million [p. 50].", [50])})
+    rag.retriever = RetrieverWithRewrite()
+    assert evaluate_one(rag, ITEMS[0])["rewrite"] is None

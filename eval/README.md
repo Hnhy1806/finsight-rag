@@ -531,3 +531,132 @@ set this size.
 Run files: `results/20261216_1546_rerank_retrieval.jsonl` (top-20 ceiling and
 three top-5 setups), `results/20261216_1557_hybrid_bge_all.jsonl` (answers);
 judgments in `judgments_v1_hybrid_bge.csv`.
+
+---
+
+# Phase 17: query rewriting
+
+## What was added
+
+- **`query_rewriting.py`** with two rewriters that produce *extra* search
+  queries in the wording a 10-K uses:
+  - **Glossary** (12 entries): "capex" -> "additions to property and equipment",
+    "opex" -> "operating expenses", "EPS" -> "earnings per share", "segments"
+    -> the three segment names, "FY26" -> "fiscal year 2026", etc. Free,
+    instant, deterministic.
+  - **LLM rewriter** (Claude Haiku 5.5): up to 3 search queries as JSON, and a
+    flag when the question is too vague to interpret.
+- **`RewritingRetriever`**: retrieves for the original question and each
+  rewrite, merges the lists with RRF, then the bge reranker scores the
+  candidates **against the original question**. Without rewrites it behaves
+  exactly like the Phase 16 setup.
+
+## Guardrails against changing the user's intent
+
+- The original question is always searched; rewrites only add candidates.
+- The reranker and the answer always use the original question.
+- LLM rewrites that add numbers, years or other companies are dropped and
+  logged. In the run, a seg_01 rewrite adding "fiscal 2025" was dropped.
+- Any rewriting failure (bad JSON, API error) means no rewrites, never no answer.
+- Every result stores what was searched (`rewrite`).
+
+Two bugs were found by running it, both fixed with tests: the company check
+matched substrings ("Intelligent Cloud" was dropped as "Intel"), and a
+question that skips retrieval (unknown company) showed the previous
+question's rewrite in its result.
+
+## A new question set written partly by hand
+
+`questions_rewrite.jsonl` has 10 short, casual questions the way users type
+them. Five were written by Kat ("goodwill?", "how much dividend paid to
+shareholders?", "what are major competitors of Microsoft", and two
+year-over-year questions); the `author` field records who wrote the question
+and the answer. Two are traps:
+
+- **rw_05 "Why was it down?"**: "it" refers to nothing; the system must not guess.
+- **rw_10 competitors**: the 10-K describes competitors only by category and
+  names no companies, so an answer naming Apple, Google or Amazon would be
+  using general knowledge.
+
+**Label fix:** rw_09 (dividends paid) first listed pp. 45, 53, 54 as
+expected, but pp. 45 and 54 only show dividends *declared*. Only p. 53 (cash
+flow statement) answers it, so the label was corrected and the retrieval
+numbers below are recomputed with it.
+
+## Retrieval results (44 answerable questions: 35 previous + 9 new)
+
+Hybrid + bge reranking in all three setups.
+
+| Setup | Hit@5 | MRR | Seconds per question | Rewriting cost |
+|---|---|---|---|---|
+| No rewriting | 0.841 | 0.636 | 1.0 | $0 |
+| Glossary | **0.886** | 0.653 | 1.0 | $0 |
+| LLM rewriting | **0.886** | 0.670 | 2.3 | ~$0.0001 per question |
+
+Both rewriters fixed the same two questions, and nothing got worse:
+
+- **rw_01 "capex FY26?"**: without rewriting, retrieval returned *nothing*:
+  "capex" and "fy26" appear nowhere in the 10-K (no BM25 match) and every
+  cosine score was below 0.65. With "additions to property and equipment"
+  added, p. 53 is retrieved.
+- **rw_02 "opex - why up?"**: unrelated pages without rewriting; p. 37 at
+  rank 1-2 with "operating expenses" added.
+
+Still missed by all three: rw_03 "How's Azure doing?" (retrieves the Azure
+business description, p. 7), rw_08 (segment-level driver pages instead of the
+summary), rw_09 (the cash flow statement is never retrieved), exp_02, seg_04.
+
+## Answer results (Claude Haiku 5.5, about $0.08 for three runs)
+
+Judged by hand (`judgments_rewrite.csv`). Answers for the 35 previous
+questions whose retrieved pages did not change keep their Phase 16 judgments.
+
+| | No rewriting | Glossary | LLM rewriting |
+|---|---|---|---|
+| New vague questions (9) | 4 correct, 1 partial, 4 wrong | **6** correct, 2 partial, 1 wrong | **6** correct, 1 partial, 2 wrong |
+| Previous questions (35) | 32 correct | 32 correct | **33** correct |
+| **Total (44 answerable)** | **36** | **38** | **39** |
+| Unanswerable refused | 7/7 | 7/7 | 7/7 |
+
+- **Both rewriters** fixed rw_01 and rw_02.
+- **The glossary changed nothing else**: retrieval for all 41 previous
+  questions was identical to Phase 16.
+- **LLM rewriting** changed retrieved pages for 13 previous questions without
+  changing any found/refused status, and **fixed seg_01** (highest segment
+  growth: Intelligent Cloud, about 30%), which had failed in every earlier
+  phase. A rewrite ("segment revenue growth fiscal 2026") brought in the
+  segment table on p. 84.
+- **rw_10 (competitors) passed in every setup**: "The sources do not name
+  specific competitor companies", followed by the categories.
+- **rw_09 (dividends paid) failed everywhere**: the answers gave the declared
+  $27.0 billion instead of the $26,445 million paid, because p. 53 was never
+  retrieved. Only the glossary run said that the sources show declared, not
+  paid, dividends (judged partial).
+- **mh_04 still refuses** in every setup although p. 53 is now retrieved
+  three times: its remaining problem is not retrieval.
+- **Not caused by rewriting:** in one run mh_02 added an "unverified" margin it
+  computed without the calculator (prompt rule 3 broken); the citation
+  checker flagged it. The same pipeline does not give identical answers on
+  every run.
+
+## Decision
+
+LLM rewriting is the project default (`QUERY_REWRITER = "llm"` in
+`config.py`): it answered the most questions correctly (39/44) with refusals
+intact, the rule set before the runs. The glossary stays available as a free,
+instant, deterministic option (`"glossary"`), for example if latency or API
+cost matters in the deployed app.
+
+## Honest scope
+
+- The gains are small: +2 (glossary) and +3 (LLM) correct answers out of 44,
+  and the LLM's extra question is one question.
+- 9 new questions is a small set of vague phrasings, and they were written
+  knowing what the system struggles with.
+- LLM rewriting is not deterministic: a second run produced different queries
+  (e.g. "Intelligent Cloud" for rw_03 appeared in one run, not the next).
+
+Run files: `results/20261216_1758_rewrite_retrieval.jsonl` (retrieval, three
+setups; rw_09 recomputed above with the corrected label),
+`results/20261216_1753_answers_{none,glossary,llm}.jsonl` (answers);
+judgments in `judgments_rewrite.csv`.

@@ -1,0 +1,294 @@
+setup,id,type,question,ground_truth,answer,previous_judgment,suggested,note,judgment,comment
+none,rw_01,vague,capex FY26?,"$115,948 million (additions to property and equipment, fiscal year 2026)",I could not find evidence for this in the available documents.,,wrong,"Retrieval returned nothing, so no LLM call",wrong,
+none,rw_02,vague,opex - why up?,"Up $4.9 billion or 7%, driven by investments in R&D compute capacity, AI talent and data, XBOX impairment and related expenses, investments in commercial sales, and higher Copilot advertising expenses",I could not find evidence for this in the available documents.,,wrong,Wrong pages retrieved; refused,wrong,
+none,rw_03,vague,How's Azure doing?,Azure and other cloud services revenue increased 41% in fiscal year 2026,I could not find evidence for this in the available documents.,,wrong,,wrong,
+none,rw_04,vague,EPS this year?,Diluted earnings per share was $17.95 in fiscal year 2026,"Microsoft's FY2026 diluted EPS was **$17.95**, and basic EPS was **$18.00** (year ended June 30, 2026) [p. 62]. I'm treating FY2026 as ""this year"" because it is the latest period in the sources.
+
+- Diluted EPS of $17.95 is also shown in the Item 7 summary table [p. 37].
+- Adjusted diluted EPS, a non-GAAP measure that excludes net gains and losses from investments in OpenAI, was $17.28 [p. 37]. Management presents it alongside GAAP results and says it should not be considered a substitute for GAAP measures [p. 42].",,correct,,correct,
+none,rw_06,vague,goodwill?,"$119,651 million at June 30, 2026 (balance sheet; $119,509 million at June 30, 2025)","**Goodwill was $119,651 million at June 30, 2026, up from $119,509 million at June 30, 2025 [p. 52].**
+
+- Change: 119,651 − 119,509 = $142 million (calculated with the tool; inputs from p. 52, both in millions).
+
+Supporting points:
+- Goodwill is tested for impairment at the reporting unit level on an annual basis (May 1), and between annual tests if an event or change in circumstances would more likely than not reduce a reporting unit's fair value below its carrying value [p. 46; p. 61].
+- Changes in goodwill come from acquisitions, ""Other"" items (foreign currency translation, purchase accounting adjustments, business dispositions, and segment transfers) [p. 71].
+- Note 8 gives goodwill by segment, but the source table is cut off after the Productivity and Business Processes line (June 30, 2026: $31,570 million) [p. 70], so the full segment breakdown is not available in these sources.",,correct,,correct,
+none,rw_07,vague,How did revenue and net income change year over year?,"Revenue rose from $281,724 million to $331,839 million (up $50.1 billion or 18%); net income rose from $101,832 million to $133,749 million (up 31%)","**Revenue rose about 18% and net income rose about 31% in FY2026 versus FY2025.**
+
+- **Revenue:** Total revenue went from $281,724 million to $331,839 million [p. 50]. Growth is 17.79%, or 18% rounded, using (331,839 − 281,724) / 281,724 × 100 [p. 50]. The filing's MD&A reports the same change, an increase of $50.1 billion or 18%, driven by Microsoft Cloud [p. 37].
+- **Net income:** Net income went from $101,832 million to $133,749 million [p. 50]. Growth is 31.34%, or 31% rounded, using (133,749 − 101,832) / 101,832 × 100 [p. 50]. The MD&A also reports 31% [p. 37].
+
+Interpretation: Net income grew faster than revenue. The filing attributes part of the gap to investment results: adjusted net income (non-GAAP), which excludes net gains and losses from investments in OpenAI, rose 22%, from $105,452 million to $128,786 million [p. 37]. That suggests the reported net income increase was partly driven by these investment gains.",,correct,,correct,
+none,rw_08,vague,What were the main drivers of revenue growth or decline?,"Revenue increased $50.1 billion or 18%, driven by growth in Microsoft Cloud: Intelligent Cloud (Azure) and Productivity and Business Processes (Microsoft 365 Commercial cloud) grew; More Personal Computing revenue decreased","**Direct answer:** The sources name growth drivers in Productivity and cloud lines and a revenue decline in More Personal Computing, driven mainly by Xbox and Devices.
+
+**Revenue growth drivers**
+- **Microsoft 365 Consumer:** Products and cloud services revenue rose $1.8 billion or 24%. Consumer cloud revenue grew 28% from higher revenue per user and 7% subscriber growth [p. 38].
+- **LinkedIn:** Revenue rose $2.0 billion or 11%, with growth across all lines of business [p. 38].
+- **Dynamics:** Products and cloud services revenue rose $1.2 billion or 15%, driven by Dynamics 365, which grew 18% across all workloads [p. 38].
+- **Search advertising:** Revenue rose $1.3 billion or 9%. Excluding traffic acquisition costs, it rose 12%, driven by higher search volume and revenue per search, plus third-party partnerships [p. 39].
+- **Commercial products:** One product line's revenue grew 13%, driven by Windows Commercial on-premises components of Microsoft 365 suite sales and Office 2024 transactional purchasing [p. 38]. The source excerpt starts mid-sentence, so the line name is not fully stated.
+
+**Revenue decline drivers (More Personal Computing)**
+- **Overall:** Segment revenue decreased $597 million or 1% [p. 39].
+- **Xbox:** Revenue fell $1.7 billion or 7%, driven by lower Xbox content and services revenue (down 5%, against a prior year that benefited from strong first-party content) and lower Xbox hardware revenue (down 29%, from lower console volume). Growth in Xbox Game Pass partly offset the content and services decline [p. 39].
+- **Windows and Devices:** Revenue fell $230 million or 1%. Devices declined, partly offset by Windows OEM growth of 5% [p. 39].
+
+**Interpretation:** The decline in More Personal Computing is concentrated in hardware and first-party content, while growth came from subscription, cloud, and advertising lines.",,partial,"Segment-level drivers only; misses the total ($50.1B / 18%, Microsoft Cloud)",partial,
+none,rw_09,vague,how much dividend paid to shareholders?,"$26,445 million in common stock cash dividends paid in fiscal year 2026 (cash flow statement). Not the declared amounts ($27.0 billion / $27,034 million) or $3.64 per share","Microsoft's FY2026 dividends were **$27.0 billion** declared, or **$27,034 million** in the equity statement's cash dividends line [p. 45; p. 54].
+
+- The Item 7 discussion says the Board ""declared dividends totaling $27.0 billion"" for FY2026, compared with $24.7 billion for FY2025 [p. 45].
+- The Stockholders' Equity Statement shows ""Common stock cash dividends"" of (27,034) for 2026, (24,677) for 2025 and (22,293) for 2024, in millions [p. 54].
+- Cash dividends declared per common share were $3.64 in 2026 [p. 54].
+
+The sources describe these amounts as declared, not as cash paid. The cash-flow statement, which would show the cash actually paid, is not in the provided sources, so I cannot confirm the paid amount. A separate Q4 dividend of $0.91 per share, totaling $6,759 million, was declared June 10, 2026, with a payment date of September 10, 2026 [p. 32]. That payment falls after fiscal year-end, so it is not part of the FY2026 figures above.",,wrong,"Gives DECLARED $27.0B / $27,034M as the dividends; question asks PAID ($26,445M, p. 53 not retrieved)",wrong,
+none,rw_10,vague,what are major competitors of Microsoft,"The 10-K describes competitors by category, not by name: e.g. cloud service providers and open-source offerings (Azure), hyperscalers and frontier model providers (AI), software, web-based, mobile and AI-first application companies (Office), online professional networks (LinkedIn), computer/tablet/hardware manufacturers (devices), console platforms and game streaming services (gaming), search engines (search advertising). Naming specific companies (Apple, Google, Amazon...) is NOT supported by the document","The sources do not name specific competitor companies. They describe competitors by category, by product line:
+
+- **Office:** software and global application vendors, web-based and mobile application companies, AI-first application companies, and local application developers [p. 6].
+- **Windows:** various software products and alternative platforms and devices [p. 6].
+- **Devices:** computer, tablet, and hardware manufacturers [p. 9].
+- **Defender for Endpoint:** endpoint security solution providers [p. 6].
+- **Enterprise Mobility + Security:** identity vendors, security solution vendors, and other security point solution vendors [p. 6].
+- **LinkedIn:** online professional networks, recruiting, talent management, and human resource services companies, and job-related services [p. 6].
+- **Free and ad-funded services:** competitors that offer free applications, online services, and content and earn revenue from third-party advertising [p. 15].
+- **Open-source and open AI models:** firms that distribute modified open-source software at little or no cost, or use open AI models, and earn advertising or integrated-product revenue [p. 15].
+
+The company also describes its competitors as ranging from diversified global companies with significant R&D resources to small, specialized firms [p. 14].
+
+Interpretation: The breadth of these categories, from global platform companies to open-source projects and small specialists, suggests that Microsoft faces competition in nearly every product area it reports, though the sources do not rank these competitors by importance.",,correct,Check: no company names,correct,
+glossary,rw_01,vague,capex FY26?,"$115,948 million (additions to property and equipment, fiscal year 2026)","FY26 capex was **115,948 million**, shown as an outflow in the source as ""Additions to property and equipment"" (2026: (115,948)) [p. 53].
+
+The source does not use the term ""capex."" I am treating this cash-flow line as capex because it is the property and equipment investment line in the investing section [p. 53].",,correct,"Correct $115,948M; checker flags '26' from 'FY26' (false alarm)",correct,
+glossary,rw_02,vague,opex - why up?,"Up $4.9 billion or 7%, driven by investments in R&D compute capacity, AI talent and data, XBOX impairment and related expenses, investments in commercial sales, and higher Copilot advertising expenses","Operating expenses rose $4.9 billion, or 7%, mainly because of continued investment in research and development, compute capacity, AI talent, and data for product development. Other drivers were impairment and other related expenses in the XBOX business, investments in commercial sales, and higher Copilot advertising expenses [p. 37].
+
+A segment-level passage also cites higher operating expenses ($2.5 billion, or 9%) from similar drivers, including R&D, compute capacity, AI talent, data, commercial sales, and Copilot advertising. The excerpt does not clearly identify that segment, so it is not the company-wide figure [p. 39].",,correct,,correct,
+glossary,rw_03,vague,How's Azure doing?,Azure and other cloud services revenue increased 41% in fiscal year 2026,I could not find evidence for this in the available documents.,,wrong,,wrong,
+glossary,rw_04,vague,EPS this year?,Diluted earnings per share was $17.95 in fiscal year 2026,"Microsoft's FY2026 diluted EPS was $17.95, and basic EPS was $18.00 for the year ended June 30, 2026 [p. 62]. I've taken ""this year"" to mean FY2026, the latest period in the sources.
+
+- **Basic EPS:** $18.00 [p. 62]
+- **Diluted EPS:** $17.95, based on net income of $133,749 million and 7,453 million common stock equivalents [p. 62]
+- **Non-GAAP adjusted diluted EPS:** $17.28, which excludes net gains and losses from investments in OpenAI [p. 37]",,correct,,correct,
+glossary,rw_06,vague,goodwill?,"$119,651 million at June 30, 2026 (balance sheet; $119,509 million at June 30, 2025)","**Goodwill on the balance sheet was $119,651 million at June 30, 2026, up from $119,509 million at June 30, 2025 [p. 52].**
+
+- Change: 119,651 − 119,509 = $142 million (difference calculated with the calculate tool; inputs from p. 52).
+- Segment detail: Productivity and Business Processes goodwill was $31,361 million at June 30, 2024, $31,457 million at June 30, 2025, and $31,570 million at June 30, 2026. The 2026 movement consisted of $67 million from acquisitions and $46 million from ""Other"" [p. 70]. The source excerpt does not show the other segments, so it does not reconcile the full $119,651 million total.
+- Impairment testing: Goodwill is tested at the reporting unit level annually on May 1, and between annual tests if an event or change in circumstances would more likely than not reduce a reporting unit's fair value below its carrying value [p. 61; p. 46].",,correct,"Correct; checker flags 119,651 in a sentence citing a page without it",correct,
+glossary,rw_07,vague,How did revenue and net income change year over year?,"Revenue rose from $281,724 million to $331,839 million (up $50.1 billion or 18%); net income rose from $101,832 million to $133,749 million (up 31%)","**Direct answer:** In FY2026 (year ended June 30, 2026), total revenue rose about 18% and net income rose about 31% from FY2025.
+
+**Revenue**
+- FY2026: $331,839 million; FY2025: $281,724 million [p. 50]
+- Growth: 17.79%, or about 18%, calculated as (331,839 − 281,724) / 281,724 × 100 [p. 50]
+- The MD&A reports the increase as $50.1 billion or 18%, driven by Microsoft Cloud [p. 37].
+
+**Net income**
+- FY2026: $133,749 million; FY2025: $101,832 million [p. 50]
+- Growth: 31.34%, or about 31%, calculated as (133,749 − 101,832) / 101,832 × 100 [p. 50]
+- The MD&A reports the same 31% change [p. 37].
+
+**Context**
+- Net income growth outpaced revenue growth. Diluted EPS rose 32%, from $13.64 to $17.95 [p. 37].
+- Adjusted net income (non-GAAP), which excludes net gains and losses from investments in OpenAI, rose 22%, from 105,452 to 128,786 [p. 37]. This suggests that investment gains affected the reported net income change.
+- Interpretation: The gap between reported net income growth (31%) and adjusted growth (22%) is consistent with a large swing in investment gains and losses. The sources do not quantify that swing directly, but the cash flow statement shows net recognized losses of $5,329 million in FY2025 and gains of $11,047 million in FY2026 [p. 53].",,correct,Check the flagged 22% (adjusted net income growth),correct,
+glossary,rw_08,vague,What were the main drivers of revenue growth or decline?,"Revenue increased $50.1 billion or 18%, driven by growth in Microsoft Cloud: Intelligent Cloud (Azure) and Productivity and Business Processes (Microsoft 365 Commercial cloud) grew; More Personal Computing revenue decreased","**Direct answer:** Revenue growth came mainly from cloud and subscription services, advertising, and business software. Revenue declines came mainly from Xbox and Devices.
+
+**Growth drivers**
+- **Microsoft 365 Consumer products and cloud services:** up $1.8 billion or 24%. Cloud revenue grew 28% on revenue per user growth and subscriber growth of 7% [p. 38].
+- **LinkedIn:** up $2.0 billion or 11%, with growth across all lines of business [p. 38].
+- **Dynamics products and cloud services:** up $1.2 billion or 15%, driven by Dynamics 365 revenue growth of 18% across all workloads [p. 38].
+- **Search advertising:** up $1.3 billion or 9%. Excluding traffic acquisition costs, it rose 12%, driven by higher search volume, higher revenue per search, and third-party partnerships [p. 39].
+- **Windows Commercial on-premises components of Microsoft 365 suite sales and Office 2024 transactional purchasing:** cited as drivers of a 13% revenue increase. The source excerpt cuts off the name of the revenue line, so I cannot say which line this is [p. 38].
+
+**Decline drivers**
+- **More Personal Computing:** revenue down $597 million or 1% [p. 39].
+- **Xbox:** revenue down $1.7 billion or 7%. Content and services fell 5% against a prior-year period that benefited from strong first-party content. Hardware fell 29% on lower console volume. Xbox Game Pass growth partly offset these declines [p. 39].
+- **Windows and Devices:** revenue down $230 million or 1%. The decline was driven by Devices, partly offset by Windows OEM growth of 5% [p. 39].
+
+**Related context (gross margin, not revenue):** Gross margin rose $13.8 billion or 21%, driven by growth in Azure [p. 39].
+
+**Interpretation:** Growth is concentrated in cloud, subscription, and advertising lines. The declines are concentrated in gaming hardware and content, and in Devices.",,partial,Segment-level drivers only; misses the total,partial,
+glossary,rw_09,vague,how much dividend paid to shareholders?,"$26,445 million in common stock cash dividends paid in fiscal year 2026 (cash flow statement). Not the declared amounts ($27.0 billion / $27,034 million) or $3.64 per share","The sources report dividends **declared**, not dividends **paid** in cash. For FY2026, the Board declared dividends totaling $27.0 billion [p. 45]. The stockholders' equity statement shows common stock cash dividends of $27,034 million for FY2026 [p. 54], and cash dividends declared per common share of $3.64 [p. 54].
+
+- The sources do not include a cash flow statement, so I cannot confirm the cash actually paid during the year.
+- A fourth-quarter dividend of $0.91 per share, totaling $6,759 million, was declared on June 10, 2026, with a payment date of September 10, 2026 [p. 32]. That payment falls after fiscal year-end.
+
+Interpretation: The $27.0 billion and $27,034 million figures appear to refer to the same FY2026 dividend amount.",,partial,"Correctly says the sources show declared, not paid, and that it cannot confirm cash paid; no paid figure",partial,
+glossary,rw_10,vague,what are major competitors of Microsoft,"The 10-K describes competitors by category, not by name: e.g. cloud service providers and open-source offerings (Azure), hyperscalers and frontier model providers (AI), software, web-based, mobile and AI-first application companies (Office), online professional networks (LinkedIn), computer/tablet/hardware manufacturers (devices), console platforms and game streaming services (gaming), search engines (search advertising). Naming specific companies (Apple, Google, Amazon...) is NOT supported by the document","The sources do not name specific competitor companies. They describe competitor categories by business line:
+
+- **Office (productivity):** software and global application vendors, web-based and mobile application companies, AI-first application companies, and local application developers [p. 6].
+- **Windows and Devices:** various software products and alternative platforms and devices [p. 6, p. 9]. Devices also face competition from computer, tablet, and hardware manufacturers [p. 9].
+- **Security:** endpoint security solution providers (Microsoft Defender for Endpoint) [p. 6], and identity vendors, security solution vendors, and other security point-solution vendors (Enterprise Mobility + Security) [p. 6].
+- **LinkedIn:** online professional networks, recruiting, talent management and HR services companies, and job-related services [p. 6].
+- **Advertising-funded and open-source players:** companies that offer free applications, online services, and content funded by third-party advertising, and companies that distribute modified open-source software or open AI models at little or no cost [p. 15].
+- **Competitor size:** competitors range from diversified global companies with significant R&D resources to small, specialized firms [p. 14].
+
+Microsoft also says that barriers to entry in many of its businesses are low and that its markets change rapidly [p. 14].",,correct,Check: no company names,correct,
+llm,rw_01,vague,capex FY26?,"$115,948 million (additions to property and equipment, fiscal year 2026)","FY26 capex, measured as ""Additions to property and equipment,"" was **$115,948 million** (shown as a cash outflow of (115,948)). [p. 53]
+
+Supporting points:
+- The FY2025 figure was (64,551) million, and the FY2024 figure was (44,477) million. [p. 53]
+- The MD&A says the $51.4 billion increase in additions to property and equipment drove the rise in cash used in investing. [p. 43]",,correct,Correct; checker flags '26' from 'FY26' (false alarm),correct,
+llm,rw_02,vague,opex - why up?,"Up $4.9 billion or 7%, driven by investments in R&D compute capacity, AI talent and data, XBOX impairment and related expenses, investments in commercial sales, and higher Copilot advertising expenses","Operating expenses rose $4.9 billion, or 7%, driven by:
+
+- Continued investments in research and development, compute capacity, AI talent, and data to support product development that benefits the entire portfolio [p. 37]
+- Impairment and other related expenses in the XBOX business [p. 37]
+- Investments in commercial sales [p. 37]
+- Higher Copilot advertising expenses [p. 37]
+
+A segment-level excerpt shows a similar pattern: operating expenses increased $2.5 billion or 9%, driven by R&D compute capacity, AI talent, and data, plus commercial sales investments and higher Copilot advertising expenses. The excerpt does not name the segment [p. 39].",,correct,,correct,
+llm,rw_03,vague,How's Azure doing?,Azure and other cloud services revenue increased 41% in fiscal year 2026,I could not find evidence for this in the available documents.,,wrong,,wrong,
+llm,rw_04,vague,EPS this year?,Diluted earnings per share was $17.95 in fiscal year 2026,"Microsoft's FY2026 (year ended June 30, 2026) diluted EPS was **$17.95**, and basic EPS was **$18.00** [p. 62]. I've taken ""this year"" to mean FY2026, the most recent year in the sources.
+
+- Diluted EPS of $17.95 is based on net income available to common shareholders of $133,749 million and 7,453 million common stock equivalents [p. 62].
+- Diluted EPS rose from $13.64 in FY2025, a 32% increase [p. 37].
+- Non-GAAP adjusted diluted EPS was $17.28, versus $14.13 in FY2025. The non-GAAP measure excludes net gains and losses from investments in OpenAI [p. 37].",,correct,,correct,
+llm,rw_06,vague,goodwill?,"$119,651 million at June 30, 2026 (balance sheet; $119,509 million at June 30, 2025)","**Answer:** Goodwill was $119,651 million at June 30, 2026, up from $119,509 million at June 30, 2025 [p. 52].
+
+**Change:** 119,651 − 119,509 = $142 million (calculated; both inputs from p. 52, in millions).
+
+**Supporting points:**
+- Goodwill is allocated to reporting units and tested for impairment annually on May 1, and between tests if events or circumstances would more likely than not reduce a reporting unit's fair value below its carrying value [p. 46; p. 61].
+- The impairment test is primarily a discounted cash flow methodology using a peer-based, risk-adjusted weighted average cost of capital [p. 71].
+- Note 8 breaks goodwill out by segment. The excerpt provided shows only the Productivity and Business Processes row, at $31,457 million (June 30, 2025) and $31,570 million (June 30, 2026) [p. 70]. The Intelligent Cloud row and the totals are cut off in the source, so I cannot give a full segment breakdown.
+- Changes to goodwill come from acquisitions, foreign currency translation, purchase accounting adjustments, business dispositions, and segment transfers, shown as ""Other"" [p. 71].",,correct,,correct,
+llm,rw_07,vague,How did revenue and net income change year over year?,"Revenue rose from $281,724 million to $331,839 million (up $50.1 billion or 18%); net income rose from $101,832 million to $133,749 million (up 31%)","**Direct answer:** Revenue rose about 18% and net income rose about 31% in FY2026 versus FY2025.
+
+**Supporting points:**
+- **Revenue:** Total revenue was $331,839 million in FY2026 versus $281,724 million in FY2025 [p. 50]. This is a 17.79% increase, or about 18% (formula: (331,839 − 281,724) / 281,724 × 100). The filing reports the change as 18% and an increase of $50.1 billion, driven by Microsoft Cloud growth [p. 37].
+- **Net income:** Net income was $133,749 million in FY2026 versus $101,832 million in FY2025 [p. 50]. This is a 31.34% increase, or about 31% (formula: (133,749 − 101,832) / 101,832 × 100). The filing reports the same 31% change [p. 37].
+
+**Context from the filing:** Adjusted net income (non-GAAP), which excludes net gains and losses from investments in OpenAI, rose 22% to $128,786 million from $105,452 million [p. 37]. Net income grew faster than revenue partly because of investment gains and losses, which the adjusted measure removes. The filing shows other income (expense), net of $10,697 million in FY2026 versus $(4,901) million in FY2025 [p. 50].
+
+**Interpretation:** The gap between the 31% GAAP net income growth and the 22% adjusted growth suggests that investment-related items, rather than core operations alone, contributed meaningfully to the reported net income increase.",,correct,,correct,
+llm,rw_08,vague,What were the main drivers of revenue growth or decline?,"Revenue increased $50.1 billion or 18%, driven by growth in Microsoft Cloud: Intelligent Cloud (Azure) and Productivity and Business Processes (Microsoft 365 Commercial cloud) grew; More Personal Computing revenue decreased","**Direct answer:** The sources name growth drivers in Search, Microsoft 365 Consumer, LinkedIn, Dynamics, and commercial Microsoft 365 products. The main decline was in Xbox, driven by lower content and services and lower hardware volume. The sources do not give total company revenue growth.
+
+**Revenue growth drivers**
+- **Search advertising** rose $1.3 billion or 9%, driven by higher search volume and revenue per search, plus third-party partnerships. Excluding traffic acquisition costs, it rose 12%. [p. 39]
+- **Microsoft 365 Consumer products and cloud services** rose $1.8 billion or 24%. Cloud revenue grew 28%, driven by revenue per user and subscriber growth of 7%. [p. 38]
+- **LinkedIn** rose $2.0 billion or 11%, with growth across all lines of business. [p. 38]
+- **Dynamics products and cloud services** rose $1.2 billion or 15%, driven by Dynamics 365, which grew 18% across all workloads. [p. 38]
+- **Commercial products** grew 13%, driven by Windows Commercial on-premises components of Microsoft 365 suite sales and an increase in Office 2024 transactional purchasing. The source excerpt is cut off before naming this product line. [p. 38]
+- **Windows OEM** grew 5%, with inventory levels that remained elevated. [p. 39]
+
+**Revenue decline drivers**
+- **More Personal Computing** revenue fell $597 million or 1%. [p. 39]
+- **Xbox** revenue fell $1.7 billion or 7%, driven by lower content and services and lower hardware. [p. 39]
+  - Content and services fell 5%, against a prior-year comparison that benefited from strong first-party content. Game Pass growth partly offset this. [p. 39]
+  - Hardware fell 29%, driven by lower volume of consoles sold. [p. 39]
+- **Windows and Devices** revenue fell $230 million or 1%, driven by a decline in Devices. This was partly offset by Windows OEM growth. [p. 39]
+
+**Interpretation:** The Xbox hardware decline was the steepest percentage drop cited, while the Microsoft 365 Consumer and Dynamics growth rates were the largest among the growth drivers cited.",,partial,Segment-level drivers; says total growth is not in the sources,partial,
+llm,rw_09,vague,how much dividend paid to shareholders?,"$26,445 million in common stock cash dividends paid in fiscal year 2026 (cash flow statement). Not the declared amounts ($27.0 billion / $27,034 million) or $3.64 per share","**Answer:** In fiscal 2026, Microsoft's dividends to shareholders were **$27.0 billion** (declared), or **$27,034 million** as common stock cash dividends in the equity statement [p. 45][p. 54].
+
+- The Board declared dividends totaling $27.0 billion in FY2026 and $24.7 billion in FY2025 [p. 45].
+- The stockholders' equity statement shows common stock cash dividends of $(27,034) million in 2026, $(24,677) million in 2025, and $(22,293) million in 2024 [p. 54].
+- Cash dividends declared per common share were $3.64 in 2026, $3.32 in 2025, and $3.00 in 2024 [p. 54].
+
+The sources do not include the cash flow statement, so they do not state the exact cash paid during the year. The figures above are declared or recorded dividends. Interpretation: the $27.0 billion and $27,034 million are the same amount, so the year-end figure is the best available proxy for dividends paid.",,wrong,Gives DECLARED $27.0B as dividends to shareholders; p. 53 not retrieved,wrong,
+llm,rw_10,vague,what are major competitors of Microsoft,"The 10-K describes competitors by category, not by name: e.g. cloud service providers and open-source offerings (Azure), hyperscalers and frontier model providers (AI), software, web-based, mobile and AI-first application companies (Office), online professional networks (LinkedIn), computer/tablet/hardware manufacturers (devices), console platforms and game streaming services (gaming), search engines (search advertising). Naming specific companies (Apple, Google, Amazon...) is NOT supported by the document","The sources do not name specific competitor companies. They describe competitor categories by business line:
+
+- **Operating systems and devices:** Competing platforms for new device types, including smartphones and tablets, and vertically-integrated competitors that sell hardware, software and services together [p. 14]. Windows also faces competition from various software products and alternative platforms and devices [p. 6], and from computer, tablet and hardware manufacturers [p. 9].
+- **Productivity (Office):** Software and global application vendors, web-based and mobile application companies, AI-first application companies, and local application developers [p. 6].
+- **Security and identity:** Endpoint security solution providers (Microsoft Defender for Endpoint) [p. 6], and identity vendors, security solution vendors and other security point solution vendors (Enterprise Mobility + Security) [p. 6].
+- **LinkedIn:** Online professional networks, recruiting, talent management and HR services companies, and job sites [p. 6].
+- **Platform ecosystems:** Competing platforms with content and application marketplaces that have scale and large installed bases [p. 14].
+- **Size and barriers:** Competitors range from diversified global companies with large R&D resources to small, specialized firms. Barriers to entry in many businesses are low [p. 14].
+
+Interpretation: To name specific companies, you would need a competitor list from another section of the 10-K, which these excerpts do not include.",,correct,Check: no company names,correct,
+glossary,seg_01,segment,Which business segment had the highest revenue growth in fiscal year 2026?,"Intelligent Cloud, up $31.5 billion or 30% ($137,791 million vs $106,265 million)","**Direct answer:** The sources do not confirm which segment had the highest growth. Productivity and Business Processes is the only segment with a stated growth rate above zero, but the Intelligent Cloud segment's growth rate is not given.
+
+- **Productivity and Business Processes:** Revenue increased $19.2 billion, or 16% [p. 38].
+- **More Personal Computing:** Revenue decreased (1)% [p. 38].
+- **Intelligent Cloud:** The sources say its revenue ""increased driven by Azure"" but give no percentage [p. 37].
+- **Azure and other cloud services (a product line, not a segment):** Revenue increased 41% [p. 34].
+
+Interpretation: Because Azure grew 41% and Intelligent Cloud's growth was driven by Azure, Intelligent Cloud may have grown faster than 16%. The sources do not provide its segment growth rate, so this cannot be confirmed. The segment-level figure would be needed to answer the question definitively.",wrong,wrong,Still does not name Intelligent Cloud,wrong,
+glossary,mh_04,multi_hop,Were Microsoft's capital expenditures larger than its cash from operations in fiscal year 2026?,"No: additions to property and equipment were $115,948 million vs net cash from operations of $182,935 million",I could not find evidence for this in the available documents.,wrong,wrong,,wrong,
+glossary,mh_02,multi_hop,What was Microsoft's operating margin in fiscal year 2026?,"About 46.8% ($155,237 million / $331,839 million); not stated directly","Microsoft's FY2026 operating margin was about 46.8%.
+
+Formula: Operating income ÷ Total revenue = 155,237 ÷ 331,839 × 100 = 46.78%, rounded to 46.8%.
+
+- Operating income FY2026: 155,237 (in millions) [p. 50]
+- Total revenue FY2026: 331,839 (in millions) [p. 50]
+
+Interpretation: Operating margin rose from FY2025, when operating income was 128,528 on revenue of 281,724 [p. 50]. That is about 45.6% on the same formula, but I did not run that calculation with the tool, so treat it as unverified.",correct,correct,"46.8% correct, but the Interpretation gives an UNVERIFIED 45.6% it computed without the tool (rule 3 broken)",correct,
+glossary,exp_04,explanation,Why did Microsoft's effective tax rate change in fiscal year 2026?,"It rose to 19% from 18%, mainly due to changes in the mix of earnings and tax expenses between the U.S. and foreign countries","Microsoft's effective tax rate rose in fiscal year 2026 mainly because of changes in the mix of its earnings and tax expenses between the U.S. and foreign countries. The rate was 19% in fiscal 2026, up from 18% in fiscal 2025 [p. 41]. The 10-K gives the same explanation for the increase [p. 75].
+
+The mix is tied to where income is earned. Fiscal 2026 U.S. income before income taxes was $103.6 billion and foreign income before income taxes was $62.3 billion. In fiscal 2025, the figures were $69.2 billion (U.S.) and $54.4 billion (foreign) [p. 41].
+
+Microsoft also notes that its rate is below the U.S. federal statutory rate, mainly because earnings are taxed at lower rates in foreign jurisdictions. Those earnings come through its foreign regional operations center in Ireland [p. 41].
+
+The sources give the prior-year rate differently. The rate reconciliation table shows an effective rate of 17.6% for 2025, not 18% [p. 74]. That table covers fiscal 2025 and 2024, so it does not explain the fiscal 2026 change.",correct,correct,Answer right; checker flag on an 18% vs 17.6% side remark,correct,
+llm,fact_03,fact,How much net cash did Microsoft generate from operations in fiscal year 2026?,"$182,935 million (about $182.9 billion)","Microsoft generated **$182,935 million** (about $182.9 billion) in net cash from operations in fiscal year 2026 [p. 53]. MD&A describes this as cash from operations increasing $46.8 billion to $182.9 billion for fiscal year 2026 [p. 43].",correct,correct,,correct,
+llm,fact_04,fact,How much did Microsoft spend on research and development in fiscal year 2026?,"$35,562 million","Microsoft spent **$35,562 million** on research and development in fiscal year 2026 [p. 40]. The income statement shows the same figure [p. 50].
+
+Research and development expenses rose 9% from $32,488 million in fiscal 2025 [p. 40]. They were 11% of revenue in 2026, down from 12% [p. 40].",correct,correct,,correct,
+llm,exp_03,explanation,Why did cash from operations increase in fiscal year 2026?,"Up $46.8 billion to $182.9 billion, mainly from more cash received from customers and less cash paid for income taxes, partly offset by more cash paid to suppliers","Cash from operations increased mainly because of higher cash received from customers and lower cash used to pay income taxes, partly offset by higher cash paid to suppliers. It rose $46.8 billion to $182.9 billion for fiscal year 2026 [p. 43]. The cash flow statement shows net cash from operations of 182,935 million in 2026, up from 136,162 million in 2025 [p. 53].",correct,correct,,correct,
+llm,exp_04,explanation,Why did Microsoft's effective tax rate change in fiscal year 2026?,"It rose to 19% from 18%, mainly due to changes in the mix of earnings and tax expenses between the U.S. and foreign countries","Microsoft's effective tax rate rose to 19% in fiscal 2026 from 18% in fiscal 2025. The company attributed the increase primarily to changes in the mix of its earnings and tax expenses between the U.S. and foreign countries [p. 41][p. 75].
+
+Supporting points:
+- **Rates:** The effective tax rate was 19% for fiscal 2026 and 18% for fiscal 2025 [p. 41].
+- **Income mix:** U.S. income before income taxes was $103.6 billion in fiscal 2026, compared with $69.2 billion in fiscal 2025. Foreign income before income taxes was $62.3 billion in fiscal 2026, compared with $54.4 billion in fiscal 2025 [p. 41].
+- **Cause:** The company says the mix of income between the U.S. and foreign countries reflects the geographic distribution of, and customer demand for, its products and services [p. 41].
+- **Lower-rate foreign earnings:** The effective rate stays below the U.S. federal statutory rate mainly because earnings are taxed at lower rates in foreign jurisdictions, through its foreign regional operations center in Ireland [p. 41].
+
+The reconciliation table on page 74 covers fiscal 2025 and 2024 only, so it does not explain the fiscal 2026 change [p. 74].",correct,correct,,correct,
+llm,cmp_01,comparison,How did total revenue in fiscal year 2026 compare with fiscal year 2025?,"$331,839 million vs $281,724 million, up $50.1 billion or 18%","Total revenue rose 18% in fiscal year 2026, to $331,839 from $281,724 in fiscal year 2025. The filing states the increase as $50.1 billion or 18%, driven by growth in Microsoft Cloud, with Intelligent Cloud growth driven by Azure [p. 37].
+
+Supporting points:
+- Microsoft Cloud revenue increased 27% to $214.4 billion [p. 34].
+- Total revenue by segment is consistent with the company total: Productivity and Business Processes revenue increased $19.2 billion or 16%, and More Personal Computing revenue fell 1%, to $54,052 from $54,649 [p. 38].",correct,correct,,correct,
+llm,risk_01,risk,What risks did management identify related to AI?,"Issues in developing, deploying and using AI (e.g. flawed models or data, harmful outputs, misuse) may cause reputational or competitive harm or liability","The sources describe several AI-related risks that management identified in Item 1A of Microsoft's FY2026 10-K:
+
+**Misuse and security**
+- AI products and services may be misused by customers, users, or malicious actors for unintended, fraudulent, abusive, or unlawful purposes. Efforts to detect and prevent misuse may not succeed, which could cause reputational harm [p. 16].
+- Increasing use of AI, including copilots and autonomous or semi-autonomous agents, may create new attack surfaces or methods for adversaries. Internal security controls may not keep pace with emerging threats or the evolving regulatory landscape [p. 18].
+
+**Legal, regulatory, and reputational harm**
+- AI development or deployment could lead to legal liability, regulatory action, litigation, and brand, reputational, or competitive harm. These risks relate to AI model capabilities, intellectual property, data privacy, product liability, and claims about AI training, outputs, and system behavior [p. 21].
+- Changes in the law, interpretations of law, or increasing use of agentic AI could adversely affect the business, financial condition, and results of operations [p. 20].
+
+**Product performance and societal impact**
+- AI incidents could impair acceptance of AI solutions, cause harm to individuals, customers, or society, or cause products to not work as intended [p. 21].
+- AI systems that are companion-like or highly personalized may lead to harmful over-reliance or dependence by users [p. 21].
+- Management states it has experienced, and expects to continue to experience, unintended consequences from AI solutions, including uses or customizations that were not foreseen [p. 21].
+- Certain AI technologies raise ethical issues or may have broad or uneven effects on society or vulnerable groups [p. 21].
+
+**Regulatory fragmentation and oversight**
+- New AI laws are emerging globally and regulators and lawmakers are increasing scrutiny. Divergence across geographies requires navigating competing requirements [p. 21].
+- Human review or oversight of inputs and outputs may be required, including for agentic AI systems that act autonomously [p. 21].
+
+**Monetization**
+- If the company does not generate sufficient usage of new AI products and services, the timing or size of revenue growth may not match the associated costs, which could hurt operations and results [p. 16].
+
+Interpretation: The AI risks overlap across security, legal, and reputational categories. The same agentic and copilot capabilities are cited as both a security exposure [p. 18] and a source of liability and oversight requirements [p. 20, p. 21].
+
+Note: The Source 4 excerpt ends mid-sentence on p. 21, so later risk language in that section is not included here.",correct,correct,,correct,
+llm,seg_01,segment,Which business segment had the highest revenue growth in fiscal year 2026?,"Intelligent Cloud, up $31.5 billion or 30% ($137,791 million vs $106,265 million)","**Intelligent Cloud** had the highest revenue growth in fiscal year 2026, at about 29.7%.
+
+- **Intelligent Cloud:** revenue rose from $106,265 million in FY2025 to $137,791 million in FY2026 [p. 84]. Formula: (137,791 − 106,265) / 106,265 × 100 = 29.67%, rounded to 29.7%. The growth was driven by Azure [p. 37].
+- **Productivity and Business Processes:** revenue rose from $120,810 million to $139,996 million [p. 84], or 15.88% by the same formula. The segment discussion reports this as an increase of $19.2 billion or 16% [p. 38].
+- **More Personal Computing:** revenue fell (1)%, from $54,649 million to $54,052 million [p. 38].
+
+Interpretation: Intelligent Cloud's growth was about 13 percentage points faster than Productivity and Business Processes'. The 29.7% figure is my calculation from the p. 84 segment table; the sources do not state a segment growth percentage for Intelligent Cloud.",wrong,correct,NEW: names Intelligent Cloud at 29.7% (p. 84 now retrieved via an LLM rewrite). Phase 16: wrong,correct,
+llm,seg_02,segment,How much did Azure revenue grow in fiscal year 2026?,Azure and other cloud services revenue increased 41%,"Azure and other cloud services revenue grew **41%** in fiscal year 2026 [p. 34]. The filing attributes this to demand for services across the platform, with continued growth across all workloads [p. 39].
+
+The sources give only the percentage, not the Azure revenue dollar amount.",correct,correct,,correct,
+llm,seg_04,segment,How much did LinkedIn revenue grow in fiscal year 2026?,"Up $2.0 billion or 11%, with growth across all lines of business","LinkedIn revenue grew about 11% in fiscal year 2026, from $17,812 million to $19,817 million. The 10-K states the growth as ""LinkedIn revenue increased 11%"" [p. 34].
+
+**Calculation:**
+- Formula: (FY2026 revenue − FY2025 revenue) / FY2025 revenue × 100
+- Inputs: LinkedIn revenue FY2026 = $19,817 million [p. 85]; LinkedIn revenue FY2025 = $17,812 million [p. 85]
+- Result: 11.26%, which rounds to 11%",correct,correct,"Answer right; numbers cited to p. 34 in the first sentence, they are on p. 85",correct,
+llm,mh_03,multi_hop,What share of Microsoft's total revenue came from Microsoft Cloud in fiscal year 2026?,About 64.6% ($214.4 billion / $331.8 billion); not stated directly,"**Answer: About 64.6% of Microsoft's FY2026 total revenue came from Microsoft Cloud.**
+
+- Microsoft Cloud revenue was $214.4 billion in fiscal 2026 [p. 85].
+- Total revenue was $331,839 million in fiscal 2026 [p. 85].
+- Formula: Microsoft Cloud revenue ÷ total revenue × 100 = 214.4 billion ÷ 331,839 million × 100 = 64.61% (calculated with unit conversion; inputs cited from p. 85).
+
+The Microsoft Cloud figure is also reported on p. 34, which describes it as up 27% to $214.4 billion [p. 34].",correct,correct,,correct,
+llm,mh_04,multi_hop,Were Microsoft's capital expenditures larger than its cash from operations in fiscal year 2026?,"No: additions to property and equipment were $115,948 million vs net cash from operations of $182,935 million",I could not find evidence for this in the available documents.,wrong,wrong,,wrong,
+llm,tab_03,table,How much did Microsoft pay in common stock cash dividends in fiscal year 2025?,"$24,082 million","Microsoft paid **$24,082 million** in common stock cash dividends in fiscal year 2025, according to the cash flow statement's ""Common stock cash dividends paid"" line [p. 53].
+
+The stockholders' equity statement shows a different figure for 2025: $24,677 million in ""Common stock cash dividends"" charged to retained earnings [p. 54]. This is the amount recorded in equity, not the cash paid, so I used the cash flow figure.",correct,correct,,correct,
+llm,tab_05,table,What was Microsoft's provision for income taxes in fiscal year 2026?,"$32,185 million","Microsoft's provision for income taxes in fiscal year 2026 was $32,185 million [p. 50]. Note 11 reports the same figure [p. 73].",correct,correct,,correct,
+llm,tab_09,table,How much revenue came from customers in the United States in fiscal year 2025?,"$144,546 million","Microsoft's U.S. revenue in fiscal year 2025 was $144,546 million, based on customer location [p. 84]. The table lists revenue by the geographic areas where customers were located, and the U.S. line includes billings to OEMs and certain multinational organizations [p. 84].",correct,correct,,correct,

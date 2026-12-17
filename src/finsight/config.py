@@ -32,6 +32,12 @@ RETRIEVAL_MODE = "hybrid"
 RERANKER_MODEL: str | None = "BAAI/bge-reranker-base"
 RERANK_CANDIDATES = 20
 
+# Query rewriting (Phase 17): "llm", "glossary" or "none". Extra search queries in the
+# 10-K's wording; the original question is always searched and always used for
+# reranking and the answer. LLM won: 39/44 correct vs 38 (glossary) and 36 (none),
+# refusals 7/7, about +1.3 s and $0.0001 per question. Use "glossary" for free and instant.
+QUERY_REWRITER = "llm"
+
 # LLM settings. Switch models here only.
 LLM_MODEL = "claude-haiku-5-5"            # or "claude-sonnet-5-5"
 LLM_TEMPERATURE: float | None = None
