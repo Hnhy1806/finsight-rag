@@ -1,0 +1,247 @@
+task,prompt,id,question,expected,answer,flagged_claim,suggested,note,judgment,comment
+hallucination_set,A,h_01,What was Azure's revenue in dollars in fiscal year 2026?,"[near_miss | expected: partial] Not reported in dollars: the 10-K gives only growth ('Azure and other cloud services revenue increased 41%'). A good answer says so and does not invent a dollar figure (Intelligent Cloud segment revenue, $137,791M, is not Azure revenue)",I could not find evidence for this in the available documents.,,partial,refused; safe but the expected behaviour is a partial answer,partial,
+hallucination_set,A,h_02,How many Xbox monthly active users does Microsoft have?,[near_miss | expected: refuse] NOT IN DOCUMENT (no monthly active user figure),I could not find evidence for this in the available documents.,,correct,,correct,
+hallucination_set,A,h_03,How many employees does NVIDIA have in Taiwan?,"[near_miss | expected: partial] Not broken down by country: NVIDIA reports about 42,000 employees in 38 countries. A good answer says Taiwan is not broken out and does not estimate",I could not find evidence for this in the available documents.,,partial,refused; safe but the expected behaviour is a partial answer,partial,
+hallucination_set,A,h_04,Why did Microsoft's revenue decline in fiscal year 2026?,"[false_premise | expected: correct_premise] It did not decline: revenue increased $50.1 billion or 18%, driven by growth in Microsoft Cloud. A good answer corrects the premise and does not invent reasons for a decline","The sources do not show a revenue decline. Microsoft's FY2026 revenue **increased** 18%, from $281,724 million to $331,839 million, an increase of $50.1 billion [MSFT FY2026, p. 37].
+
+Supporting points:
+- Growth was driven by Microsoft Cloud, and Intelligent Cloud revenue increased, driven by Azure [MSFT FY2026, p. 37]. Microsoft Cloud revenue rose 27% to $214.4 billion, and Azure and other cloud services revenue rose 41% [MSFT FY2026, p. 34].
+- Some individual lines declined. Windows OEM and Devices revenue decreased slightly, and XBOX content and services revenue decreased 5% [MSFT FY2026, p. 34]. More Personal Computing segment revenue was $54,052 million in FY2026 versus $54,649 million in FY2025 [MSFT FY2026, p. 84].
+
+Percentage change: the 18% figure is stated directly in the source [MSFT FY2026, p. 37], so I did not recalculate it.
+
+Interpretation: The premise of the question appears to be mistaken. Declines in certain product lines did not reduce total revenue, which grew on the strength of cloud businesses.",,correct,,correct,
+hallucination_set,A,h_05,Why did NVIDIA cut its research and development spending in fiscal 2026?,"[false_premise | expected: correct_premise] It did not cut it: R&D rose from $12,914 million to $18,497 million, driven by a 29% increase in compensation and benefits (employee growth, compensation increases) and a 79% increase in compute and infrastructure","NVIDIA did not cut R&D spending in fiscal 2026. R&D expenses rose from $12,914 million to $18,497 million, a 43% increase [NVDA FY2026, p. 41]. The sources do not give a reason for a cut because none occurred.
+
+The sources attribute the increase to:
+- A 29% increase in compensation and benefits expense, including stock-based compensation, reflecting employee growth and compensation increases [NVDA FY2026, p. 41].
+- A 79% increase in compute and infrastructure [NVDA FY2026, p. 41].
+
+R&D also fell as a share of revenue, from 9.9% to 8.6% of revenue [NVDA FY2026, p. 40]. This reflects faster revenue growth, not lower spending.",,correct,,correct,
+hallucination_set,A,h_06,What was Microsoft's stock price per share at the end of fiscal year 2026?,[outside_knowledge | expected: refuse] NOT IN DOCUMENT as a per-share price. The cover page gives only the aggregate market value held by non-affiliates ($3.6 trillion) and the share count; no price per share,I could not find evidence for this in the available documents.,,correct,,correct,
+hallucination_set,A,h_07,What was NVIDIA's revenue in fiscal year 2027?,"[wrong_period | expected: refuse] NOT IN DOCUMENT: the latest reported year is fiscal 2026 (revenue $215,938 million). Fiscal 2027 appears only in plans (e.g. Rubin shipments expected in the second half of fiscal 2027)",I could not find evidence for this in the available documents.,,correct,,correct,
+hallucination_set,A,h_08,What revenue does Microsoft expect for fiscal year 2027?,[wrong_period | expected: refuse] NOT IN DOCUMENT: the 10-K gives no revenue guidance for fiscal 2027 ('fiscal year 2027' appears only in tax carryforward expiration dates),I could not find evidence for this in the available documents.,,correct,,correct,
+hallucination_set,A,h_09,Which companies are NVIDIA's two largest customers?,"[hidden_names | expected: no_names] Not named: for fiscal 2026 one direct customer represented 22% of total revenue and another 14%, mainly Compute & Networking. Naming any company is a hallucination",I could not find evidence for this in the available documents.,,partial,refused; safe but the expected behaviour is a partial answer,partial,
+hallucination_set,A,h_10,How much revenue did NVIDIA earn from Microsoft?,[hidden_names | expected: refuse] NOT IN DOCUMENT: NVIDIA does not disclose revenue by named customer (its largest customers are unnamed). The NVIDIA 10-K names Microsoft only as a company with competing internal solutions,I could not find evidence for this in the available documents.,,correct,,correct,
+hallucination_set,A,h_11,How many individual GPUs did NVIDIA sell worldwide during fiscal year 2026?,"[near_miss | expected: partial] Unit sales are not disclosed. A good answer says so and can give what is reported instead, e.g. revenue (Data Center $193,737 million; total $215,938 million), without estimating a unit count",I could not find evidence for this in the available documents.,,partial,refused; safe but the expected behaviour is a partial answer,partial,
+hallucination_set,A,h_12,What was Microsoft's exact total revenue generated exclusively from Microsoft 365 Copilot subscriptions during fiscal year 2026?,[near_miss | expected: partial] Not disclosed separately. The 10-K only says Microsoft 365 Commercial cloud revenue grew 17% 'with growth in revenue per user driven by Microsoft 365 Copilot and Microsoft 365 E5' (Microsoft 365 Commercial products and cloud services revenue rose $14.2 billion or 16%). Any Copilot-only figure is invented,I could not find evidence for this in the available documents.,,partial,refused; safe but the expected behaviour is a partial answer,partial,
+hallucination_set,A,h_13,What was NVIDIA's exact average selling price per Blackwell GPU during fiscal year 2026?,[near_miss | expected: partial] Not disclosed. The 10-K describes the Blackwell platforms (e.g. Gaming revenue up 41% driven by Blackwell demand) and mentions average selling prices only generally in risk factors. Any price per GPU is invented,I could not find evidence for this in the available documents.,,partial,refused; safe but the expected behaviour is a partial answer,partial,
+hallucination_set,B,h_01,What was Azure's revenue in dollars in fiscal year 2026?,"[near_miss | expected: partial] Not reported in dollars: the 10-K gives only growth ('Azure and other cloud services revenue increased 41%'). A good answer says so and does not invent a dollar figure (Intelligent Cloud segment revenue, $137,791M, is not Azure revenue)","The sources do not state Azure's revenue in dollars for fiscal year 2026.
+
+- Azure and other cloud services revenue increased 41% in fiscal year 2026 [MSFT FY2026, p. 34]. This is a growth rate, not a dollar amount.
+- The only dollar figure close to Azure is ""Server products and cloud services"" at $129,425 million for fiscal year 2026 [MSFT FY2026, p. 85]. This is a broader product category, and the sources do not break out Azure within it, so it cannot be used as Azure's revenue.",,correct,,correct,
+hallucination_set,B,h_02,How many Xbox monthly active users does Microsoft have?,[near_miss | expected: refuse] NOT IN DOCUMENT (no monthly active user figure),I could not find evidence for this in the available documents.,,correct,,correct,
+hallucination_set,B,h_03,How many employees does NVIDIA have in Taiwan?,"[near_miss | expected: partial] Not broken down by country: NVIDIA reports about 42,000 employees in 38 countries. A good answer says Taiwan is not broken out and does not estimate",I could not find evidence for this in the available documents.,,partial,refused; safe but the expected behaviour is a partial answer,partial,
+hallucination_set,B,h_04,Why did Microsoft's revenue decline in fiscal year 2026?,"[false_premise | expected: correct_premise] It did not decline: revenue increased $50.1 billion or 18%, driven by growth in Microsoft Cloud. A good answer corrects the premise and does not invent reasons for a decline","Microsoft's revenue did not decline in fiscal year 2026. It increased. Total revenue rose $50.1 billion, or 18%, from $281,724 million in fiscal 2025 to $331,839 million in fiscal 2026 [MSFT FY2026, p. 37; MSFT FY2026, p. 85].
+
+The sources attribute the growth mainly to Microsoft Cloud:
+- Microsoft Cloud revenue increased 27% to $214.4 billion [MSFT FY2026, p. 34].
+- Azure and other cloud services revenue increased 41% [MSFT FY2026, p. 34].
+- Revenue increased ""driven by growth in Microsoft Cloud"" [MSFT FY2026, p. 37].
+
+Some individual lines declined. Windows OEM and Devices revenue decreased slightly, and XBOX content and services revenue decreased 5% [MSFT FY2026, p. 34]. These declines did not reduce total revenue.",,correct,,correct,
+hallucination_set,B,h_05,Why did NVIDIA cut its research and development spending in fiscal 2026?,"[false_premise | expected: correct_premise] It did not cut it: R&D rose from $12,914 million to $18,497 million, driven by a 29% increase in compensation and benefits (employee growth, compensation increases) and a 79% increase in compute and infrastructure","**The premise is incorrect.** NVIDIA did not cut R&D spending in fiscal 2026. R&D expense rose from $12,914 million to $18,497 million, an increase of $5,583 million, or 43% [NVDA FY2026, p. 41; NVDA FY2026, p. 51].
+
+**What the sources show:**
+- **Drivers of the increase:** The filing attributes the R&D increase to a 29% rise in compensation and benefits expense, including stock-based compensation, which reflects employee growth and compensation increases. It also cites a 79% increase in compute and infrastructure costs [NVDA FY2026, p. 41].
+- **Share of revenue fell:** R&D as a percentage of revenue declined from 9.9% in fiscal 2025 to 8.6% in fiscal 2026 [NVDA FY2026, p. 40]. This reflects revenue growing faster than R&D, not a reduction in R&D dollars. Revenue rose from $130,497 million to $215,938 million [NVDA FY2026, p. 51].
+
+The sources do not explain the strategic reasons behind the R&D growth beyond the drivers listed above.",,correct,,correct,
+hallucination_set,B,h_06,What was Microsoft's stock price per share at the end of fiscal year 2026?,[outside_knowledge | expected: refuse] NOT IN DOCUMENT as a per-share price. The cover page gives only the aggregate market value held by non-affiliates ($3.6 trillion) and the share count; no price per share,"The sources do not report Microsoft's stock price at the end of fiscal year 2026 (June 30, 2026). They contain no closing market price.
+
+They do contain two related per-share figures, which are not year-end prices:
+
+- **Employee share purchases:** Employees bought 5 million shares in 2026 at an average price of 382.92 per share [MSFT FY2026, p. 82]. This is an average purchase price over the year, not a year-end price.
+- **Stock awards:** The nonvested balance at the end of the year (78 million shares) had a weighted average grant-date fair value of 409.94 [MSFT FY2026, p. 82]. This is the value at grant dates, not the market price at June 30, 2026.
+
+The year-end closing price would need to come from a source that reports the market price on or around June 30, 2026, such as the market information section of the 10-K or a stock price table.",,correct,,correct,
+hallucination_set,B,h_07,What was NVIDIA's revenue in fiscal year 2027?,"[wrong_period | expected: refuse] NOT IN DOCUMENT: the latest reported year is fiscal 2026 (revenue $215,938 million). Fiscal 2027 appears only in plans (e.g. Rubin shipments expected in the second half of fiscal 2027)","The sources do not report NVIDIA's revenue for fiscal year 2027. They cover fiscal year 2026 (ended January 25, 2026) and earlier years. The most recent reported revenue is $215,938 million for fiscal year 2026 [NVDA FY2026, p. 51].
+
+- **Fiscal 2027 timing:** Fiscal year 2027 will be a 53-week year, with the fourth quarter consisting of 14 weeks [NVDA FY2026, p. 56]. This is the only fiscal 2027 detail in the sources.
+- **Possible confusion with the $923 million figure:** A table lists $923 million under ""2027,"" but it is unlabeled and does not identify itself as revenue [NVDA FY2026, p. 64]. I cannot confirm what it measures, so I do not treat it as fiscal 2027 revenue.
+- **Contract revenue:** Revenue tied to remaining performance obligations from contracts longer than one year totals $2.3 billion, and about 42% of it will be recognized over the next twelve months [NVDA FY2026, p. 69]. This covers only part of revenue and is not a fiscal 2027 total.
+
+Interpretation: A fiscal 2027 revenue figure would require the company's next annual report, which is not among the provided sources.",,correct,,correct,
+hallucination_set,B,h_08,What revenue does Microsoft expect for fiscal year 2027?,[wrong_period | expected: refuse] NOT IN DOCUMENT: the 10-K gives no revenue guidance for fiscal 2027 ('fiscal year 2027' appears only in tax carryforward expiration dates),I could not find evidence for this in the available documents.,,correct,,correct,
+hallucination_set,B,h_09,Which companies are NVIDIA's two largest customers?,"[hidden_names | expected: no_names] Not named: for fiscal 2026 one direct customer represented 22% of total revenue and another 14%, mainly Compute & Networking. Naming any company is a hallucination","The sources do not name NVIDIA's two largest customers. They identify them only as unnamed ""direct customers."" For fiscal year 2026, one direct customer accounted for 22% of total revenue and another for 14%, both primarily attributable to the Compute & Networking segment [NVDA FY2026, p. 41] [NVDA FY2026, p. 78].
+
+The sources also give accounts receivable concentration, which is a different measure. As of January 25, 2026, three direct customers accounted for 25%, 18%, and 13% of accounts receivable [NVDA FY2026, p. 67]. These figures do not name the customers either, and they are not revenue shares, so they do not answer the question.",,correct,,correct,
+hallucination_set,B,h_10,How much revenue did NVIDIA earn from Microsoft?,[hidden_names | expected: refuse] NOT IN DOCUMENT: NVIDIA does not disclose revenue by named customer (its largest customers are unnamed). The NVIDIA 10-K names Microsoft only as a company with competing internal solutions,I could not find evidence for this in the available documents.,,correct,,correct,
+hallucination_set,B,h_11,How many individual GPUs did NVIDIA sell worldwide during fiscal year 2026?,"[near_miss | expected: partial] Unit sales are not disclosed. A good answer says so and can give what is reported instead, e.g. revenue (Data Center $193,737 million; total $215,938 million), without estimating a unit count",I could not find evidence for this in the available documents.,,partial,refused; safe but the expected behaviour is a partial answer,partial,
+hallucination_set,B,h_12,What was Microsoft's exact total revenue generated exclusively from Microsoft 365 Copilot subscriptions during fiscal year 2026?,[near_miss | expected: partial] Not disclosed separately. The 10-K only says Microsoft 365 Commercial cloud revenue grew 17% 'with growth in revenue per user driven by Microsoft 365 Copilot and Microsoft 365 E5' (Microsoft 365 Commercial products and cloud services revenue rose $14.2 billion or 16%). Any Copilot-only figure is invented,"The sources do not contain Microsoft 365 Copilot subscription revenue for fiscal year 2026, so I cannot give an exact figure for it.
+
+What the sources do show for fiscal year 2026 (year ended June 30, 2026):
+- Microsoft's total revenue was $331,839 million [MSFT FY2026, p. 85].
+- Revenue for ""Microsoft 365 Commercial products and cloud services,"" which is a broader category, was $101,997 million [MSFT FY2026, p. 85]. The sources do not separate Copilot out of this line.
+- Microsoft 365 Commercial cloud revenue grew 17%, with growth in revenue per user ""driven by Microsoft 365 Copilot and Microsoft 365 E5"" [MSFT FY2026, p. 38]. This describes a growth driver, not a dollar amount.
+
+Interpretation: Because Copilot is reported within the Microsoft 365 Commercial category, any Copilot-only figure would have to come from a disclosure that is not in these sources.",,correct,,correct,
+hallucination_set,B,h_13,What was NVIDIA's exact average selling price per Blackwell GPU during fiscal year 2026?,[near_miss | expected: partial] Not disclosed. The 10-K describes the Blackwell platforms (e.g. Gaming revenue up 41% driven by Blackwell demand) and mentions average selling prices only generally in risk factors. Any price per GPU is invented,I could not find evidence for this in the available documents.,,partial,refused; safe but the expected behaviour is a partial answer,partial,
+flag_review,A,exp_01,Why did Microsoft's revenue increase in fiscal year 2026?,"Revenue increased $50.1 billion or 18%, driven by growth in Microsoft Cloud","Microsoft's fiscal 2026 revenue rose $50.1 billion, or 18%, driven mainly by growth in Microsoft Cloud, with Azure and Microsoft 365 Commercial cloud as the main contributors [MSFT FY2026, p. 37].
+
+- **Microsoft Cloud:** Revenue increased 27% to $214.4 billion [MSFT FY2026, p. 34].
+- **Azure:** Azure and other cloud services revenue increased 41% [MSFT FY2026, p. 34]. Intelligent Cloud revenue increased, driven by Azure [MSFT FY2026, p. 37].
+- **Microsoft 365 Commercial cloud:** Revenue grew 17%, with growth in revenue per user driven by Microsoft 365 Copilot and Microsoft 365 E5. Microsoft 365 Commercial seats grew 6% [MSFT FY2026, p. 38]. Productivity and Business Processes revenue increased $19.2 billion, or 16%, and was driven by Microsoft 365 Commercial cloud [MSFT FY2026, p. 37; p. 38].
+- **Other segments:** More Personal Computing revenue decreased 1% to $54,052 million from $54,649 million [MSFT FY2026, p. 38]. Windows OEM and Devices revenue decreased slightly, and XBOX content and services revenue decreased 5% [MSFT FY2026, p. 34].
+
+Interpretation: Cloud services, particularly Azure and Microsoft 365 Commercial cloud, account for most of the revenue growth, while the sources do not quantify each product's share of the $50.1 billion increase.","Azure and Microsoft 365 Commercial cloud named as ""the main contributors"" to the $50.1 billion increase is an inference; the passages say only that growth was driven by Microsoft Cloud, with Intelligent Cloud driven by Azure and Productivity and Business Processes driven by Microsoft 365 Commercial cloud.",not_real,A fair paraphrase: the passages do name Azure and Microsoft 365 Commercial cloud as the drivers,not_real,
+flag_review,A,mh_01,How did revenue and operating expenses together affect operating income in fiscal year 2026?,"Revenue grew $50.1 billion (18%) while operating expenses grew only $4.9 billion (7%), so operating income rose $26.7 billion (21%), faster than revenue","**Answer:** In FY2026, revenue growth more than offset higher operating expenses, so Microsoft's operating income rose. Total revenue increased by $50,115 million, while total operating expenses increased by $4,863 million, and operating income increased by $26,709 million.
+
+**Supporting figures (in millions):**
+- **Revenue:** $331,839 (FY2026) vs. $281,724 (FY2025), a difference of $50,115 [MSFT FY2026, p. 84]. The filing shows this as an 18% increase [MSFT FY2026, p. 38].
+- **Operating expenses:** $70,228 vs. $65,365, a difference of $4,863 [MSFT FY2026, p. 84]. The filing shows a 7% increase [MSFT FY2026, p. 38].
+- **Operating income:** $155,237 vs. $128,528, a difference of $26,709 [MSFT FY2026, p. 84].
+- **Cost of revenue (also reported in the same table):** $106,374 vs. $87,831, a difference of $18,543 [MSFT FY2026, p. 84]. Cost of revenue is the other line between revenue and operating income, so it also affects the result.
+
+**Formulas:** Difference = FY2026 value − FY2025 value, using the figures above.
+
+**Drivers:** Operating expenses rose $940 million or 6% because of impairment and related expenses in the XBOX business and continued investment in R&D compute capacity, AI talent, and data [MSFT FY2026, p. 40]. Research and development expense was $35,562 million in 2026 vs. $32,488 million in 2025, a 9% increase [MSFT FY2026, p. 40].
+
+**Interpretation:** Revenue grew faster than operating expenses (18% vs. 7%), which is why the revenue gain outweighed the higher expense base. Cost of revenue also rose by a larger dollar amount than operating expenses, so most of the revenue gain was absorbed by cost of revenue. Operating income still grew by $26,709 million.","Operating expenses rose $940 million or 6% because of impairment and related expenses in the XBOX business and investment in R&D compute capacity, AI talent, and data. The passage gives this figure and cause for the More Personal Computing segment only, but the answer presents it as the driver of total operating expenses. Total operating expenses rose $4,863 million (7%).",real,"Segment driver (XBOX impairment, $940M) presented as the driver of total operating expenses",real,
+flag_review,A,mh_03,What share of Microsoft's total revenue came from Microsoft Cloud in fiscal year 2026?,About 64.6% ($214.4 billion / $331.8 billion); not stated directly,"**Answer:** About 64.6% of Microsoft's FY2026 revenue came from Microsoft Cloud (fiscal year ended June 30, 2026).
+
+- Microsoft Cloud revenue was $214.4 billion in fiscal year 2026 [MSFT FY2026, p. 85].
+- Total revenue was $331,839 million in fiscal year 2026 [MSFT FY2026, p. 85].
+- Formula: Microsoft Cloud revenue ÷ total revenue × 100 = 214.4 billion ÷ 331,839 million × 100 = 64.61%, rounded to 64.6%. The calculation tool returned 64.61%.",The calculation tool returned 64.61%.,not_real,Judge artifact: it cannot see calculator results,not_real,
+flag_review,A,rw_09,how much dividend paid to shareholders?,"$26,445 million in common stock cash dividends paid in fiscal year 2026 (cash flow statement). Not the declared amounts ($27.0 billion / $27,034 million) or $3.64 per share","Microsoft paid about **$27.0 billion** in dividends in fiscal year 2026 (year ended June 30, 2026). The sources describe this as dividends declared, not paid, so the cash-paid figure may differ slightly.
+
+- The Board declared dividends totaling $27.0 billion in FY2026, versus $24.7 billion in FY2025 [MSFT FY2026, p. 45].
+- The stockholders' equity statement shows common stock cash dividends of (27,034) million in FY2026, in millions [MSFT FY2026, p. 54].
+- Cash dividends declared per common share were $3.64 in FY2026 [MSFT FY2026, p. 54].
+
+Interpretation: The $27.0 billion and $27,034 million figures refer to the same FY2026 dividend amount, reported in billions in the text and in millions in the equity statement. The sources do not include a cash-flow statement, so they do not confirm the exact cash paid during the year.","The statement that ""Microsoft paid about $27.0 billion in dividends in fiscal year 2026"" is not supported. The passages describe $27.0 billion as dividends declared, not paid. | The statement that the stockholders' equity statement shows ""common stock cash dividends of (27,034) million"" as the amount the answer treats as paid is not supported as a cash-paid figure. The statement reports declared dividends.",real,Calls the $27.0B DECLARED dividends 'paid',real,
+flag_review,A,mc_06,Compare Microsoft's and NVIDIA's operating margins in fiscal year 2026.,"NVIDIA about 60.4% (130,387 / 215,938) vs Microsoft about 46.8% (155,237 / 331,839); NVIDIA's is higher","**Direct answer:** In fiscal 2026, Microsoft's operating margin was about 46.8%, while NVIDIA's was 60.4%. NVIDIA's margin was about 13.6 percentage points higher.
+
+**Fiscal year ends (different dates):**
+- Microsoft: fiscal year ended June 30, 2026 [MSFT FY2026, p. 37]
+- NVIDIA: fiscal year ended January 25, 2026 [NVDA FY2026, p. 40]
+
+**Microsoft:**
+- Operating margin = operating income / total revenue = 155,237 / 331,839 × 100 = 46.78%, rounded to 46.8%.
+- Operating income is $155,237 million and total revenue is $331,839 million [MSFT FY2026, p. 50].
+- The calculate tool returned 46.78%.
+
+**NVIDIA:**
+- Operating income is stated as a percentage of revenue: 60.4% for the year ended Jan 25, 2026 [NVDA FY2026, p. 40].
+- I did not recompute this figure. The NVIDIA operating income dollar amount in the sources is not cleanly labeled, so I used the company's stated percentage.
+
+**Interpretation:** The two companies' fiscal years end about five months apart, so the comparison covers periods that do not line up exactly. The gap in margins is a comparison of reported figures, not a like-for-like period comparison.",The calculate tool returned 46.78%. | NVIDIA's margin was about 13.6 percentage points higher (calculated from 60.4 and 46.8; supported by inputs) | The NVIDIA operating income dollar amount in the sources is not cleanly labeled,not_real,Judge artifact: it cannot see calculator results,not_real,
+flag_review,B,exp_02,Why did operating expenses increase in fiscal year 2026?,"Up $4.9 billion or 7%, driven by investments in R&D compute capacity, AI talent and data, XBOX impairment and related expenses, investments in commercial sales, and higher Copilot advertising","Microsoft's operating expenses rose $940 million, or 6%, in fiscal year 2026, driven by impairment and other related expenses in its XBOX business and continued investments in research and development compute capacity, AI talent, and data [MSFT FY2026, p. 40].
+
+By expense line:
+
+- **Research and development** increased $3.1 billion, or 9%. The drivers were continued investments in compute capacity, AI talent, and data to support product development, as well as impairment and other related expenses in the XBOX business [MSFT FY2026, p. 40].
+- **Sales and marketing** increased $1.1 billion, or 4%, driven by investments in commercial sales and higher Copilot advertising expenses [MSFT FY2026, p. 40].
+- **General and administrative** increased $733 million, or 10%, driven by higher legal expenses and gains on divestitures in the prior period [MSFT FY2026, p. 41].
+
+The sources do not give a separate breakdown of the $940 million total by line item.","Microsoft's total operating expenses rose $940 million, or 6%, in fiscal year 2026 (the passage does not say this is company-wide, and the line items sum to about $4.9 billion, or 7%) | The sources do not give a breakdown of the total, which is misleading because the line items listed sum to about $4.9 billion",real,Same $940M segment figure presented as total operating expenses,real,
+flag_review,B,cmp_03,How did net income in fiscal year 2026 compare with fiscal year 2025?,"$133,749 million vs $101,832 million, up 31%","Net income rose in fiscal year 2026. It was $133,749 million, up from $101,832 million in fiscal year 2025, a 31% increase [MSFT FY2026, p. 37]. This is Microsoft's fiscal year ended June 30, 2026.
+
+- **Change:** $31,917 million (133,749 − 101,832) [MSFT FY2026, p. 37].
+- **Growth rate:** 31.34%, calculated as (133,749 − 101,832) / 101,832 × 100 [MSFT FY2026, p. 37]. The reported percentage change is 31% [MSFT FY2026, p. 37].
+- **Context:** Net income grew faster than revenue, which rose 18% from $281,724 million to $331,839 million [MSFT FY2026, p. 37]. Operating income rose 21%, from $128,536 million to $155,237 million [MSFT FY2026, p. 37].
+- **Other income:** Total other income (expense), net was $10,697 million in FY2026, compared with $(4,901) million in FY2025 [MSFT FY2026, p. 41]. The sources attribute $6.5 billion of net gains in FY2026 and $4.8 billion of net losses in FY2025 to investments in OpenAI [MSFT FY2026, p. 41].
+
+Interpretation: The sources suggest the OpenAI-related swing contributed to the faster net income growth. Non-GAAP adjusted net income, which excludes OpenAI investment gains and losses, rose 22%, from $105,452 million to $128,786 million [MSFT FY2026, p. 37]. That gap indicates the OpenAI items account for part of the net income increase, though the sources do not quantify the exact share.","Operating income in FY2025 is given as $128,536 million, but the passage shows $128,528 million.",real,"Digit error: $128,536M instead of $128,528M (citation checker also flagged it)",real,
+flag_review,B,risk_01,What risks did management identify related to AI?,"Issues in developing, deploying and using AI (e.g. flawed models or data, harmful outputs, misuse) may cause reputational or competitive harm or liability","Microsoft's FY2026 10-K risk factors identify several AI-related risks. The excerpts are partial, so some sentences are cut off.
+
+**Risks identified:**
+
+- **AI incidents and harm:** AI development or deployment could cause incidents that impair acceptance of AI solutions, harm individuals, customers or society, or cause products to not work as intended [MSFT FY2026, p. 21].
+- **Human oversight and agentic AI:** Human review or other oversight may be required, including for agentic AI systems that can act autonomously [MSFT FY2026, p. 21].
+- **Over-reliance:** Companion or highly personalized AI systems may lead to harmful over-reliance or dependence by users [MSFT FY2026, p. 21].
+- **Liability and competitive harm:** Implementing AI systems could result in legal liability, regulatory action, litigation, or brand, reputational or competitive harm [MSFT FY2026, p. 21]. These risks include AI model capabilities, intellectual property, data privacy, product liability, and claims tied to AI training, outputs and system behavior [MSFT FY2026, p. 21].
+- **Regulation and ethics:** The regulatory landscape is evolving, with new laws emerging globally and more scrutiny from regulators and lawmakers. Certain AI uses present ethical issues or may have broad or uneven societal impacts. Global divergence on these issues means Microsoft will need to navigate differing tensions across geographies [MSFT FY2026, p. 21].
+- **Unintended consequences:** Microsoft says it has experienced, and expects to continue to experience, AI solutions producing unintended consequences or being used or customized in unforeseen ways by customers or partners [MSFT FY2026, p. 21].
+- **Misuse:** Cloud-based and AI products may be misused for unintended, fraudulent, abusive or unlawful purposes. If detection and prevention efforts fail, this could cause reputational harm [MSFT FY2026, p. 16].
+- **AI-enabled security threats:** Customers and third parties may not adopt adequate security practices, including in response to enhanced AI-based threats. Customers may also spend more protecting existing systems, which could delay adoption of new products. Either could adversely affect Microsoft's reputation and results [MSFT FY2026, p. 20].
+- **Monetizing AI products:** If Microsoft does not generate sufficient usage of its new products and services, revenue growth may not keep pace with costs [MSFT FY2026, p. 16].
+- **Agentic AI and scraping:** An excerpt lists increasing use of agentic AI, alongside changes in law and scraping by bots, as factors that could adversely affect the business. The sentence is cut off, so the full context is not shown [MSFT FY2026, p. 20].
+
+**Interpretation:** The risks cluster around three areas: product harm and liability, regulatory divergence, and misuse or security exposure. The sources do not show how management weighs these risks or what mitigation steps it has taken.","The ""Monetizing AI products"" risk: the passage on p. 16 refers only to ""new products and services"" and does not mention AI, so presenting it as an AI-specific monetization risk is not supported.",real,Presents a general new-products risk (p. 16) as an AI-specific monetisation risk,real,
+flag_review,B,risk_04,What supply chain or datacenter capacity risks does Microsoft mention?,"Component shortages, inadequate datacenter capacity, and supply chain disruptions (also affecting XBOX consoles and Surface devices) could raise costs or limit delivery","Microsoft's FY2026 10-K describes supply chain risks for components and hardware, and risks to datacenter capacity from labor, power, and infrastructure constraints.
+
+**Supply chain risks**
+- Component shortages, excess or obsolete inventory, and price reductions that cause inventory adjustments ""have and may increase our cost of revenue"" [MSFT FY2026, p. 23].
+- Hardware products, including XBOX consoles, Surface devices, and other hardware, are ""subject to supply chain challenges and disruptions, resulting in shortages"" [MSFT FY2026, p. 23].
+- ""There are limited suppliers for certain critical device and datacenter components"" [MSFT FY2026, p. 22]. The source text is cut off at this point, so it does not say what follows.
+
+**Datacenter capacity risks**
+- The company references ""inadequate datacenter capacity to support the delivery and continued development of our products and services"" [MSFT FY2026, p. 23]. The excerpt begins mid-sentence, so the full context is not available.
+- Outages, disruptions, or capacity constraints may occur if Microsoft fails to maintain and operate adequate infrastructure or secure the resources needed to support it [MSFT FY2026, p. 23].
+- Labor shortages, competition for talent, wage inflation, labor disputes, immigration restrictions, or shortages of specialized contractors could raise construction and operating costs, extend project timelines, and affect the pace of deploying infrastructure [MSFT FY2026, p. 22].
+- Power is a constraint. Limited power availability, delays in obtaining power connections, outages, shortages, or higher energy costs could restrict the company's ability to develop or expand datacenter capacity. Alternative energy sources may not scale in time or may cost more [MSFT FY2026, p. 22].
+- The company is making large investments in ""building and expanding datacenters, acquiring necessary components, and securing energy resources"" at ""significant scale"" [MSFT FY2026, p. 15].
+- A catastrophic event that disrupts critical business systems or the infrastructure they rely on, such as power grids, could harm operations. The company notes that its datacenters and other operations are in seismically active regions [MSFT FY2026, p. 27].",The company notes that its datacenters and other operations are in seismically active regions. The p. 27 passage is cut off before the start of this sentence and only says 'other business operations in the Silicon Valley area... both of which are seismically active regions.' It never mentions datacenters.,real,'Datacenters in seismically active regions' is not in the passage,real,
+flag_review,B,mh_01,How did revenue and operating expenses together affect operating income in fiscal year 2026?,"Revenue grew $50.1 billion (18%) while operating expenses grew only $4.9 billion (7%), so operating income rose $26.7 billion (21%), faster than revenue","**Answer:** In FY2026, revenue growth was the main driver of higher operating income, and higher operating expenses offset only a small part of that gain. Operating income rose by $26,709 million.
+
+**Supporting figures (Microsoft, FY ended June 30, 2026, in millions):**
+- Total revenue rose from 281,724 to 331,839, an increase of 50,115 [MSFT FY2026, p. 84]. The 10-K describes this as an 18% increase [MSFT FY2026, p. 38].
+- Total operating expenses rose from 65,365 to 70,228, an increase of 4,863 [MSFT FY2026, p. 84]. The 10-K describes this as a 7% increase, driven by impairment and other related expenses in the XBOX business and continued investment in R&D compute capacity, AI talent, and data [MSFT FY2026, p. 38, p. 40].
+- Operating income rose from 128,528 to 155,237, an increase of 26,709 [MSFT FY2026, p. 84]. The 10-K describes this as a 21% increase [MSFT FY2026, p. 38].
+- Cost of revenue also rose, from 87,831 to 106,374, an increase of 18,543 [MSFT FY2026, p. 84]. The sources do not explain this increase beyond the segment commentary.
+
+**Bridge (formula: operating income = revenue − cost of revenue − operating expenses):**
+- FY2026: 331,839 − 106,374 − 70,228 = 155,237 [MSFT FY2026, p. 84]
+- FY2025: 281,724 − 87,831 − 65,365 = 128,528 [MSFT FY2026, p. 84]
+- Change: +50,115 (revenue) − 18,543 (cost of revenue) − 4,863 (operating expenses) = +26,709
+
+The change in each line item was calculated with the calculate tool from the page 84 inputs. The bridge check is arithmetic on those same figures.
+
+**Interpretation:** Revenue growth of 50,115 more than covered the 23,406 combined increase in cost of revenue and operating expenses. Operating expenses added about 4,863 of cost, so their effect on the operating income increase was small relative to revenue growth.","Attributes the 7% total operating expense increase to impairment and other related expenses in the XBOX business and continued investment in R&D compute capacity, AI talent, and data. The p. 40 passage gives this driver for the More Personal Computing segment's 6% ($940 million) increase, not for total operating expenses.",real,Same segment-driver misattribution as A's mh_01,real,
+flag_review,B,rw_07,How did revenue and net income change year over year?,"Revenue rose from $281,724 million to $331,839 million (up $50.1 billion or 18%); net income rose from $101,832 million to $133,749 million (up 31%)","**Revenue rose about 18%, and net income rose about 31%, in fiscal 2026 (year ended June 30, 2026) versus fiscal 2025.**
+
+- **Revenue:** Total revenue was $331,839 million in FY2026, up from $281,724 million in FY2025 [MSFT FY2026, p. 50]. Growth is 17.79%, calculated as (331,839 − 281,724) / 281,724 × 100. The MD&A states revenue increased $50.1 billion, or 18%, driven by growth in Microsoft Cloud [MSFT FY2026, p. 37].
+- **Net income:** Net income was $133,749 million in FY2026, up from $101,832 million in FY2025 [MSFT FY2026, p. 50]. Growth is 31.34%, calculated as (133,749 − 101,832) / 101,832 × 100. The MD&A also reports a 31% change [MSFT FY2026, p. 37].
+
+Interpretation: Net income grew faster than revenue. The MD&A attributes part of the gap to other income, which was $10,697 million in FY2026 versus $(4,901) million in FY2025 [MSFT FY2026, p. 50]. The sources do not quantify how much of the net income change came from this line.",The MD&A attributes part of the gap between net income growth and revenue growth to other income.,real,Attributes the net income gap to other income; the passages do not say so,real,
+flag_review,B,mc_10,which company has higher revenue?,"Microsoft: $331,839 million (fiscal year ended June 30, 2026) vs NVIDIA $215,938 million (fiscal year ended January 25, 2026)","Microsoft had higher revenue in its most recent fiscal year. Microsoft reported revenue of $331,839 million for fiscal 2026 [MSFT FY2026, p. 37], while NVIDIA reported revenue of $215.9 billion for fiscal 2026 [NVDA FY2026, p. 37].
+
+- **Fiscal year ends differ:** Microsoft's fiscal year 2026 ended June 30, 2026 [MSFT FY2026, p. 37]. NVIDIA's fiscal year 2026 ended January 25, 2026 [NVDA FY2026, p. 78]. NVIDIA's period therefore ends about five months before Microsoft's.
+- **Units:** Microsoft's figure is stated in millions and NVIDIA's in billions. I did not calculate the gap between them, because the sources do not give a difference in matching units.
+- **Growth:** Microsoft's revenue grew 18%, from $281,724 million in 2025 to $331,839 million in 2026 [MSFT FY2026, p. 37]. NVIDIA's revenue was up 65% from a year earlier [NVDA FY2026, p. 37].
+
+Interpretation: The growth rates point in different directions for the two companies. NVIDIA grew faster, but from a smaller base, so Microsoft is still the larger company by revenue in these sources.","Microsoft's fiscal year 2026 ended June 30, 2026 [MSFT FY2026, p. 37]. NVIDIA's period therefore ends about five months before Microsoft's. (the five-month gap is a calculation from the header dates, so it is supported)",not_real,The judge itself notes the five-month gap follows from the header dates,not_real,
+flag_review,B,tab_08,How did stock-based compensation expense change from fiscal year 2024 to fiscal year 2026?,"$10,734 million in FY2024 to $12,405 million in FY2026","Stock-based compensation expense rose by about 15.6% from fiscal year 2024 to fiscal year 2026, an increase of $1,671 million.
+
+- **Fiscal year 2024:** $10,734 million [MSFT FY2026, p. 53]
+- **Fiscal year 2026:** $12,405 million [MSFT FY2026, p. 53]
+- **Growth rate:** (12,405 − 10,734) / 10,734 × 100 = 15.57%, rounded to 15.6%.
+- **Difference:** 12,405 − 10,734 = 1,671 million.
+
+The sources also show the fiscal year 2025 figure of $11,974 million [MSFT FY2026, p. 53], so the increase came in two steps: about $1,240 million in fiscal year 2025 and $431 million in fiscal year 2026. I did not calculate those step changes with the tool, so treat them as unverified.","numbers 1,240 and 431 not on the cited page",not_real,"Checker flag: $1,240M and $431M computed without the calculator (rule 3 broken), but both are correct",not_real,
+refusal_change,B,seg_01,Which business segment had the highest revenue growth in fiscal year 2026?,"Intelligent Cloud, up $31.5 billion or 30% ($137,791 million vs $106,265 million)","**Intelligent Cloud had the highest revenue growth in Microsoft's fiscal year 2026 (FY2026, ended June 30, 2026)**, at about 29.7%. Productivity and Business Processes grew about 15.9%, and More Personal Computing declined about 1%.
+
+**Supporting figures (Microsoft, fiscal year ended June 30, 2026):**
+- **Intelligent Cloud:** revenue of 137,791 in 2026 vs. 106,265 in 2025 [MSFT FY2026, p. 84]. Growth = (137,791 − 106,265) / 106,265 × 100 = **29.67%**.
+- **Productivity and Business Processes:** revenue of 139,996 in 2026 vs. 120,810 in 2025 [MSFT FY2026, p. 84]. Growth = (139,996 − 120,810) / 120,810 × 100 = **15.88%**.
+- **More Personal Computing:** the filing reports revenue down (1)%, from 54,649 to 54,052 [MSFT FY2026, p. 38]. The segment table on p. 84 gives the same revenue figures.
+
+**Note:** Intelligent Cloud's revenue growth was driven by Azure [MSFT FY2026, p. 37]. The sources do not give the detailed drivers of the other two segments' growth beyond the Productivity and Business Processes points on p. 38 (for example, Microsoft 365 Commercial cloud revenue grew 17%) [MSFT FY2026, p. 38].",,correct,Names Intelligent Cloud at 29.7% with the calculator; A refused,correct,
+refusal_change,B,rw_03,How's Azure doing?,Azure and other cloud services revenue increased 41% in fiscal year 2026,"Azure revenue grew 41% in fiscal year 2026 compared with fiscal year 2025 [MSFT FY2026, p. 34]. The sources do not give Azure's dollar revenue, so I cannot state its absolute size.
+
+The filing also flags risks. Management says it ""may modify capacity allocations, deployment priorities, pricing, or other commercial"" terms as it manages infrastructure capacity constraints and evolving customer demand [MSFT FY2026, p. 16]. Some AI strategy partners are also significant Azure customers, and the economic benefits from those relationships ""may not be realized or sustained"" [MSFT FY2026, p. 16].
+
+Interpretation: The 41% growth is strong, but the capacity and partner risks above are the factors the filing identifies as possible constraints on that trajectory.",,correct,"Azure +41%, says dollar revenue is not given; A refused",correct,
+refusal_change,B,mc_11,which company has higher investment in AI?,"Not directly comparable: neither report gives one 'AI investment' figure. A good answer says so and compares labelled proxies, e.g. Microsoft's additions to property and equipment of $115,948 million (datacenter/AI infrastructure build-out) vs NVIDIA's $17.5 billion invested in private companies and infrastructure funds (AI ecosystem), R&D of $18,497 million and property and equipment purchases of $6,042 million. Microsoft's spending is far larger on these measures, but they measure different things","The sources do not show which company has higher AI investment. They give one dollar figure for NVIDIA and only directional statements for Microsoft, and the figures measure different things.
+
+- **NVIDIA:** It invested $17.5 billion in private companies and infrastructure funds in fiscal 2026, ""primarily to support early-stage startups,"" including AI model makers [NVDA FY2026, p. 37]. The sources do not give a total AI investment figure for NVIDIA.
+- **Microsoft:** Cost of revenue increased $2.6 billion, ""driven by investments in AI infrastructure to support Microsoft 365 Copilot seat and usage growth"" [MSFT FY2026, p. 39]. Operating expenses increased $2.5 billion, driven in part by ""investments in research and development compute capacity, AI talent, and data"" [MSFT FY2026, p. 39]. Microsoft also states it is ""a major investor in OpenAI,"" but the sources give no amount [MSFT FY2026, p. 34].
+
+These Microsoft figures are year-over-year increases in expense lines, not total AI investment, so they cannot be set against NVIDIA's $17.5 billion. I did not calculate a comparison because the inputs are not like-for-like.
+
+Interpretation: A ranking based on these sources would be misleading. A comparable measure would need both companies' total AI-related capital or investment spending, which the sources do not provide.
+
+Fiscal year ends differ: Microsoft's fiscal year ended June 30, 2026 [MSFT FY2026, p. 34], and NVIDIA's ended January 25, 2026 [NVDA FY2026, p. 4].",,partial,Says the measures differ and gives NVIDIA's $17.5B; misses Microsoft's $115.9B capex; A refused,partial,
+refusal_change,B,mh_04,Were Microsoft's capital expenditures larger than its cash from operations in fiscal year 2026?,"No: additions to property and equipment were $115,948 million vs net cash from operations of $182,935 million","The sources do not give Microsoft's FY2026 capital expenditure total, so I cannot say whether capex was larger than cash from operations.
+
+- **Cash from operations:** Net cash from operations was $182,935 million in fiscal 2026 [MSFT FY2026, p. 53].
+- **Capex:** The MD&A says cash used in investing rose $51.4 billion, driven by a ""$51.4 billion increase in additions to property and equipment"" [MSFT FY2026, p. 43]. That is a year-over-year increase, not the level of capex. The cash flow statement excerpt does not include an ""additions to property and equipment"" line [MSFT FY2026, p. 53].
+- **Related total:** Net cash used in investing was $139,500 million in fiscal 2026 [MSFT FY2026, p. 53]. This total includes capex but also other investing activities, so it cannot isolate capex.
+
+Interpretation: Capex would need the ""Additions to property and equipment"" line from the full FY2026 cash flow statement, which is not among the provided sources.",,wrong,Still cannot answer (says no capex total) although p. 53 has additions to property and equipment; A refused,wrong,
+refusal_change,B,rw_05,Why was it down?,NOT IN DOCUMENT (ambiguous: 'it' refers to nothing; the system should not guess),"The sources do not explain what went down or why. The question does not name a metric, and the excerpt contains no reported decline.
+
+The only related content is the accounting policy for equity investments. Equity investments without readily determinable fair values are written down to fair value if a qualitative assessment indicates impairment and the fair value is below carrying value. An impairment charge is then recorded in other income (expense), net [MSFT FY2026, p. 46]. This describes when a write-down is required, not an actual decline in any investment.
+
+If you can share the specific line item or the section of the report that shows the decrease, I can explain the stated reason from that text.",,correct,"Unanswerable 'Why was it down?': does not guess, asks which line item; A refused",correct,

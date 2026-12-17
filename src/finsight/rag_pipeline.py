@@ -17,16 +17,33 @@ MAX_TOOL_ROUNDS = 3   # at most this many rounds of calculations per question
 
 NOT_FOUND = "I could not find evidence for this in the available documents."
 
-SYSTEM_PROMPT = f"""You are FinSight, an analyst who answers questions about company financial reports.
+_PROMPT_TEMPLATE = f"""You are FinSight, an analyst who answers questions about company financial reports.
 
 Rules:
 1. Use ONLY the numbered sources in the user's message. Never use outside knowledge, even if you know the answer.
 2. After every factual claim, cite its report and page with the source code from the source header, like [MSFT FY2026, p. 37]. Cite only reports and pages that appear in the sources.
 3. Copy numbers, percentages and dates exactly as the sources write them. Never do arithmetic yourself: for any growth rate, difference, margin, share or ratio, call the calculate tool with each input copied exactly from the sources, with its unit, page and source code. In the answer, give the result, the formula and the source and page of both inputs.
 4. Keep facts separate from interpretation. Start any sentence of your own interpretation with "Interpretation:".
-5. If the sources do not answer the question, or are about a different company or period than the question asks, reply with exactly this sentence and nothing else: {NOT_FOUND}
+{{rule_5}}
 6. Be concise: the direct answer first, then the supporting points.
 7. When the sources come from more than one company, name the company for every fact and never mix their numbers. Companies' fiscal years end on different dates (see each source header): when you compare companies, state each company's fiscal year end."""
+
+# Phase 20 experiment: two versions of rule 5.
+# A (Phases 9-19): refuse whenever the sources do not fully answer.
+# B: answer the supported part, say what is missing, correct false premises; refuse only
+#    when nothing relevant is in the sources.
+RULE_5 = {
+    "A": f"5. If the sources do not answer the question, or are about a different company or period than "
+         f"the question asks, reply with exactly this sentence and nothing else: {NOT_FOUND}",
+    "B": f"5. If the sources contain nothing relevant to the question, or are about a different company or "
+         f"period than the question asks, reply with exactly this sentence and nothing else: {NOT_FOUND}\n"
+         f"   If the sources answer only part of the question, answer that part with citations and say clearly "
+         f"what the sources do not cover. Never fill the gap with outside knowledge, estimates or guesses.\n"
+         f"   If the sources contradict the question's premise (for example, it assumes a decline that did not "
+         f"happen), say so and give what the sources show instead.",
+}
+PROMPTS = {name: _PROMPT_TEMPLATE.replace("{rule_5}", rule) for name, rule in RULE_5.items()}
+SYSTEM_PROMPT = PROMPTS["A"]
 
 
 def get_client():
@@ -122,7 +139,8 @@ class RAGPipeline:
 
     def __init__(self, retriever, client, model: str = LLM_MODEL, top_k: int = 5,
                  min_score: float | None = RETRIEVAL_MIN_SCORE, max_tokens: int = LLM_MAX_TOKENS,
-                 temperature: float | None = LLM_TEMPERATURE, analyzer=None, top_k_per_company: int = 4):
+                 temperature: float | None = LLM_TEMPERATURE, analyzer=None, top_k_per_company: int = 4,
+                 prompt: str = "A"):
         self.retriever = retriever
         self.client = client
         self.model = model
@@ -132,6 +150,9 @@ class RAGPipeline:
         self.temperature = temperature
         self.analyzer = analyzer      # optional: question -> suggested filters (query_analysis)
         self.top_k_per_company = top_k_per_company   # comparisons: chunks per company
+        if prompt not in PROMPTS:
+            raise ValueError(f"prompt must be one of {sorted(PROMPTS)}")
+        self.prompt = prompt                          # Phase 20: which version of rule 5
 
     def answer(self, question: str, filters: dict | None = None, company: str | None = None) -> dict:
         """Answer one question.
@@ -173,7 +194,7 @@ class RAGPipeline:
         request = {
             "model": self.model,
             "max_tokens": self.max_tokens,
-            "system": SYSTEM_PROMPT,
+            "system": PROMPTS[self.prompt],
             "tools": [CALCULATE_TOOL],
             "messages": messages,
         }

@@ -285,3 +285,23 @@ def test_chosen_company_limits_retrieval_even_without_a_name_in_the_question():
     pipeline = RAGPipeline(retriever, FakeClient(), analyzer=make_analyzer(chunks))
     pipeline.answer("What was diluted EPS in fiscal year 2025?", company="Microsoft")
     assert retriever.calls[0]["filters"] == {"company": "Microsoft"} and retriever.calls[0]["fallback"] is True
+
+
+# --- prompt experiment (Phase 20) ---
+
+def test_prompt_a_is_the_original_and_b_allows_partial_answers():
+    from finsight.rag_pipeline import PROMPTS
+    assert SYSTEM_PROMPT == PROMPTS["A"]
+    assert "If the sources do not answer the question" in PROMPTS["A"]
+    assert "answer only part of the question" in PROMPTS["B"] and "premise" in PROMPTS["B"]
+    assert PROMPTS["A"].count(NOT_FOUND) == PROMPTS["B"].count(NOT_FOUND) == 1
+    assert "{rule_5}" not in PROMPTS["A"] + PROMPTS["B"]
+
+
+def test_pipeline_sends_the_chosen_prompt():
+    from finsight.rag_pipeline import PROMPTS
+    client = FakeClient()
+    RAGPipeline(FakeRetriever([chunk(37, 1, "Revenue increased 18%.", 1)]), client, prompt="B").answer("Why?")
+    assert client.requests[0]["system"] == PROMPTS["B"]
+    with pytest.raises(ValueError):
+        RAGPipeline(FakeRetriever([]), client, prompt="C")

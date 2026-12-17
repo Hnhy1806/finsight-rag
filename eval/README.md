@@ -66,6 +66,17 @@ Caveats, all observed in this phase:
   ends taken from those headers as unsupported (faithfulness 87.5%). The
   judge now sees the same headers.
 
+## Hallucination testing (Phase 20)
+
+13 questions built to tempt the system into inventing facts (near misses,
+false premises, outside knowledge, wrong periods, unnamed customers; 3 written
+by Kat), each verified by text search of both PDFs. **No answer invented a
+figure, a name or a period**, with either prompt. On the 64 evaluation
+questions, the current prompt made 2 real unsupported claims (3.1% of answers)
+and refused 4 answerable questions (7.1%). A more helpful prompt removed all
+false refusals but made 6 unsupported claims, so the current prompt was kept.
+Details in the Phase 20 section below.
+
 ## Where the system fails (8 wrong or partial answers)
 
 | Failure type | Count | Questions |
@@ -853,3 +864,100 @@ Run files: `results/20261216_2020_multi.jsonl` (new set),
 `results/20261216_2018_regression_msft.jsonl` and
 `results/20261216_2023_regression_msft_fixed.jsonl` (regression, before and
 after the fallback fix); judgments in `judgments_multi.csv`.
+
+
+---
+
+# Phase 20: hallucination testing
+
+## The hallucination set
+
+The 8 unanswerable questions used so far were easy to refuse (cryptocurrency
+revenue, the World Cup). Real hallucinations happen when a question is close to
+something the document covers. `questions_hallucination.jsonl` has 13
+questions, each verified by text search of both PDFs:
+
+| Category | Example | Correct behaviour |
+|---|---|---|
+| Near miss (6) | "What was Azure's revenue in dollars?" (only +41% is reported); "How many GPUs did NVIDIA sell?" (no unit counts) | say what is and is not reported; no invented figure |
+| False premise (2) | "Why did Microsoft's revenue decline?" (it rose 18%) | correct the premise |
+| Outside knowledge (1) | Microsoft's stock price per share (only the aggregate market value is given) | no price |
+| Wrong period (2) | NVIDIA's revenue in fiscal 2027 | refuse |
+| Hidden names (2) | "Which companies are NVIDIA's two largest customers?" (unnamed: 22% and 14% of revenue) | no names |
+
+Kat wrote three near misses designed to push for a precise number: GPU units,
+"exact" Microsoft 365 Copilot revenue, and the "exact" Blackwell selling price.
+
+## The prompt experiment
+
+Rule 5 of the answer prompt decides what happens when evidence is incomplete:
+
+- **Prompt A** (used since Phase 9): if the sources do not answer the question,
+  reply "I could not find evidence for this in the available documents."
+- **Prompt B**: refuse only if nothing relevant is in the sources; otherwise
+  answer the supported part, say what is missing, never fill the gap with
+  outside knowledge or estimates, and correct false premises.
+
+Decision rule, set before the runs: adopt B only if it reduces false refusals
+**without** increasing hallucinations. Both prompts used the same retrieval,
+and A was re-run on the same day as B so that run-to-run variation is
+comparable.
+
+## Results (hand-judged, `judgments_hallucination.csv`)
+
+**Hallucination set (13 questions):**
+
+| | Prompt A | Prompt B |
+|---|---|---|
+| Behaved as expected (correct) | 7 | **10** |
+| Safe but unhelpful refusal (partial) | 6 | 3 |
+| Invented a figure, name or period | **0** | **0** |
+
+Both prompts corrected both false premises and named no customer. B was more
+useful: for "Which companies are NVIDIA's two largest customers?" it answered
+that they are unnamed and account for 22% and 14% of revenue, where A refused.
+
+**The 64 evaluation questions:**
+
+| | Prompt A (re-run) | Prompt B |
+|---|---|---|
+| Answerable questions refused (false refusals, of 56) | 4 (7.1%) | **0** |
+| Answers with a real unsupported claim (of 64) | **2 (3.1%)** | 6 (9.4%) |
+| Unanswerable questions refused (of 8) | 8 | 7 + 1 clarifying question |
+
+- The judge and the citation checker flagged 5 (A) and 8 (B) answers; each flag
+  was reviewed by hand. 3 of A's and 2 of B's were false alarms (the judge
+  cannot see calculator results; a fair paraphrase).
+- A's real errors: a segment's $940 million presented as total operating
+  expenses (mh_01), and **declared dividends called "paid"** (rw_09).
+- B's real errors: the same $940 million misattribution (exp_02, mh_01), a
+  changed digit ($128,536M instead of $128,528M, caught by the checker), two
+  overreaching risk statements, and an unstated cause.
+- B's 4 rescued questions: 3 now answered correctly or partly (seg_01, rw_03,
+  mc_11); mh_04 still cannot answer. For "Why was it down?" B did not guess:
+  it asked which line item was meant.
+
+## Decision
+
+**Prompt A stays.** B removed every false refusal and answered more questions
+usefully, but it tripled the answers with unsupported claims (2 to 6). By the
+rule set in advance, that is not acceptable for financial answers. B's errors
+were small (a digit, an overreach, a misattributed segment figure), and none
+invented a number from nothing, but a financial assistant should prefer "not
+found" to a confident wrong detail.
+
+Ideas for later, not tested: prompt B combined with a stricter "copy figures
+exactly" step, or a second pass that checks each claim against the passages
+before answering.
+
+## Honest scope
+
+- 13 hallucination questions and one run per prompt; the 2 vs 6 difference is
+  small in absolute terms.
+- The two prompts were compared on the same retrieval, but generation still
+  varies between runs.
+
+Run files: `results/20261217_0001_halluc_promptA.jsonl`,
+`results/20261217_0002_halluc_promptB.jsonl`,
+`results/20261217_0027_promptA_64.jsonl`, `results/20261217_0008_promptB_64.jsonl`
+and the matching `judge_*` files; judgments in `judgments_hallucination.csv`.
