@@ -1,76 +1,214 @@
 # FinSight RAG — Financial Report RAG Analyst
 
-A retrieval-augmented generation (RAG) system that answers questions about
-financial reports with page-level citations, and says so when the evidence
-isn't there.
+A retrieval-augmented generation (RAG) system that answers questions about companies' annual
+reports (Form 10-K) with page-level citations, does its arithmetic in code, and says so when the
+evidence isn't there. Built in plain Python (no LangChain) and evaluated with hand-labelled questions.
 
-## Live demo
-
-**[rag-finsight.streamlit.app](https://rag-finsight.streamlit.app/)**: ask about Microsoft's and NVIDIA's
-fiscal 2026 annual reports (Form 10-K).
+**Live demo: [rag-finsight.streamlit.app](https://rag-finsight.streamlit.app/)**
 
 ![FinSight RAG home page](docs/screenshots/home.png)
 
-Every answer:
-- comes only from the reports, with a citation such as `[NVDA FY2026, p. 51]` for each fact;
-- is checked automatically: every cited page must be among the retrieved sources, and every number in
-  the answer must appear on the page it cites;
-- shows the passages it used, so you can verify it yourself;
-- says "I could not find evidence for this in the available documents" when the reports don't answer
-  the question, instead of guessing.
+## Contents
 
-Calculations (margins, growth rates) are done in Python from cited figures, not by the language model:
+- [The problem](#the-problem)
+- [What it does](#what-it-does)
+- [Architecture](#architecture)
+- [Data](#data)
+- [How the pipeline works](#how-the-pipeline-works)
+- [Design decisions, each tested](#design-decisions-each-tested)
+- [Evaluation](#evaluation)
+- [Results](#results)
+- [Limitations](#limitations)
+- [Future improvements](#future-improvements)
+- [Run it locally](#run-it-locally)
+- [Project structure](#project-structure)
+
+## The problem
+
+A 10-K runs to more than a hundred pages of narrative, risk factors and financial tables. A general
+chatbot asked about it may answer from memory, mix up fiscal years or companies, or invent a figure
+that sounds right. For financial questions an answer is only useful if it can be checked.
+
+FinSight's rule: **every factual statement must come from the report and point to the page it came
+from.** If the report does not contain the answer, the system says so.
+
+## What it does
+
+Ask about Microsoft's and NVIDIA's fiscal 2026 10-Ks, for example:
+
+- *What was Microsoft's operating margin in fiscal year 2026?* → 46.78%, calculated in Python from
+  operating income and revenue, both cited to p. 50.
+- *Which company had faster revenue growth?* → NVIDIA 65% vs Microsoft 18%, each with its own fiscal
+  year end (January 25 vs June 30, 2026).
+- *What was Microsoft's cryptocurrency revenue?* → "I could not find evidence for this in the
+  available documents."
+
+Every answer shows its sources, and a checker confirms that each number appears on the page it cites:
 
 ![An answer with its cited source passage open](docs/screenshots/answer.png)
 
-**Show retrieval details** reveals how the answer was found: which report the question was routed to,
-the rewritten search queries, the calculator call, and the reranked passages with their scores:
+"Show retrieval details" exposes the whole retrieval process: which report the question was routed to,
+the rewritten search queries, the calculator call and the reranked passages with their scores.
 
 ![Retrieval details: question analysis, search queries, calculator and ranked passages](docs/screenshots/retriever.png)
 
-**About the demo**
-- Six sample questions are pre-computed, so they are instant and free.
-- Live questions take about 5–10 seconds and cost about $0.001 each (Claude Haiku 5.5). To protect
-  the budget, the demo allows 15 questions per visitor session and 200 per day in total.
-- The app sleeps after 12 hours without visitors; the first load after that takes about a minute.
+**About the demo:** six sample questions are pre-computed (instant, free). Live questions take about
+5–10 seconds and cost about $0.001 each (Claude Haiku 5.5); the demo allows 15 per visitor session and
+200 per day in total, under a monthly API spending cap. The app sleeps after 12 hours without visitors;
+the first load after that takes about a minute.
 
-## How it works
+## Architecture
 
+```mermaid
+flowchart LR
+    subgraph IDX["Indexing (once per report)"]
+        direction LR
+        A["10-K PDFs"] --> B["Extract text + tables<br/>PyMuPDF"]
+        B --> C["Clean<br/>headers, footers, Item tracking"]
+        C --> D["Chunk 1,000 / 150<br/>+ metadata: company, year, page, Item"]
+        D --> E["Embed<br/>bge-small-en-v1.5"]
+        E --> F[("FAISS index<br/>+ BM25")]
+    end
+    subgraph QRY["Answering (every question)"]
+        direction LR
+        Q["Question"] --> R["Detect company<br/>filter or compare"]
+        R --> S["Rewrite query<br/>Claude Haiku"]
+        S --> T["Hybrid search<br/>vector + BM25, RRF"]
+        T --> U["Rerank top 20 → 5<br/>bge-reranker-base"]
+        U --> V["Grounded answer<br/>Claude Haiku 5.5<br/>+ calculator tool"]
+        V --> W["Citation check<br/>pages + numbers"]
+    end
+    F --> T
+    W --> X["Answer + sources<br/>Streamlit app"]
 ```
-10-K PDFs → page text + tables (PyMuPDF) → cleaning → chunks with metadata (company, year, page, Item)
-  → embeddings (bge-small-en-v1.5) → FAISS index
-Question → company detection → query rewriting (LLM) → hybrid search (vector + BM25, RRF)
-  → cross-encoder reranking (bge-reranker-base) → Claude Haiku 5.5 with a grounding prompt
-  + calculator tool → answer with citations → citation check
-```
-
-Built with plain Python (no LangChain), so every step can be inspected and tested.
-
-## Results
-
-Measured on hand-labelled question sets; full details and every experiment are in
-[eval/README.md](eval/README.md).
-
-| Measure | Result |
-|---|---|
-| Retrieval Hit@5 (Microsoft set / two-company set) | 0.909 / 0.917 |
-| Answerable questions answered correctly | 48 of 56 |
-| Unanswerable questions correctly refused | 8 of 8 |
-| Answers with valid citations | 63 of 64 |
-| Fabricated answers on 13 "trap" questions | 0 |
-
-Design choices (chunk size, embedding model, reranker, prompt) were each chosen by a controlled
-experiment rather than by intuition; see eval/README.md.
 
 ## Data
 
-- Microsoft Form 10-K, fiscal year ended June 30, 2026.
-- NVIDIA Form 10-K, fiscal year ended January 25, 2026.
+| Report | Fiscal year end | Pages | Chunks |
+|---|---|---|---|
+| Microsoft Form 10-K, FY2026 | June 30, 2026 | 124 | 556 |
+| NVIDIA Form 10-K, FY2026 | January 25, 2026 | 93 | 478 |
 
-Download them from each company's Investor Relations site and place them in `data/raw/`. The PDFs are
-not committed; the app ships a copy of the built index in `app/store/`.
+Both are public filings. The PDFs are not committed (download them from each company's Investor
+Relations site into `data/raw/`); the app ships the built index in `app/store/`.
 
-## Run locally
+The two companies use different PDF layouts (Microsoft prints a page header with the Part and Item;
+NVIDIA prints a footer page number and its Items appear only as headings), so the cleaner supports both.
+
+## How the pipeline works
+
+1. **Extraction** (`document_loader.py`, `tables.py`). PyMuPDF reads each page and keeps its page
+   number for citations. Financial tables are rebuilt as labelled rows, because plain extraction
+   separates numbers from their year headers:
+   `Earnings per share: Diluted | 2026: 17.95 | 2025: 13.64 | 2024: 11.80`.
+2. **Cleaning** (`text_cleaning.py`). Removes repeated headers, footers and page numbers, and records
+   each page's Part and Item (e.g. Item 1A Risk Factors), without touching numbers or headings.
+3. **Chunking** (`chunking.py`). Recursive splitting into about 1,000-character chunks with
+   150-character overlap, never across pages, so every chunk has exactly one page to cite.
+4. **Embeddings and index** (`embeddings.py`, `vector_store.py`). bge-small-en-v1.5 (384 dimensions,
+   runs locally) and a FAISS inner-product index; metadata is stored alongside each vector.
+5. **Question analysis** (`query_analysis.py`). Detects which company is named (including MSFT/NVDA)
+   and turns that into a hard filter; comparison questions are searched per company.
+6. **Query rewriting** (`query_rewriting.py`). Claude Haiku turns vague questions into 2–3 search
+   phrasings (e.g. "capex" → "additions to property and equipment"). Rewrites that add numbers, years
+   or companies are discarded so they cannot change the question's meaning.
+7. **Hybrid retrieval** (`retriever.py`, `lexical.py`). Vector search and BM25 keyword search, merged
+   with Reciprocal Rank Fusion.
+8. **Reranking** (`reranker.py`). A cross-encoder rescores the top 20 candidates against the question;
+   the best 5 (4 per company for comparisons) go to the model.
+9. **Grounded generation** (`rag_pipeline.py`). The prompt requires answers only from the supplied
+   passages, a citation for every fact, the company name for every figure and a refusal when evidence is
+   missing. Arithmetic goes through a calculator tool (`calculator.py`) that checks each input
+   against its cited page.
+10. **Citation check** (`citations.py`). Code verifies that every cited page was retrieved and every
+    number in the answer appears on the page it cites.
+
+## Design decisions, each tested
+
+Each main setting was chosen by a controlled comparison on the evaluation questions, not by intuition.
+Full tables are in [eval/README.md](eval/README.md).
+
+| Decision | Alternatives tested | Evidence | Choice |
+|---|---|---|---|
+| Arithmetic | LLM calculates in its answer | Correct answers 18/25 → 21/25 with a calculator tool | Python calculator tool |
+| Tables | Plain extracted text | 18% of number-heavy chunks had no year; table questions 9/10 → 10/10 with labelled rows plus reranking | Tables as labelled rows |
+| Search | Vector only; BM25 only | Hit@5 0.886 / 0.914 / **0.943** (hybrid); the methods miss different questions | Hybrid with RRF |
+| Reranker | None; MiniLM; bge-reranker-base | MiniLM lowered Hit@5 to 0.857 (weak on table rows); bge fixed a question no earlier setup answered | bge-reranker-base |
+| Query rewriting | None; synonym glossary; LLM | Correct answers 36 / 38 / **39** of 44, refusals unchanged | LLM rewriting |
+| Chunk size | 500 / 75; 2,000 / 300 | Judged correct 54 / **55** / 53; invalid citations 5 / **0** / 6 | 1,000 / 150 |
+| Embedding model | bge-base; voyage-finance-2 (finance-trained, API) | Better on vector search alone, but in the full pipeline bge-small had the best Hit@5 (0.946 vs 0.911 / 0.875) and embeds a question in 16 ms vs 151 ms | bge-small |
+| Prompt | A more "helpful" version | Removed all 4 false refusals but made 6 unsupported claims vs 2 | The cautious prompt |
+| Deployment | App without the reranker | Peak memory 1,176 MB vs 727 MB; both fit the host, and removing the reranker costs quality | Reranker kept |
+
+## Evaluation
+
+The evaluation separates **retrieval** (did the right page reach the model?) from **generation**
+(was the answer correct and faithful to it?), so failures can be traced to the right stage.
+
+**Ground truth.** 64 questions with reference answers and expected pages, written from the 10-K text
+and verified against the PDFs: fact lookup, explanation, comparison, risk, segment, multi-step
+calculation, table, vague phrasing, two-company and unanswerable questions. Plus 13 "trap" questions
+built to tempt invention (near misses, false premises, wrong periods). Some questions were written by
+hand; the rest were drafted with AI assistance and checked against the source text.
+
+**Retrieval metrics.** Hit@5 (an expected page is in the top 5), Recall@5, Precision@5 and MRR
+(how high the first expected page ranks), plus *evidence hit*: whether the reference figure itself
+appears in the retrieved text.
+
+**Answer metrics.**
+- Correctness, judged by hand against the reference.
+- An LLM judge (Claude Sonnet 5.5, a different and stronger model than the one answering) for
+  faithfulness, completeness and relevance. Its correctness verdicts were validated against the hand
+  judgments: 100% agreement, Cohen's kappa 1.0.
+- Citation validity, checked by code.
+- Attribution: whether two-company answers assign every fact to the right company.
+
+**Failure analysis.** Every wrong answer is classified as a retrieval failure, an over-cautious
+refusal or a generation error.
+
+## Results
+
+Final system, measured (details and run files in [eval/README.md](eval/README.md)):
+
+| Measure | Microsoft set | Two-company set |
+|---|---|---|
+| Retrieval Hit@5 | 0.909 (44 questions) | 0.917 (12 questions) |
+| Retrieval MRR | 0.683 | 0.819 |
+| Answerable questions correct (hand-judged) | 38 of 44 (+2 partial) | 10 of 12 (+1 partial) |
+| Unanswerable questions refused | 7 of 7 | 1 of 1 |
+| Faithfulness (LLM judge; an upper bound) | 98.0% | 92.3% |
+| Facts attributed to the right company | n/a | 11 of 11 |
+
+- **Citations:** 63 of 64 answers passed the automatic checker.
+- **Hallucination traps:** no answer invented a figure, name or period on any of the 13 trap questions.
+- **Where it fails (8 of 56):** 4 retrieval misses, 3 over-cautious refusals, 1 incomplete answer.
+
+## Limitations
+
+- **Small scope.** Two reports, one fiscal year. Results on 64 questions are indicative, not precise:
+  several design decisions were won by one or two questions.
+- **Unsupported claims, not invention.** About 3% of answers (2 of 64) contained a claim the
+  passages don't support, for example a real number from the cited page attached to the wrong line
+  item. The citation checker can't catch this, because the number *is* on the page; human review did.
+- **Over-caution.** 3 answerable questions were refused although the evidence was retrieved. The
+  stricter prompt was kept on purpose, because the alternative made more unsupported claims.
+- **The faithfulness score is an upper bound.** The LLM judge missed some unfaithful claims that a
+  human review found.
+- **New report layouts need checking.** Cleaning handles two 10-K layouts; another company's PDF
+  may need its header/footer patterns added before its citations are reliable.
+- **Tables.** Only tables with year columns are rebuilt as labelled rows; others stay as text.
+- **Vague and segment questions** retrieve least well (Hit@5 0.67 for vague phrasings).
+
+## Future improvements
+
+- More companies and years, with metadata filters by fiscal year (the code is ready; it needs reports).
+- Upload-your-own 10-K, with an automatic quality gate that checks page numbers and Items before
+  indexing.
+- A small REST API (FastAPI) in front of the same pipeline.
+- Answering from partial evidence with explicit caveats, to reduce over-cautious refusals.
+- A larger evaluation set to separate small differences between configurations.
+
+## Run it locally
 
     python3.13 -m venv .fin
     source .fin/bin/activate
@@ -80,12 +218,22 @@ not committed; the app ships a copy of the built index in `app/store/`.
     pytest                        # 236 tests
     streamlit run app/app.py
 
+Rebuilding the index from the PDFs, running the evaluations and the experiments is done in the
+notebooks (`notebooks/`, one per phase).
+
 ## Project structure
 
-- `src/finsight/`: the pipeline (loading, cleaning, tables, chunking, embeddings, vector store,
-  retrieval, reranking, query rewriting, RAG pipeline, citations, calculator, evaluation)
-- `app/`: the Streamlit app, its bundled index and pre-computed sample answers
-- `notebooks/`: one notebook per phase, used for exploration and experiments
-- `eval/`: question sets, hand judgments, results and the evaluation write-up
-- `scripts/`: sample-answer and memory-measurement scripts
-- `tests/`: unit tests
+```
+src/finsight/     pipeline: loading, cleaning, tables, chunking, embeddings, vector store,
+                  query analysis, query rewriting, retrieval, reranking, RAG pipeline,
+                  citations, calculator, evaluation and metrics
+app/              Streamlit app, bundled index (store/) and pre-computed sample answers
+notebooks/        one notebook per phase: exploration, experiments, evaluation runs
+eval/             question sets, hand judgments, result files and the evaluation write-up
+scripts/          sample-answer builder and memory measurement
+tests/            unit tests (pytest)
+docs/screenshots/ app screenshots
+```
+
+**Stack:** Python, PyMuPDF, sentence-transformers (bge-small, bge-reranker-base), FAISS, BM25,
+Anthropic Claude API (Haiku 5.5 answers, Sonnet 5.5 judge), pandas, pytest, Streamlit.
