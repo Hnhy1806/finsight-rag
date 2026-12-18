@@ -1,0 +1,601 @@
+{
+ "What was Microsoft's total revenue in fiscal year 2026?": {
+  "question": "What was Microsoft's total revenue in fiscal year 2026?",
+  "answer": "Microsoft's total revenue in fiscal year 2026 was $331,839 million, for the fiscal year ended June 30, 2026 [MSFT FY2026, p. 50]. Microsoft's MD&A reports the same figure [MSFT FY2026, p. 37], and the geographic revenue breakdown totals to it [MSFT FY2026, p. 84].",
+  "found": true,
+  "error": null,
+  "sources": [
+   {
+    "label": "Microsoft FY2026 10-K, p. 50 (Item 8)",
+    "source": "MSFT FY2026",
+    "page": 50,
+    "text": "TABLE: INCOME STATEMENTS (In millions, except per share amounts) | Microsoft FY2026 10-K, p. 50\nRevenue: Product | 2026: 64,696 | 2025: 63,946 | 2024: 64,773\nRevenue: Service and other | 2026: 267,143 | 2025: 217,778 | 2024: 180,349\nTotal revenue | 2026: 331,839 | 2025: 281,724 | 2024: 245,122\nCost of revenue: Product | 2026: 12,098 | 2025: 13,501 | 2024: 15,272\nCost of revenue: Service and other | 2026: 94,276 | 2025: 74,330 | 2024: 58,842\nTotal cost of revenue | 2026: 106,374 | 2025: 87,831 | 2024: 74,114\nGross margin | 2026: 225,465 | 2025: 193,893 | 2024: 171,008\nResearch and development | 2026: 35,562 | 2025: 32,488 | 2024: 29,510\nSales and marketing | 2026: 26,710 | 2025: 25,654 | 2024: 24,456\nGeneral and administrative | 2026: 7,956 | 2025: 7,223 | 2024: 7,609\nOperating income | 2026: 155,237 | 2025: 128,528 | 2024: 109,433\nOther income (expense), net | 2026: 10,697 | 2025: (4,901) | 2024: (1,646)\nIncome before income taxes | 2026: 165,934 | 2025: 123,627 | 2024: 107,787"
+   },
+   {
+    "label": "Microsoft FY2026 10-K, p. 37 (Item 7)",
+    "source": "MSFT FY2026",
+    "page": 37,
+    "text": "2026\n2025\nPercentage\nChange\n\nRevenue\n$\n331,839  $\n281,724\n18%\nGross margin\n\n225,465\n193,893\n16%\nOperating income\n\n155,237\n128,528\n21%\nNet income\n\n133,749\n101,832\n31%\nDiluted earnings per share\n\n17.95\n13.64\n32%\n\nAdjusted net income (non-GAAP)\n\n128,786\n105,452\n22%\nAdjusted diluted earnings per share (non-GAAP)\n\n17.28\n14.13\n22%\n\nAdjusted net income and adjusted diluted earnings per share (\u201cEPS\u201d) are non-GAAP financial measures. These non-GAAP financial\nmeasures exclude net gains and losses from investments in OpenAI. Refer to the Non-GAAP Financial Measures section below for a\nreconciliation of our financial results reported in accordance with GAAP to non-GAAP financial results.\nFiscal Year 2026 Compared with Fiscal Year 2025\nRevenue increased $50.1 billion or 18% driven by growth in Microsoft Cloud. Intelligent Cloud revenue increased driven by Azure.\nProductivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue\n\nTABLE: SUMMARY RESULTS OF OPERATIONS (In millions, except percentages and per share amounts) | Microsoft FY2026 10-K, p. 37\nRevenue | 2026: 331,839 | 2025: 281,724 | Percentage Change: 18%\nGross margin | 2026: 225,465 | 2025: 193,893 | Percentage Change: 16%\nOperating income | 2026: 155,237 | 2025: 128,528 | Percentage Change: 21%\nNet income | 2026: 133,749 | 2025: 101,832 | Percentage Change: 31%\nDiluted earnings per share | 2026: 17.95 | 2025: 13.64 | Percentage Change: 32%\nAdjusted net income (non-GAAP) | 2026: 128,786 | 2025: 105,452 | Percentage Change: 22%\nAdjusted diluted earnings per share (non-GAAP) | 2026: 17.28 | 2025: 14.13 | Percentage Change: 22%"
+   },
+   {
+    "label": "Microsoft FY2026 10-K, p. 84 (Item 8)",
+    "source": "MSFT FY2026",
+    "page": 84,
+    "text": "TABLE: 2025, or 2024. Revenue, classified by the major geographic areas in which our customers were located, was as follows: (In millions) | Microsoft FY2026 10-K, p. 84\nUnited States (a) | 2026: 170,794 | 2025: 144,546 | 2024: 124,704\nOther countries | 2026: 161,045 | 2025: 137,178 | 2024: 120,418\nTotal | 2026: 331,839 | 2025: 281,724 | 2024: 245,122"
+   }
+  ],
+  "citations_valid": true,
+  "citation_issues": {
+   "invalid_sources": [],
+   "unsupported_numbers": []
+  },
+  "calculations": [],
+  "analysis": {
+   "reasons": [
+    "names Microsoft -> Microsoft's report only",
+    "company chosen: Microsoft"
+   ],
+   "unknown_company": null,
+   "companies": [
+    "Microsoft"
+   ],
+   "comparison": false
+  },
+  "retrieved": [
+   {
+    "rank": 1,
+    "company": "Microsoft",
+    "page": 50,
+    "item": "Item 8",
+    "score": 0.7720388174057007,
+    "rerank_score": 0.9871339201927185,
+    "chunk_id": "MSFT_FY2026_10K_p050_t0_c00",
+    "preview": "TABLE: INCOME STATEMENTS (In millions, except per share amounts) | Microsoft FY2026 10-K, p. 50\nRevenue: Product | 2026: 64,696 | 2025: 63,946 | 2024: 64,773\nRevenue: Service and other | 2026: 267,143"
+   },
+   {
+    "rank": 2,
+    "company": "Microsoft",
+    "page": 37,
+    "item": "Item 7",
+    "score": 0.7338434457778931,
+    "rerank_score": 0.9787068367004395,
+    "chunk_id": "MSFT_FY2026_10K_p037_c01",
+    "preview": "2026\n2025\nPercentage\nChange\n\nRevenue\n$\n331,839  $\n281,724\n18%\nGross margin\n\n225,465\n193,893\n16%\nOperating income\n\n155,237\n128,528\n21%\nNet income\n\n133,749\n101,832\n31%\nDiluted earnings per share\n\n17.95\n"
+   },
+   {
+    "rank": 3,
+    "company": "Microsoft",
+    "page": 37,
+    "item": "Item 7",
+    "score": 0.747771143913269,
+    "rerank_score": 0.9398024678230286,
+    "chunk_id": "MSFT_FY2026_10K_p037_t0_c00",
+    "preview": "TABLE: SUMMARY RESULTS OF OPERATIONS (In millions, except percentages and per share amounts) | Microsoft FY2026 10-K, p. 37\nRevenue | 2026: 331,839 | 2025: 281,724 | Percentage Change: 18%\nGross margi"
+   },
+   {
+    "rank": 4,
+    "company": "Microsoft",
+    "page": 38,
+    "item": "Item 7",
+    "score": 0.7277929186820984,
+    "rerank_score": 0.9368249773979187,
+    "chunk_id": "MSFT_FY2026_10K_p038_t0_c01",
+    "preview": "TABLE: SEGMENT RESULTS OF OPERATIONS (In millions, except percentages) | Microsoft FY2026 10-K, p. 38\nMore Personal Computing: Cost of revenue | 2026: 23,481 | 2025: 25,238 | Percentage Change: (7)%\nM"
+   },
+   {
+    "rank": 5,
+    "company": "Microsoft",
+    "page": 84,
+    "item": "Item 8",
+    "score": 0.7850427627563477,
+    "rerank_score": 0.9328274726867676,
+    "chunk_id": "MSFT_FY2026_10K_p084_t1_c00",
+    "preview": "TABLE: 2025, or 2024. Revenue, classified by the major geographic areas in which our customers were located, was as follows: (In millions) | Microsoft FY2026 10-K, p. 84\nUnited States (a) | 2026: 170,"
+   }
+  ],
+  "search_queries": [
+   "What was Microsoft's total revenue in fiscal year 2026?"
+  ],
+  "cost_usd": 0.0006590000000000001,
+  "seconds": 6.1
+ },
+ "What was Microsoft's operating margin in fiscal year 2026?": {
+  "question": "What was Microsoft's operating margin in fiscal year 2026?",
+  "answer": "Microsoft's operating margin for fiscal year 2026 (year ended June 30, 2026) was 46.78%. [MSFT FY2026, p. 50]\n\nFormula: Operating margin = Operating income / Total revenue \u00d7 100 = 155,237 / 331,839 \u00d7 100 = 46.78%.\n- Operating income FY2026: 155,237 (millions) [MSFT FY2026, p. 50]\n- Total revenue FY2026: 331,839 (millions) [MSFT FY2026, p. 50]",
+  "found": true,
+  "error": null,
+  "sources": [
+   {
+    "label": "Microsoft FY2026 10-K, p. 50 (Item 8)",
+    "source": "MSFT FY2026",
+    "page": 50,
+    "text": "TABLE: INCOME STATEMENTS (In millions, except per share amounts) | Microsoft FY2026 10-K, p. 50\nRevenue: Product | 2026: 64,696 | 2025: 63,946 | 2024: 64,773\nRevenue: Service and other | 2026: 267,143 | 2025: 217,778 | 2024: 180,349\nTotal revenue | 2026: 331,839 | 2025: 281,724 | 2024: 245,122\nCost of revenue: Product | 2026: 12,098 | 2025: 13,501 | 2024: 15,272\nCost of revenue: Service and other | 2026: 94,276 | 2025: 74,330 | 2024: 58,842\nTotal cost of revenue | 2026: 106,374 | 2025: 87,831 | 2024: 74,114\nGross margin | 2026: 225,465 | 2025: 193,893 | 2024: 171,008\nResearch and development | 2026: 35,562 | 2025: 32,488 | 2024: 29,510\nSales and marketing | 2026: 26,710 | 2025: 25,654 | 2024: 24,456\nGeneral and administrative | 2026: 7,956 | 2025: 7,223 | 2024: 7,609\nOperating income | 2026: 155,237 | 2025: 128,528 | 2024: 109,433\nOther income (expense), net | 2026: 10,697 | 2025: (4,901) | 2024: (1,646)\nIncome before income taxes | 2026: 165,934 | 2025: 123,627 | 2024: 107,787"
+   }
+  ],
+  "citations_valid": true,
+  "citation_issues": {
+   "invalid_sources": [],
+   "unsupported_numbers": []
+  },
+  "calculations": [
+   "Result: 46.78 percent = a / b x 100 with 155,237 millions (MSFT FY2026 page 50), 331,839 millions (MSFT FY2026 page 50). Report it rounded sensibly, show the formula, and cite the source and page of both inputs."
+  ],
+  "analysis": {
+   "reasons": [
+    "names Microsoft -> Microsoft's report only",
+    "company chosen: Microsoft"
+   ],
+   "unknown_company": null,
+   "companies": [
+    "Microsoft"
+   ],
+   "comparison": false
+  },
+  "retrieved": [
+   {
+    "rank": 1,
+    "company": "Microsoft",
+    "page": 37,
+    "item": "Item 7",
+    "score": 0.6880286931991577,
+    "rerank_score": 0.9800528883934021,
+    "chunk_id": "MSFT_FY2026_10K_p037_c01",
+    "preview": "2026\n2025\nPercentage\nChange\n\nRevenue\n$\n331,839  $\n281,724\n18%\nGross margin\n\n225,465\n193,893\n16%\nOperating income\n\n155,237\n128,528\n21%\nNet income\n\n133,749\n101,832\n31%\nDiluted earnings per share\n\n17.95\n"
+   },
+   {
+    "rank": 2,
+    "company": "Microsoft",
+    "page": 37,
+    "item": "Item 7",
+    "score": 0.7127336859703064,
+    "rerank_score": 0.9739173054695129,
+    "chunk_id": "MSFT_FY2026_10K_p037_t0_c00",
+    "preview": "TABLE: SUMMARY RESULTS OF OPERATIONS (In millions, except percentages and per share amounts) | Microsoft FY2026 10-K, p. 37\nRevenue | 2026: 331,839 | 2025: 281,724 | Percentage Change: 18%\nGross margi"
+   },
+   {
+    "rank": 3,
+    "company": "Microsoft",
+    "page": 50,
+    "item": "Item 8",
+    "score": 0.7005371451377869,
+    "rerank_score": 0.9502598643302917,
+    "chunk_id": "MSFT_FY2026_10K_p050_t0_c00",
+    "preview": "TABLE: INCOME STATEMENTS (In millions, except per share amounts) | Microsoft FY2026 10-K, p. 50\nRevenue: Product | 2026: 64,696 | 2025: 63,946 | 2024: 64,773\nRevenue: Service and other | 2026: 267,143"
+   },
+   {
+    "rank": 4,
+    "company": "Microsoft",
+    "page": 38,
+    "item": "Item 7",
+    "score": 0.7010245323181152,
+    "rerank_score": 0.9405612349510193,
+    "chunk_id": "MSFT_FY2026_10K_p038_t0_c01",
+    "preview": "TABLE: SEGMENT RESULTS OF OPERATIONS (In millions, except percentages) | Microsoft FY2026 10-K, p. 38\nMore Personal Computing: Cost of revenue | 2026: 23,481 | 2025: 25,238 | Percentage Change: (7)%\nM"
+   },
+   {
+    "rank": 5,
+    "company": "Microsoft",
+    "page": 38,
+    "item": "Item 7",
+    "score": 0.7741348743438721,
+    "rerank_score": 0.8351637125015259,
+    "chunk_id": "MSFT_FY2026_10K_p038_t0_c00",
+    "preview": "TABLE: SEGMENT RESULTS OF OPERATIONS (In millions, except percentages) | Microsoft FY2026 10-K, p. 38\nProductivity and Business Processes: Revenue | 2026: 139,996 | 2025: 120,810 | Percentage Change: "
+   }
+  ],
+  "search_queries": [
+   "What was Microsoft's operating margin in fiscal year 2026?",
+   "Microsoft operating income total revenue fiscal year 2026",
+   "Microsoft income statements operating income fiscal 2026",
+   "Microsoft segment results operating income fiscal 2026"
+  ],
+  "cost_usd": 0.0012125,
+  "seconds": 6.2
+ },
+ "Which company had faster revenue growth in fiscal year 2026, Microsoft or NVIDIA?": {
+  "question": "Which company had faster revenue growth in fiscal year 2026, Microsoft or NVIDIA?",
+  "answer": "**NVIDIA had faster revenue growth in fiscal year 2026.**\n\n- **NVIDIA (fiscal year ended January 25, 2026):** Revenue for fiscal year 2026 was $215.9 billion, up 65% from a year ago [NVDA FY2026, p. 37].\n- **Microsoft (fiscal year ended June 30, 2026):** Revenue increased $50.1 billion or 18% [MSFT FY2026, p. 37]. Revenue was $331,839 million in 2026 versus $281,724 million in 2025 [MSFT FY2026, p. 37].\n\nThe gap is 47 percentage points (65% \u2212 18%) [calculated from NVDA FY2026, p. 37 and MSFT FY2026, p. 37].\n\nNote that the companies' fiscal years end on different dates: NVIDIA's on January 25, 2026, and Microsoft's on June 30, 2026.\n\nInterpretation: NVIDIA's growth rate is higher, but Microsoft's revenue base is much larger in absolute dollars ($331.8 billion versus $215.9 billion).",
+  "found": true,
+  "error": null,
+  "sources": [
+   {
+    "label": "NVIDIA FY2026 10-K, p. 37 (Item 7)",
+    "source": "NVDA FY2026",
+    "page": 37,
+    "text": "$\n16,405\nUp 41%\nOperating income\n$\n130,387\n$\n81,453\nUp 60%\nNet income\n$\n120,067\n$\n72,880\nUp 65%\nNet income per diluted share\n$\n4.90\n$\n2.94\nUp 67%\nRevenue for fiscal year 2026 was $215.9 billion, up 65% from a year ago.\nData Center revenue for fiscal year 2026 was up 68% from a year ago. The strong year-on-year growth was driven by the major platform shifts \u2013 accelerated\ncomputing and AI.\nGaming revenue for fiscal year 2026 was up 41% from a year ago, driven by strong Blackwell demand. We expect supply constraints to be a headwind to\nGaming in the first quarter of fiscal 2027 and beyond.\nProfessional Visualization revenue for fiscal year 2026 was up 70% from a year ago, driven by exceptional demand for Blackwell as well as the launch of our\nnew DGX Spark.\nAutomotive revenue for fiscal year 2026 was up 39% from a year ago, driven by continued adoption of our self-driving platforms."
+   },
+   {
+    "label": "Microsoft FY2026 10-K, p. 37 (Item 7)",
+    "source": "MSFT FY2026",
+    "page": 37,
+    "text": "2026\n2025\nPercentage\nChange\n\nRevenue\n$\n331,839  $\n281,724\n18%\nGross margin\n\n225,465\n193,893\n16%\nOperating income\n\n155,237\n128,528\n21%\nNet income\n\n133,749\n101,832\n31%\nDiluted earnings per share\n\n17.95\n13.64\n32%\n\nAdjusted net income (non-GAAP)\n\n128,786\n105,452\n22%\nAdjusted diluted earnings per share (non-GAAP)\n\n17.28\n14.13\n22%\n\nAdjusted net income and adjusted diluted earnings per share (\u201cEPS\u201d) are non-GAAP financial measures. These non-GAAP financial\nmeasures exclude net gains and losses from investments in OpenAI. Refer to the Non-GAAP Financial Measures section below for a\nreconciliation of our financial results reported in accordance with GAAP to non-GAAP financial results.\nFiscal Year 2026 Compared with Fiscal Year 2025\nRevenue increased $50.1 billion or 18% driven by growth in Microsoft Cloud. Intelligent Cloud revenue increased driven by Azure.\nProductivity and Business Processes revenue increased driven by Microsoft 365 Commercial cloud. More Personal Computing revenue"
+   }
+  ],
+  "citations_valid": true,
+  "citation_issues": {
+   "invalid_sources": [],
+   "unsupported_numbers": []
+  },
+  "calculations": [
+   "Result: 47.00 percent = a - b with 65 percent (NVDA FY2026 page 37), 18 percent (MSFT FY2026 page 37). Report it rounded sensibly, show the formula, and cite the source and page of both inputs."
+  ],
+  "analysis": {
+   "reasons": [
+    "comparison -> retrieve separately for Microsoft, NVIDIA"
+   ],
+   "unknown_company": null,
+   "companies": [
+    "Microsoft",
+    "NVIDIA"
+   ],
+   "comparison": true
+  },
+  "retrieved": [
+   {
+    "rank": 1,
+    "company": "Microsoft",
+    "page": 37,
+    "item": "Item 7",
+    "score": 0.6394453048706055,
+    "rerank_score": 0.8955765962600708,
+    "chunk_id": "MSFT_FY2026_10K_p037_c01",
+    "preview": "2026\n2025\nPercentage\nChange\n\nRevenue\n$\n331,839  $\n281,724\n18%\nGross margin\n\n225,465\n193,893\n16%\nOperating income\n\n155,237\n128,528\n21%\nNet income\n\n133,749\n101,832\n31%\nDiluted earnings per share\n\n17.95\n"
+   },
+   {
+    "rank": 2,
+    "company": "NVIDIA",
+    "page": 37,
+    "item": "Item 7",
+    "score": 0.6991602182388306,
+    "rerank_score": 0.9002241492271423,
+    "chunk_id": "NVDA_FY2026_10K_p037_c03",
+    "preview": "$\n16,405\nUp 41%\nOperating income\n$\n130,387\n$\n81,453\nUp 60%\nNet income\n$\n120,067\n$\n72,880\nUp 65%\nNet income per diluted share\n$\n4.90\n$\n2.94\nUp 67%\nRevenue for fiscal year 2026 was $215.9 billion, up 65"
+   },
+   {
+    "rank": 3,
+    "company": "Microsoft",
+    "page": 34,
+    "item": "Item 7",
+    "score": 0.6487318277359009,
+    "rerank_score": 0.6469188332557678,
+    "chunk_id": "MSFT_FY2026_10K_p034_c02",
+    "preview": "datacenter operations; designing, manufacturing, marketing, and selling our other products and services; and income taxes.\nHighlights from fiscal year 2026 compared with fiscal year 2025 included:\n\u2022\nM"
+   },
+   {
+    "rank": 4,
+    "company": "NVIDIA",
+    "page": 35,
+    "item": "Item 5",
+    "score": 0.7126597166061401,
+    "rerank_score": 0.7064800262451172,
+    "chunk_id": "NVDA_FY2026_10K_p035_c01",
+    "preview": "1/31/2021\n1/30/2022\n1/29/2023\n1/28/2024\n1/26/2025\n1/25/2026\nNVIDIA Corporation\n$\n100.00\n$\n175.98\n$\n157.05\n$\n470.88\n$\n1,100.68\n$\n1,448.75\nS&P 500\n$\n100.00\n$\n121.00\n$\n112.98\n$\n137.98\n$\n174.50\n$\n200.33\nN"
+   },
+   {
+    "rank": 5,
+    "company": "Microsoft",
+    "page": 38,
+    "item": "Item 7",
+    "score": 0.6595500707626343,
+    "rerank_score": 0.21916627883911133,
+    "chunk_id": "MSFT_FY2026_10K_p038_c01",
+    "preview": "More Personal Computing\n\nRevenue\n$\n54,052    $\n54,649\n(1)%\nCost of revenue\n\n23,481\n25,238\n(7)%\nOperating expenses\n\n16,185\n15,245\n6%\n\nOperating income\n$\n14,386    $\n14,166\n2%\n\nTotal\n\nRevenue\n$\n331,839 "
+   },
+   {
+    "rank": 6,
+    "company": "NVIDIA",
+    "page": 78,
+    "item": "Item 15",
+    "score": 0.6966934204101562,
+    "rerank_score": 0.6460769772529602,
+    "chunk_id": "NVDA_FY2026_10K_p078_c02",
+    "preview": "and 2024, respectively. The increase in revenue to the United States for fiscal years 2026 and 2025 was primarily due to higher U.S.-based Compute &\nNetworking segment demand.\nWe refer to customers wh"
+   },
+   {
+    "rank": 7,
+    "company": "Microsoft",
+    "page": 84,
+    "item": "Item 8",
+    "score": 0.7298015356063843,
+    "rerank_score": 0.190257728099823,
+    "chunk_id": "MSFT_FY2026_10K_p084_c02",
+    "preview": "25,017\n22,422\n19,611\nOperating expenses\n\n31,100\n28,615\n27,548\n\nOperating income\n$\n83,879    $\n69,773    $\n59,661\n\nIntelligent Cloud\n\nRevenue\n$\n137,791  $\n106,265  $\n87,464\nCost of revenue\n\n57,876\n40,1"
+   },
+   {
+    "rank": 8,
+    "company": "NVIDIA",
+    "page": 6,
+    "item": "Item 1",
+    "score": 0.6664692163467407,
+    "rerank_score": 0.5391456484794617,
+    "chunk_id": "NVDA_FY2026_10K_p006_c02",
+    "preview": "computing use cases. In fiscal year 2026, we unveiled the NVIDIA Rubin platform, which is expected to commence production shipments in the second half of\nfiscal year 2027. Built for agentic AI and rea"
+   }
+  ],
+  "search_queries": [
+   "Which company had faster revenue growth in fiscal year 2026, Microsoft or NVIDIA?",
+   "Microsoft total revenue fiscal year 2026",
+   "NVIDIA total revenue fiscal year 2026",
+   "revenue growth compared to prior year fiscal 2026"
+  ],
+  "cost_usd": 0.0016862,
+  "seconds": 9.9
+ },
+ "What risks does NVIDIA describe related to export controls on sales to China?": {
+  "question": "What risks does NVIDIA describe related to export controls on sales to China?",
+  "answer": "NVIDIA says export controls on China have effectively shut it out of China's data center market and could cause financial penalties, supply disruption, and competitive harm.\n\n- **Market access:** NVIDIA is unable to create and deliver a competitive China data center product that receives approval from both the USG and the Chinese government. As of the end of fiscal year 2026, it was effectively foreclosed from competing in China's data center compute market [NVDA FY2026, p. 27].\n- **Shifting rules:** The China export rules are complex and turn on chip total processing performance, \"performance density,\" interconnect bandwidth, and memory bandwidth [NVDA FY2026, p. 27]. The August 2022 restrictions specifically affected the A100 and H100 integrated circuits and DGX systems [NVDA FY2026, p. 26].\n- **Licensed sales:** If NVIDIA can sell licensed products into China, it may not be able to pass along all or any of the tariff to customers, and it may face litigation, increased costs, and a harmed competitive position [NVDA FY2026, p. 27].\n- **Penalties and operations:** NVIDIA could face financial penalties, restrictions on its business, and restrictions on its networking business, products, and services, which could materially and adversely affect its operations in China [NVDA FY2026, p. 26].\n- **Supply chain and distribution:** Export controls may disrupt the supply and distribution chain for a substantial portion of its products, which are warehoused in and distributed from Hong Kong [NVDA FY2026, p. 28]. They have also disrupted, and could further disrupt, supply chains and distribution channels, limiting its ability to serve demand, including outside China and for non-data center products [NVDA FY2026, p. 26].\n- **Downstream use:** Controls may restrict downstream users' use, resale, repair, or transfer of NVIDIA products, and could raise the cost or limit the ability of NVIDIA AI cloud services and of CSPs and customers to serve end customers, even outside China [NVDA FY2026, p. 26].\n- **Networking and competitive position:** Restrictions on selling data center GPUs may reduce demand for networking products used in servers with those GPUs. The USG may also restrict networking products such as high-speed interconnects [NVDA FY2026, p. 28]. NVIDIA states that export controls have had, and are likely to continue having, a disproportionate impact on it and may disadvantage it against certain competitors [NVDA FY2026, p. 28].\n- **Tighter future controls:** NVIDIA says further export controls on AI GPUs and semiconductors, which are likely to be more restrictive, would further limit its ability to export technology, products, or services, creating a competitive disadvantage [NVDA FY2026, p. 25].\n\nInterpretation: Taken together, the filing presents China as a market NVIDIA has largely lost access to, with the remaining exposure concentrated in licensed sales, supply-chain disruption, and competitive position.",
+  "found": true,
+  "error": null,
+  "sources": [
+   {
+    "label": "NVIDIA FY2026 10-K, p. 27 (Item 1A)",
+    "source": "NVDA FY2026",
+    "page": 27,
+    "text": "In the event that we are able to sell licensed products into the China market, we may not be able to pass along all or any of the tariff to our customers, and may\nbe subject to litigation, increased costs, and a harmed competitive position.\nThe export controls applicable to China are complex and address a variety of parameters, including the total processing performance of a chip, the \u201cperformance\ndensity\u201d of a chip, the interconnect bandwidth of a chip, and the memory bandwidth of a chip. Under the current rules and geopolitical landscape, we are unable\nto create and deliver a competitive product for China\u2019s data center market that receives approval from both the USG and the Chinese government. As of the end\nof fiscal year 2026, we were effectively foreclosed from competing in China's data center computing/compute market, and our effective foreclosure from the"
+   },
+   {
+    "label": "NVIDIA FY2026 10-K, p. 26 (Item 1A)",
+    "source": "NVDA FY2026",
+    "page": 26,
+    "text": "and financial results. Export controls targeting GPUs and semiconductors associated with AI have subjected and may in the future subject downstream users of\nour products to restrictions on the use, resale, repair, or transfer of our products, negatively impacting our business and financial results. Controls could\nnegatively impact our cost and/or ability to provide services such as NVIDIA AI cloud services and could impact the cost and/or ability for our CSPs and\ncustomers to provide services to their end customers, even outside China.\nExport controls have and could in the future disrupt our supply chain and distribution channels, negatively impacting our ability to serve demand, including in\nmarkets outside China and for our non-data center products. The possibility of additional export controls has negatively impacted and may in the future\n\ncould be subject to financial penalties, restrictions on our ability to conduct our business, restrictions or other orders regarding our networking business,\nproducts, and services, or otherwise impact our operations in China, any of which could have a material and adverse impact on our business, operating results\nand financial condition.\nOver the past three years, we have been subject to a series of shifting and expanding export control restrictions, impacting our ability to serve customers outside\nthe United States.\nIn August 2022, the USG announced export restrictions and export licensing requirements targeting China\u2019s semiconductor and supercomputing industries.\nThese restrictions impacted exports of certain chips, as well as software, hardware, equipment and technology used to develop, produce and manufacture\ncertain chips to China (including Hong Kong and Macau) and Russia, and specifically impact our A100 and H100 integrated circuits, DGX or any other systems"
+   },
+   {
+    "label": "NVIDIA FY2026 10-K, p. 28 (Item 1A)",
+    "source": "NVDA FY2026",
+    "page": 28,
+    "text": "negatively impact sales of such products to markets outside China, including the U.S. and Europe. In addition, as the performance of the gaming GPUs\nincreases over time, export controls may have a greater impact on our ability to compete in markets subject to those controls. Export controls may disrupt our\nsupply and distribution chain for a substantial portion of our products, which are warehoused in and distributed from Hong Kong.\nExport controls restricting our ability to sell data center GPUs may also negatively impact demand for our networking products used in servers containing our\nGPUs. The USG may also impose export controls on our networking products, such as high-speed network interconnects, to limit the ability of downstream\nparties to create large clusters for frontier model training.\nExport controls have and are likely in the future to have a disproportionate impact on NVIDIA and may disadvantage us against certain of our competitors that"
+   },
+   {
+    "label": "NVIDIA FY2026 10-K, p. 25 (Item 1A)",
+    "source": "NVDA FY2026",
+    "page": 25,
+    "text": "warehousing locations and options, or could impose other conditions that limit our ability to serve demand abroad and could negatively and materially impact our\nbusiness, revenue and financial results. Export controls and other restrictions targeting GPUs and semiconductors associated with AI, which have been imposed\nand are likely to be more restrictive, would further limit our ability to export our technology, products, or services, creating a competitive disadvantage for us and\nnegatively impacting our business"
+   }
+  ],
+  "citations_valid": true,
+  "citation_issues": {
+   "invalid_sources": [],
+   "unsupported_numbers": []
+  },
+  "calculations": [],
+  "analysis": {
+   "reasons": [
+    "risk question -> Item 1A (Risk Factors)",
+    "names NVIDIA -> NVIDIA's report only",
+    "company chosen: NVIDIA"
+   ],
+   "unknown_company": null,
+   "companies": [
+    "NVIDIA"
+   ],
+   "comparison": false
+  },
+  "retrieved": [
+   {
+    "rank": 1,
+    "company": "NVIDIA",
+    "page": 26,
+    "item": "Item 1A",
+    "score": 0.8459720015525818,
+    "rerank_score": 0.2537538707256317,
+    "chunk_id": "NVDA_FY2026_10K_p026_c00",
+    "preview": "and financial results. Export controls targeting GPUs and semiconductors associated with AI have subjected and may in the future subject downstream users of\nour products to restrictions on the use, re"
+   },
+   {
+    "rank": 2,
+    "company": "NVIDIA",
+    "page": 25,
+    "item": "Item 1A",
+    "score": 0.7313798069953918,
+    "rerank_score": 0.06661177426576614,
+    "chunk_id": "NVDA_FY2026_10K_p025_c07",
+    "preview": "warehousing locations and options, or could impose other conditions that limit our ability to serve demand abroad and could negatively and materially impact our\nbusiness, revenue and financial results"
+   },
+   {
+    "rank": 3,
+    "company": "NVIDIA",
+    "page": 28,
+    "item": "Item 1A",
+    "score": 0.7990003228187561,
+    "rerank_score": 0.05434006452560425,
+    "chunk_id": "NVDA_FY2026_10K_p028_c00",
+    "preview": "negatively impact sales of such products to markets outside China, including the U.S. and Europe. In addition, as the performance of the gaming GPUs\nincreases over time, export controls may have a gre"
+   },
+   {
+    "rank": 4,
+    "company": "NVIDIA",
+    "page": 27,
+    "item": "Item 1A",
+    "score": 0.7473529577255249,
+    "rerank_score": 0.03597130626440048,
+    "chunk_id": "NVDA_FY2026_10K_p027_c00",
+    "preview": "In the event that we are able to sell licensed products into the China market, we may not be able to pass along all or any of the tariff to our customers, and may\nbe subject to litigation, increased c"
+   },
+   {
+    "rank": 5,
+    "company": "NVIDIA",
+    "page": 26,
+    "item": "Item 1A",
+    "score": 0.7350171208381653,
+    "rerank_score": 0.018139738589525223,
+    "chunk_id": "NVDA_FY2026_10K_p026_c03",
+    "preview": "could be subject to financial penalties, restrictions on our ability to conduct our business, restrictions or other orders regarding our networking business,\nproducts, and services, or otherwise impac"
+   }
+  ],
+  "search_queries": [
+   "What risks does NVIDIA describe related to export controls on sales to China?",
+   "export controls China sales risk factors",
+   "U.S. export control restrictions on sales to China",
+   "China export licensing requirements risks"
+  ],
+  "cost_usd": 0.0012913,
+  "seconds": 10.0
+ },
+ "Which companies are NVIDIA's two largest customers?": {
+  "question": "Which companies are NVIDIA's two largest customers?",
+  "answer": "I could not find evidence for this in the available documents.",
+  "found": false,
+  "error": null,
+  "sources": [],
+  "citations_valid": true,
+  "citation_issues": {
+   "invalid_sources": [],
+   "unsupported_numbers": []
+  },
+  "calculations": [],
+  "analysis": {
+   "reasons": [
+    "names NVIDIA -> NVIDIA's report only",
+    "company chosen: NVIDIA"
+   ],
+   "unknown_company": null,
+   "companies": [
+    "NVIDIA"
+   ],
+   "comparison": false
+  },
+  "retrieved": [
+   {
+    "rank": 1,
+    "company": "NVIDIA",
+    "page": 78,
+    "item": "Item 15",
+    "score": 0.7231988906860352,
+    "rerank_score": 0.8237226605415344,
+    "chunk_id": "NVDA_FY2026_10K_p078_c02",
+    "preview": "and 2024, respectively. The increase in revenue to the United States for fiscal years 2026 and 2025 was primarily due to higher U.S.-based Compute &\nNetworking segment demand.\nWe refer to customers wh"
+   },
+   {
+    "rank": 2,
+    "company": "NVIDIA",
+    "page": 67,
+    "item": "Item 15",
+    "score": 0.6335985660552979,
+    "rerank_score": 0.819885790348053,
+    "chunk_id": "NVDA_FY2026_10K_p067_c01",
+    "preview": "$\n22,251\n$\n3,387\n(1) Represents reclassifications from non-marketable equity securities to marketable securities following public market trading.\nNon-marketable equity securities had cumulative gross "
+   },
+   {
+    "rank": 3,
+    "company": "NVIDIA",
+    "page": 41,
+    "item": "Item 7",
+    "score": 0.7149071097373962,
+    "rerank_score": 0.8005895018577576,
+    "chunk_id": "NVDA_FY2026_10K_p041_c00",
+    "preview": "Concentration of Revenue\nWe refer to customers who purchase products directly from NVIDIA as direct customers, such as AIBs, distributors, ODMs, OEMs, CSPs, AI model makers, and\nsystem integrators. Ce"
+   },
+   {
+    "rank": 4,
+    "company": "NVIDIA",
+    "page": 6,
+    "item": "Item 1",
+    "score": 0.7125967144966125,
+    "rerank_score": 0.10612551122903824,
+    "chunk_id": "NVDA_FY2026_10K_p006_c00",
+    "preview": "ODMs, system integrators and distributors which we partner with to help bring our products to market. We also have partnerships in automotive, healthcare,\nfinancial services, manufacturing, retail, an"
+   },
+   {
+    "rank": 5,
+    "company": "NVIDIA",
+    "page": 5,
+    "item": "Item 1",
+    "score": 0.7016876339912415,
+    "rerank_score": 0.08442483842372894,
+    "chunk_id": "NVDA_FY2026_10K_p005_c02",
+    "preview": "sensitive AI applications.\nProfessional artists, architects and designers use NVIDIA partner products accelerated with our GPUs and software platform for a range of creative, engineering,\nand design u"
+   }
+  ],
+  "search_queries": [
+   "Which companies are NVIDIA's two largest customers?",
+   "customer concentration largest customers percentage of revenue",
+   "indirect customers significant portion of revenue"
+  ],
+  "cost_usd": 0.0005522000000000001,
+  "seconds": 3.1
+ },
+ "What was Microsoft's cryptocurrency revenue?": {
+  "question": "What was Microsoft's cryptocurrency revenue?",
+  "answer": "I could not find evidence for this in the available documents.",
+  "found": false,
+  "error": null,
+  "sources": [],
+  "citations_valid": true,
+  "citation_issues": {
+   "invalid_sources": [],
+   "unsupported_numbers": []
+  },
+  "calculations": [],
+  "analysis": {
+   "reasons": [
+    "names Microsoft -> Microsoft's report only",
+    "company chosen: Microsoft"
+   ],
+   "unknown_company": null,
+   "companies": [
+    "Microsoft"
+   ],
+   "comparison": false
+  },
+  "retrieved": [
+   {
+    "rank": 1,
+    "company": "Microsoft",
+    "page": 34,
+    "item": "Item 7",
+    "score": 0.7120736837387085,
+    "rerank_score": 0.04336182028055191,
+    "chunk_id": "MSFT_FY2026_10K_p034_c01",
+    "preview": "year ended June 30, 2025.\nOVERVIEW\nMicrosoft is a technology company committed to making digital technology and artificial intelligence (\u201cAI\u201d) available broadly and doing so\nresponsibly, with a missio"
+   },
+   {
+    "rank": 2,
+    "company": "Microsoft",
+    "page": 84,
+    "item": "Item 8",
+    "score": 0.6992690563201904,
+    "rerank_score": 0.02699727565050125,
+    "chunk_id": "MSFT_FY2026_10K_p084_c02",
+    "preview": "25,017\n22,422\n19,611\nOperating expenses\n\n31,100\n28,615\n27,548\n\nOperating income\n$\n83,879    $\n69,773    $\n59,661\n\nIntelligent Cloud\n\nRevenue\n$\n137,791  $\n106,265  $\n87,464\nCost of revenue\n\n57,876\n40,1"
+   },
+   {
+    "rank": 3,
+    "company": "Microsoft",
+    "page": 85,
+    "item": "Item 8",
+    "score": 0.7064357995986938,
+    "rerank_score": 0.006722597870975733,
+    "chunk_id": "MSFT_FY2026_10K_p085_c00",
+    "preview": "Revenue, classified by significant product and service offerings, was as follows:\n\n(In millions)\n\nYear Ended June 30,\n\n2026\n2025\n2024\n\nServer products and cloud services\n$\n129,425  $\n98,435  $\n79,828\n"
+   },
+   {
+    "rank": 4,
+    "company": "Microsoft",
+    "page": 85,
+    "item": "Item 8",
+    "score": 0.7215002775192261,
+    "rerank_score": 0.004274576436728239,
+    "chunk_id": "MSFT_FY2026_10K_p085_t1_c00",
+    "preview": "TABLE: Revenue, classified by significant product and service offerings, was as follows: (In millions) | Microsoft FY2026 10-K, p. 85\nServer products and cloud services | 2026: 129,425 | 2025: 98,435 "
+   },
+   {
+    "rank": 5,
+    "company": "Microsoft",
+    "page": 77,
+    "item": "Item 8",
+    "score": 0.6783327460289001,
+    "rerank_score": 0.0019430298125371337,
+    "chunk_id": "MSFT_FY2026_10K_p077_t0_c00",
+    "preview": "TABLE: NOTE 12 \u2014 UNEARNED REVENUE (In millions) | Microsoft FY2026 10-K, p. 77\nProductivity and Business Processes | 2026: 57,936 | 2025: 50,567\nIntelligent Cloud | 2026: 14,942 | 2025: 14,022\nMore Pe"
+   }
+  ],
+  "search_queries": [
+   "What was Microsoft's cryptocurrency revenue?",
+   "Microsoft cryptocurrency revenue",
+   "cryptocurrency revenue",
+   "digital assets revenue"
+  ],
+  "cost_usd": 0.0005216,
+  "seconds": 3.0
+ }
+}

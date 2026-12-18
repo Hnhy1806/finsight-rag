@@ -8,3 +8,4 @@ sentence-transformers>=3.0
 faiss-cpu>=1.8
 anthropic>=0.40
 voyageai>=0.3
+streamlit>=1.40
