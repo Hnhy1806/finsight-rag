@@ -5,8 +5,6 @@ import json
 import logging
 from pathlib import Path
 
-import pymupdf
-
 logger = logging.getLogger(__name__)
 
 
@@ -24,6 +22,8 @@ def load_pdf(
     pdf_path = Path(pdf_path)
     if not pdf_path.exists():
         raise FileNotFoundError(f"PDF not found: {pdf_path}")
+
+    import pymupdf  # imported here so modules that only need the JSONL helpers (e.g. the app) don't need it
 
     records = []
     with pymupdf.open(pdf_path) as doc:
