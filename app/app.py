@@ -3,6 +3,7 @@
 Run locally:   streamlit run app/app.py
 Every answer is generated only from the reports and cites its sources by report and page.
 """
+import logging
 import os
 import sys
 from pathlib import Path
@@ -29,6 +30,7 @@ from finsight.config import RERANKER_MODEL  # noqa: E402
 from finsight.service import ask, build_pipeline, documents_table  # noqa: E402
 
 SAMPLES_PATH = Path(__file__).parent / "sample_answers.json"
+logger = logging.getLogger("finsight.app")
 
 st.set_page_config(page_title="FinSight RAG", page_icon="📊", layout="wide")
 
@@ -102,8 +104,9 @@ def run_live(question: str, company: str | None) -> dict | None:
         with st.spinner("Searching the reports and writing the answer..."):
             result, rewrite, seconds = ask(get_pipeline(), question, company)
         return to_payload(result, rewrite, seconds)
-    except Exception:  # noqa: BLE001 - show a message, not a stack trace
-        st.error("Something went wrong while answering. Please try again in a moment.")
+    except Exception as exc:  # noqa: BLE001 - show a short message; the full traceback goes to the logs
+        logger.exception("Answering failed for question %r", question)
+        st.error(f"Something went wrong while answering ({type(exc).__name__}). Please try again in a moment.")
         return None
 
 
