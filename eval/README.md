@@ -94,6 +94,21 @@ reranker) bge-small was best or tied, and it is 10 times faster at embedding
 a question, so it was kept. The reranker makes the system robust to the
 embedding model.
 
+## Deployment: memory and speed (Phase 23)
+
+Measured with `scripts/measure_memory.py` on a MacBook Air (peak resident memory, 3 questions):
+
+| Setup | Peak memory | Load time | Seconds per answer |
+|---|---|---|---|
+| Full pipeline (with bge-reranker-base) | 1,176 MB | 10 s | 4.6 / 7.3 / 10.0 |
+| Without the reranker | 727 MB | 6 s | 3.3 / 5.9 / 9.2 |
+
+**Decision: the deployed app keeps the reranker**, so it runs the exact system evaluated above.
+- 1.2 GB is well under Streamlit Community Cloud's ~2.7 GB limit.
+- Removing the reranker saves about 450 MB, but 727 MB is still above the ~690 MB level where Community
+  Cloud starts throttling, so dropping it would cost answer quality without avoiding that.
+- The reranker adds only about 1 second per answer; most of the time is the LLM call.
+
 ## Where the system fails (8 wrong or partial answers)
 
 | Failure type | Count | Questions |
