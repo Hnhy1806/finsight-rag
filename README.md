@@ -258,7 +258,7 @@ for source in body["sources"]:
     pip install -r requirements.txt
     pip install -e .
     cp .env.example .env          # then add your ANTHROPIC_API_KEY
-    pytest                        # 263 tests
+    pytest                        # 262 tests
     streamlit run app/app.py
 
 Rebuilding the index from the PDFs, running the evaluations and the experiments is done in the
