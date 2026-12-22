@@ -1,0 +1,13 @@
+report,gate_status,gate_warnings,index_seconds,question,answer_correct,citation_ok,note
+Apple FY2026,warn,layout 35%; leftover footer 51%,75,what was Apple' revenue,yes,yes,
+Apple FY2026,warn,layout 35%; leftover footer 51%,75,why revenue in 2026 increase compare to 2025 and 2024?,yes,yes,
+Apple FY2026,warn,layout 35%; leftover footer 51%,75,What are the risks related to AI?,partial,yes,
+Apple FY2026,warn,layout 35%; leftover footer 51%,75,What was Apple's net income as a percentage of total net sales in fiscal 2026,yes,yes,
+Apple FY2026,warn,layout 35%; leftover footer 51%,75,Calculate the net margin,yes,yes,"after ratio fix: 27.60% = 132,175/478,834 (p.35)"
+Apple FY2026,warn,layout 35%; leftover footer 51%,75,What was NVIDIA's gross margin in fiscal 2026?,refused,n/a,Not found in the reports. I could not find evidence for this in the available documents.
+CocaCola FY2025,pass,n/a,30,What is the total expense in 2025?,yes,yes,"after ratio fix: 34,179 = revenue - operating income, cross-checked with COGS + SG&A + other charges (p.63)"
+CocaCola FY2025,pass,n/a,30,What is the company's profit?,yes,yes,
+CocaCola FY2025,pass,n/a,30,Why interest income of the company in 2025 lower than in 2024?,yes,yes,"exact figures and reason, p. 51"
+CocaCola FY2025,pass,n/a,30,What are the risks related to cybersecurity?,partial,yes,
+CocaCola FY2025,pass,n/a,30,Calculate Return on Equity,yes,yes,"after ratio fix: 40.84% with consolidated NI 13,137 (p.66) / shareowners' equity 32,169 (p.67); textbook 40.74% with NI to shareowners 13,107; answer flagged the difference"
+CocaCola FY2025,pass,n/a,30,What is the revenue of Apple?,refused,n/a,Not found in the reports. I could not find evidence for this in the available documents.

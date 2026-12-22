@@ -5,6 +5,7 @@
 torch
 sentence-transformers>=3.0
 faiss-cpu>=1.8
+pymupdf>=1.24       # reading uploaded 10-Ks (Phase 24d)
 anthropic>=0.40
 pandas>=2.2
 python-dotenv>=1.0

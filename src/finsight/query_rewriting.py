@@ -14,6 +14,12 @@ Guardrails against changing what the user asked:
 - The reranker and the answer always use the original question.
 - LLM rewrites that add numbers, years or other companies are dropped.
 - Every rewrite is recorded (`last_rewrite`) so you can see what was searched.
+
+Ratio inputs (Phase 24d): reports rarely write out ratios such as "net margin" or "return
+on equity", only their inputs. Testing uploaded 10-Ks showed the search then finds pages
+that mention the ratio's name (or a similar word, e.g. "gross margin") instead of the numbers,
+and the system refuses. For a recognised ratio, each input line item is searched too, and
+the best chunk for each input is kept in the final top k, so the calculator gets its numbers.
 """
 from __future__ import annotations
 
@@ -22,7 +28,7 @@ import logging
 import re
 
 from finsight.citations import numbers_in
-from finsight.config import LLM_MAX_TOKENS, LLM_MODEL, RERANK_CANDIDATES
+from finsight.config import LLM_MAX_TOKENS, LLM_MODEL, RATIO_EXPANSION, RERANK_CANDIDATES
 from finsight.lexical import reciprocal_rank_fusion
 from finsight.query_analysis import OTHER_COMPANIES
 from finsight.reranker import rerank
@@ -43,6 +49,37 @@ GLOSSARY: list[tuple[str, str]] = [
     (r"\bsales\b(?! and marketing)|\btop line\b", "revenue"),
     (r"\bprofit\b|\bbottom line\b", "net income operating income"),
     (r"\bsegments?\b", "Productivity and Business Processes Intelligent Cloud More Personal Computing"),
+]
+# Phase 24d: ratio or total in the question -> the line items it is calculated from.
+# The input queries list the usual wordings, because companies name the same line differently
+# (revenue / net sales / net operating revenues; stockholders' / shareholders' / shareowners' equity),
+# plus the statement's name, which steers the search to the statement rather than any page using the words.
+INCOME_STATEMENT = "consolidated statements of income operations"
+BALANCE_SHEET = "consolidated balance sheets"
+CASH_FLOWS = "consolidated statements of cash flows"
+REVENUE_QUERY = f"total revenue net sales net operating revenues {INCOME_STATEMENT}"
+NET_INCOME_QUERY = f"net income {INCOME_STATEMENT}"
+OPERATING_INCOME_QUERY = f"operating income {INCOME_STATEMENT}"
+EQUITY_QUERY = f"total shareholders stockholders shareowners equity {BALANCE_SHEET}"
+RATIO_INPUTS: list[tuple[str, str, list[str]]] = [
+    (r"\bnet (?:profit )?margin\b|\bprofit margin\b|\bnet income margin\b", "net margin",
+     [NET_INCOME_QUERY, REVENUE_QUERY]),
+    (r"\boperating (?:profit )?margin\b", "operating margin", [OPERATING_INCOME_QUERY, REVENUE_QUERY]),
+    (r"\breturn on (?:\w+'? )?equity\b|\broe\b", "return on equity", [NET_INCOME_QUERY, EQUITY_QUERY]),
+    (r"\breturn on (?:total )?assets\b|\broa\b", "return on assets",
+     [NET_INCOME_QUERY, f"total assets {BALANCE_SHEET}"]),
+    (r"\bdebt[- ]to[- ]equity\b", "debt-to-equity", [f"total debt long-term debt {BALANCE_SHEET}", EQUITY_QUERY]),
+    (r"\bcurrent ratio\b", "current ratio",
+     [f"total current assets {BALANCE_SHEET}", f"total current liabilities {BALANCE_SHEET}"]),
+    (r"\bfree cash flow\b|\bfcf\b", "free cash flow",
+     [f"net cash provided by operating activities {CASH_FLOWS}",
+      f"capital expenditures purchases of property and equipment {CASH_FLOWS}"]),
+    # "total operating expenses" is a real line item in many reports, so it is deliberately not matched
+    (r"\btotal (?:expenses?|costs?)\b|\btotal costs and expenses\b", "total expenses",
+     [f"cost of sales cost of goods sold {INCOME_STATEMENT}",
+      f"operating expenses selling general and administrative {INCOME_STATEMENT}"]),
+    (r"\bebitda\b", "EBITDA", [OPERATING_INCOME_QUERY, f"depreciation and amortization {CASH_FLOWS}"]),
+    (r"\binterest coverage\b", "interest coverage", [OPERATING_INCOME_QUERY, f"interest expense {INCOME_STATEMENT}"]),
 ]
 FISCAL_YEAR_RE = re.compile(r"\bFY ?'?(\d{2})\b", re.IGNORECASE)
 YEAR_RE = re.compile(r"\b20\d{2}\b")
@@ -147,6 +184,24 @@ def no_rewrite(question: str) -> dict:
     return {"method": "none", "queries": [], "ambiguous": None, "cost_usd": 0.0, "error": None}
 
 
+def ratio_input_queries(question: str) -> list[dict]:
+    """Search queries for the inputs of any ratio named in the question.
+
+    Years in the question are kept on each query (they are the user's, so nothing is added).
+    Returns [{"ratio": ..., "query": ...}], without duplicate queries.
+    """
+    years = " ".join(dict.fromkeys(YEAR_RE.findall(_expand_fiscal_years(question))))
+    found, seen = [], set()
+    for pattern, ratio, inputs in RATIO_INPUTS:
+        if re.search(pattern, question, re.IGNORECASE):
+            for line_item in inputs:
+                query = f"{line_item} {years}".strip()
+                if query.lower() not in seen:
+                    seen.add(query.lower())
+                    found.append({"ratio": ratio, "query": query})
+    return found
+
+
 class RewritingRetriever:
     """Original question + rewrites -> one retrieval per query -> RRF merge -> rerank.
 
@@ -155,16 +210,21 @@ class RewritingRetriever:
     retriever if reranker_model is None).
     """
 
-    def __init__(self, retriever, rewriter, reranker_model=None, candidates: int = RERANK_CANDIDATES):
+    def __init__(self, retriever, rewriter, reranker_model=None, candidates: int = RERANK_CANDIDATES,
+                 expand_ratios: bool = RATIO_EXPANSION):
         self.retriever = retriever
         self.rewriter = rewriter
         self.reranker_model = reranker_model
         self.candidates = candidates
+        self.expand_ratios = expand_ratios
         self.last_rewrite: dict | None = None
 
     def retrieve(self, question: str, top_k: int = 5, **kwargs) -> list[dict]:
         rewrite = self.rewriter(question)
         queries = [question] + [q for q in rewrite["queries"] if q.lower() != question.lower()]
+        inputs = ratio_input_queries(question) if self.expand_ratios else []
+        inputs = [i for i in inputs if i["query"].lower() not in {q.lower() for q in queries}]
+        queries += [i["query"] for i in inputs]
         pool_size = max(self.candidates, top_k) if self.reranker_model is not None else top_k
         lists = [self.retriever.retrieve(q, top_k=pool_size, **kwargs) for q in queries]
 
@@ -187,8 +247,46 @@ class RewritingRetriever:
             results = [dict(c) for c in pool[:top_k]]
             for rank, chunk in enumerate(results, start=1):
                 chunk["rank"] = rank
-        self.last_rewrite = {**rewrite, "queries_used": queries}
+        if inputs:
+            results = self._keep_ratio_inputs(results, inputs, lists[len(queries) - len(inputs):], top_k)
+        self.last_rewrite = {**rewrite, "queries_used": queries, "ratio_inputs": inputs}
         logger.info("Searched %d queries for %r (%s)", len(queries), question, rewrite["method"])
+        return results
+
+    def _keep_ratio_inputs(self, results: list[dict], inputs: list[dict], input_lists: list[list[dict]],
+                           top_k: int) -> list[dict]:
+        """Make sure the best chunk for each ratio input is in the final top k.
+
+        The reranker scores chunks against the ORIGINAL question, which can prefer a page that
+        names the ratio over the statement that holds its inputs. The best chunk for each input
+        (reranked against that input's own query) replaces the lowest-ranked other chunk.
+        """
+        results = [dict(c) for c in results]
+        kept = set()                                     # positions holding a guaranteed input chunk
+        for item, found in zip(inputs, input_lists):
+            if not found:
+                continue
+            if self.reranker_model is not None:
+                best = rerank(self.reranker_model, item["query"], found, 1)[0]
+            else:
+                best = dict(found[0])
+            best["ratio_input"] = item["ratio"]
+            ids = [c["chunk_id"] for c in results]
+            if best["chunk_id"] in ids:
+                kept.add(ids.index(best["chunk_id"]))
+                results[ids.index(best["chunk_id"])]["ratio_input"] = item["ratio"]
+                continue
+            if len(results) < top_k:
+                results.append(best)
+                kept.add(len(results) - 1)
+                continue
+            replaceable = [i for i in range(len(results)) if i not in kept]
+            if not replaceable:
+                break
+            results[replaceable[-1]] = best              # the lowest-ranked chunk not already kept
+            kept.add(replaceable[-1])
+        for rank, chunk in enumerate(results, start=1):
+            chunk["rank"] = rank
         return results
 
 

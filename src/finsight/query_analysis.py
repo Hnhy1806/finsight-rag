@@ -51,7 +51,7 @@ def named_companies(question: str, indexed_companies: set[str],
 
 
 def analyze(question: str, indexed_companies: set[str],
-            aliases: dict[str, list[str]] | None = None) -> dict:
+            aliases: dict[str, list[str]] | None = None, other_companies: tuple[str, ...] = ()) -> dict:
     """Return suggested filters, the companies asked about, and the reasons.
 
     {"filters": dict | None, "reasons": [str], "unknown_company": str | None,
@@ -67,7 +67,7 @@ def analyze(question: str, indexed_companies: set[str],
 
     unknown = None
     indexed = {c.lower() for c in indexed_companies}
-    for name in OTHER_COMPANIES:
+    for name in OTHER_COMPANIES + tuple(other_companies):
         if name.lower() in indexed:             # "Nvidia" and "NVIDIA" are the same company
             continue
         if re.search(rf"\b{re.escape(name)}\b", question):
@@ -100,8 +100,12 @@ def analyze(question: str, indexed_companies: set[str],
             "companies": companies, "comparison": comparison}
 
 
-def make_analyzer(chunks: list[dict], documents: list[dict] = DOCUMENTS):
-    """An analyzer bound to the companies actually present in the index (and their aliases)."""
+def make_analyzer(chunks: list[dict], documents: list[dict] = DOCUMENTS, other_companies: tuple[str, ...] = ()):
+    """An analyzer bound to the companies actually present in the index (and their aliases).
+
+    other_companies: extra names to treat as "not in the index" (Phase 24d: an uploaded report's
+    pipeline passes Microsoft and NVIDIA, which the built-in list omits because they're usually indexed).
+    """
     companies = {c["company"] for c in chunks if c.get("company")}
     aliases = {d["company"]: d.get("aliases", []) for d in documents}
-    return lambda question: analyze(question, companies, aliases)
+    return lambda question: analyze(question, companies, aliases, other_companies)

@@ -48,6 +48,8 @@ RERANK_CANDIDATES = 20
 # reranking and the answer. LLM won: 39/44 correct vs 38 (glossary) and 36 (none),
 # refusals 7/7, about +1.3 s and $0.0001 per question. Use "glossary" for free and instant.
 QUERY_REWRITER = "llm"
+# Phase 24d: also search the input line items of ratios such as "net margin" or "return on equity"
+RATIO_EXPANSION = True
 
 # LLM settings. Switch models here only.
 LLM_MODEL = "claude-haiku-5-5"            # or "claude-sonnet-5-5"

@@ -15,6 +15,7 @@ evidence isn't there. Built in plain Python (no LangChain) and evaluated with ha
 - [Architecture](#architecture)
 - [Data](#data)
 - [How the pipeline works](#how-the-pipeline-works)
+- [Upload your own 10-K](#upload-your-own-10-k)
 - [Design decisions, each tested](#design-decisions-each-tested)
 - [Evaluation](#evaluation)
 - [Results](#results)
@@ -57,6 +58,26 @@ the rewritten search queries, the calculator call and the reranked passages with
 5–10 seconds and cost about $0.001 each (Claude Haiku 5.5); the demo allows 15 per visitor session and
 200 per day in total, under a monthly API spending cap. The app sleeps after 12 hours without visitors;
 the first load after that takes about a minute.
+
+## Upload your own 10-K
+
+The app can also answer questions about a 10-K you upload (sidebar → "Upload your own 10-K"):
+
+1. **Quality gate.** Before indexing, the report is checked: text layer (scanned PDFs fail), Form 10-K
+   cover, page headers/footers the cleaner recognised, Items 1/1A/7/8, leftover repeated lines,
+   tables. *Fail* stops; *warn* shows the reasons and lets you decide. Company and fiscal year are read
+   from the cover page for you to confirm.
+2. **Session-only index.** The report is embedded into an in-memory index for your session only: it is
+   never saved or shared, and it disappears when you leave. The PDF is deleted as soon as it is read.
+3. **Same pipeline.** Questions go through the same evaluated pipeline (rewriting, hybrid search,
+   reranking, calculator, citation check), searching only your report.
+
+Limits in the demo: 20 MB, 250 pages, 2 uploads per session.
+
+**Tested on two reports the pipeline had never seen** (Apple FY2026, Coca-Cola FY2025; 12 questions
+checked by hand): 8 of 10 answerable questions correct and 2 partial, both questions about
+other companies refused, no invented figures. The gate flagged Apple's unfamiliar footer and passed
+Coca-Cola. Details in [eval/README.md](eval/README.md).
 
 ## Architecture
 
@@ -113,6 +134,8 @@ NVIDIA prints a footer page number and its Items appear only as headings), so th
 6. **Query rewriting** (`query_rewriting.py`). Claude Haiku turns vague questions into 2–3 search
    phrasings (e.g. "capex" → "additions to property and equipment"). Rewrites that add numbers, years
    or companies are discarded so they cannot change the question's meaning.
+   For ratios the reports never write out (net margin, return on equity, total expenses…), each input
+   line item is searched too, so the calculator gets both numbers.
 7. **Hybrid retrieval** (`retriever.py`, `lexical.py`). Vector search and BM25 keyword search, merged
    with Reciprocal Rank Fusion.
 8. **Reranking** (`reranker.py`). A cross-encoder rescores the top 20 candidates against the question;
@@ -140,6 +163,7 @@ Full tables are in [eval/README.md](eval/README.md).
 | Embedding model | bge-base; voyage-finance-2 (finance-trained, API) | Better on vector search alone, but in the full pipeline bge-small had the best Hit@5 (0.946 vs 0.911 / 0.875) and embeds a question in 16 ms vs 151 ms | bge-small |
 | Prompt | A more "helpful" version | Removed all 4 false refusals but made 6 unsupported claims vs 2 | The cautious prompt |
 | Deployment | App without the reranker | Peak memory 1,176 MB vs 727 MB; both fit the host, and removing the reranker costs quality | Reranker kept |
+| Ratio questions | Rely on query rewriting alone | On uploaded reports, "net margin", "return on equity" and "total expense" were refused (the reports never write them out); also searching each ratio's input line items fixed all three, and retrieval for 63 of 64 evaluation questions was unchanged | Search ratio inputs |
 
 ## Evaluation
 
@@ -183,6 +207,8 @@ Final system, measured (details and run files in [eval/README.md](eval/README.md
 - **Citations:** 63 of 64 answers passed the automatic checker.
 - **Hallucination traps:** no answer invented a figure, name or period on any of the 13 trap questions.
 - **Where it fails (8 of 56):** 4 retrieval misses, 3 over-cautious refusals, 1 incomplete answer.
+- **Unseen reports (uploaded Apple and Coca-Cola 10-Ks):** 8 of 10 correct, 2 partial, 2 of 2
+  off-report questions refused.
 
 ## Limitations
 
@@ -195,16 +221,20 @@ Final system, measured (details and run files in [eval/README.md](eval/README.md
   stricter prompt was kept on purpose, because the alternative made more unsupported claims.
 - **The faithfulness score is an upper bound.** The LLM judge missed some unfaithful claims that a
   human review found.
-- **New report layouts need checking.** Cleaning handles two 10-K layouts; another company's PDF
-  may need its header/footer patterns added before its citations are reliable.
+- **New report layouts.** Cleaning knows a few header/footer styles. The quality gate reports when a
+  layout isn't recognised (Apple's footer, for example); citations still use PDF page numbers and stay
+  correct, but leftover footer text adds noise to the chunks.
+- **Broad questions.** "List all the risks about X" answers are accurate but incomplete when the
+  topic spans more pages than the five chunks the model sees.
 - **Tables.** Only tables with year columns are rebuilt as labelled rows; others stay as text.
 - **Vague and segment questions** retrieve least well (Hit@5 0.67 for vague phrasings).
 
 ## Future improvements
 
 - More companies and years, with metadata filters by fiscal year (the code is ready; it needs reports).
-- Upload-your-own 10-K, with an automatic quality gate that checks page numbers and Items before
-  indexing.
+- More header/footer styles in the cleaner (e.g. "Company | Year Form 10-K | page"), driven by
+  quality-gate warnings.
+- Quarterly reports (10-Q), which number their sections differently.
 - Answering from partial evidence with explicit caveats, to reduce over-cautious refusals.
 - A larger evaluation set to separate small differences between configurations.
 
@@ -258,7 +288,7 @@ for source in body["sources"]:
     pip install -r requirements.txt
     pip install -e .
     cp .env.example .env          # then add your ANTHROPIC_API_KEY
-    pytest                        # 262 tests
+    pytest                        # 284 tests
     streamlit run app/app.py
 
 Rebuilding the index from the PDFs, running the evaluations and the experiments is done in the

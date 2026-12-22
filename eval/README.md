@@ -109,6 +109,33 @@ Measured with `scripts/measure_memory.py` on a MacBook Air (peak resident memory
   Cloud starts throttling, so dropping it would cost answer quality without avoiding that.
 - The reranker adds only about 1 second per answer; most of the time is the LLM call.
 
+## Reports the pipeline was never tested on (Phase 24)
+
+Two 10-Ks uploaded through the app's new upload feature: Apple FY2026 (a new layout) and Coca-Cola
+FY2025 (a non-tech company). 12 questions, each checked by hand against the PDF
+(`upload_tests.csv`).
+
+| | Apple FY2026 | Coca-Cola FY2025 |
+|---|---|---|
+| Quality gate | **warn**: footer "Apple Inc. \| 2026 Form 10-K \| N" not recognised (layout 35%, left in the text on 51% of pages) | **pass** |
+| Pages / chunks | 123 / 583 | 192 / 941 |
+| Indexing time (local) | about 75 s | about 30 s |
+
+| | Before the ratio fix | After |
+|---|---|---|
+| Answerable: correct / partial / wrong (10) | 5 / 2 / 3 | **8 / 2 / 0** |
+| Not-in-report questions refused | 2 / 2 | 2 / 2 |
+| Invented figures / wrong citations | 0 / 0 | 0 / 0 |
+
+- All three wrong answers had one cause: a **ratio or total the report never writes out** ("net
+  margin", "return on equity", "total expense"). The search found pages naming the term (or a similar
+  one: Apple's 18 "gross margin" chunks), not the statements with the inputs, and the system refused
+  rather than guess. The fix searches each input line item as well (details below).
+- The two partials are broad risk questions ("risks related to AI", "cybersecurity"): accurate and
+  correctly cited, but five chunks cannot cover risks spread over five to seven pages.
+- Apple's unrecognised footer caused none of the failures.
+- Memory with one upload: 1,351 MB peak (vs 1,176 MB without), under the host's ~2.7 GB.
+
 ## Where the system fails (8 wrong or partial answers)
 
 | Failure type | Count | Questions |
@@ -1170,3 +1197,105 @@ strict; one result is not enough to change it.
 
 Run file: `results/20261217_1717_embedding_retrieval.jsonl`; notebook
 `17_embeddings.ipynb`.
+
+---
+
+# Phase 24: quality gate, uploads and ratio inputs
+
+## 24a. Report quality gate
+
+`src/finsight/quality.py`: before a report is indexed, `check_report()` measures whether the
+pipeline understood it. Each check has one threshold, written in the module docstring.
+
+| Check | fail | warn |
+|---|---|---|
+| text layer (scanned PDFs have none) | < 50% of pages | < 90% |
+| pages / text chunks | > 400 pages / < 20 chunks | |
+| Form 10-K cover | | not found |
+| page header/footer recognised | | < 60% of pages |
+| Items 1, 1A, 7, 8 | | any missing |
+| a line repeated at the top/bottom of >= 40% of pages | | found |
+| financial tables converted | | none |
+
+"fail" means the report can't be used; "warn" means it can be indexed with reduced quality, and the
+reasons are shown. The gate also reads company and fiscal year end from the cover page.
+
+| PDF | Result |
+|---|---|
+| Microsoft, NVIDIA | pass |
+| Generated 10-K in an unknown layout | warn: 0% headers recognised, no Items, 3 leftover lines |
+| Generated scanned PDF | fail: no text layer |
+| Generated non-10-K document | warn: no Form 10-K cover, no Items |
+| **Apple FY2026 (real, unseen)** | **warn**: its footer style is not one the cleaner knows |
+| **Coca-Cola FY2025 (real, unseen)** | **pass** (bare page number footer, like NVIDIA) |
+
+## 24d. Upload your own 10-K
+
+`src/finsight/uploads.py` and the app's sidebar: validate (PDF, <= 20 MB) → quality gate on a
+temporary copy (deleted at once) → the user confirms company, ticker and fiscal year → chunks are
+embedded into an **in-memory index for that session only** → the evaluated pipeline, with the same
+models, searches only that report. Limits: 250 pages, 2 uploads per session, 20 per day.
+
+A question about a company that isn't the uploaded one (e.g. "What was NVIDIA's gross margin?" with
+Apple uploaded) is refused before retrieval, at no cost.
+
+### Results (hand-judged against the PDFs)
+
+| Report | Question | Before fix | After fix |
+|---|---|---|---|
+| Apple | What was Apple's revenue? | correct | |
+| Apple | Why did revenue increase vs 2025 and 2024? | correct | |
+| Apple | What are the risks related to AI? | partial (missed 5 of the pages on AI risk) | |
+| Apple | Net income as a percentage of total net sales | correct (27.60%) | |
+| Apple | Calculate the net margin | **refused** | correct: 27.60% = 132,175 / 478,834 (p. 35) |
+| Apple | What was NVIDIA's gross margin? | refused (correct) | |
+| Coca-Cola | What is the company's profit? | correct | |
+| Coca-Cola | Why was interest income lower in 2025 than 2024? | correct (p. 51) | |
+| Coca-Cola | What are the risks related to cybersecurity? | partial (missed bottler and legal risks) | |
+| Coca-Cola | Calculate return on equity | **refused** | correct: 40.84% (see note) |
+| Coca-Cola | What is the total expense in 2025? | **refused** | correct: $34,179M, interpretation stated |
+| Coca-Cola | What is the revenue of Apple? | refused (correct) | |
+
+`upload_tests.csv` holds the final judgment for each question, with "after ratio fix" in the note
+where it changed; the "before" column above records the earlier result.
+
+ROE note: the answer used consolidated net income (13,137, which includes noncontrolling interests)
+over shareowners' equity (32,169), giving 40.84%. The textbook version uses net income attributable
+to shareowners (13,107): 40.74%. The answer stated its numerator and the caveat itself.
+
+"Net margin" vs "net income as a percentage of total net sales" is a clean test of the cause: the
+same calculation failed in the first wording and worked in the report's own words.
+
+## The ratio-input fix
+
+`RATIO_INPUTS` in `query_rewriting.py` maps 10 ratios and totals (net and operating margin, ROE, ROA,
+debt-to-equity, current ratio, free cash flow, total expenses, EBITDA, interest coverage) to the line
+items they're calculated from. When a question names one, each input is also searched (with the usual
+wordings and the statement's name, e.g. "net income consolidated statements of income operations"),
+and the best chunk for each input, reranked against that input's own query, is kept in the top 5.
+"Total operating expenses" is deliberately not matched, because it is a real line item.
+Switch: `RATIO_EXPANSION` in `config.py`.
+
+**Regression check** (notebook `19_ratio_inputs.ipynb`, cached Phase 21 rewrites, so the only
+difference is the fix): retrieval for **63 of 64 evaluation questions was identical**. The one
+question that names a ratio (mh_02, operating margin) changed one of five chunks and still answers
+correctly (46.78%, citations valid), so the Phase 19 results stand.
+
+| Upload question | Ratio-input chunks in the top 5 | Answer |
+|---|---|---|
+| Apple: net margin | pp. 35, 35 (income statement) | 27.60% |
+| Coca-Cola: ROE | pp. 66, 67 (cash flows, shareowners' equity) | 40.84% |
+| Coca-Cola: total expense | pp. 49, 63 (MD&A, income statement) | $34,179M |
+
+## Honest scope
+
+- Two unseen reports and 12 questions: evidence that the pipeline carries over to new layouts, not a
+  measured accuracy rate. The three fixed questions were also the ones that motivated the fix.
+- The ratio list covers common ratios only; others (e.g. quick ratio, asset turnover) still depend on
+  the LLM rewriter.
+- Apple's footer style was not added to the cleaner: it caused no wrong answers, so the gate's
+  warning was left as a documented finding.
+
+Files: `upload_tests.csv`, `results/20261221_2329_ratio_inputs.jsonl`, notebooks
+`18_quality_gate.ipynb` and `19_ratio_inputs.ipynb`.
+
