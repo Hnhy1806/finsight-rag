@@ -2,7 +2,8 @@
 
 A retrieval-augmented generation (RAG) system that answers questions about companies' annual
 reports (Form 10-K) with page-level citations, does its arithmetic in code, and says so when the
-evidence isn't there. Built in plain Python (no LangChain) and evaluated with hand-labelled questions.
+evidence isn't there. It works on the built-in Microsoft and NVIDIA reports or on a 10-K you upload.
+Built in plain Python (no LangChain) and evaluated with hand-labelled questions.
 
 **Live demo: [rag-finsight.streamlit.app](https://rag-finsight.streamlit.app/)**
 
@@ -12,10 +13,10 @@ evidence isn't there. Built in plain Python (no LangChain) and evaluated with ha
 
 - [The problem](#the-problem)
 - [What it does](#what-it-does)
+- [Upload your own 10-K](#upload-your-own-10-k)
 - [Architecture](#architecture)
 - [Data](#data)
 - [How the pipeline works](#how-the-pipeline-works)
-- [Upload your own 10-K](#upload-your-own-10-k)
 - [Design decisions, each tested](#design-decisions-each-tested)
 - [Evaluation](#evaluation)
 - [Results](#results)
@@ -54,10 +55,11 @@ the rewritten search queries, the calculator call and the reranked passages with
 
 ![Retrieval details: question analysis, search queries, calculator and ranked passages](docs/screenshots/retriever.png)
 
-**About the demo:** six sample questions are pre-computed (instant, free). Live questions take about
-5–10 seconds and cost about $0.001 each (Claude Haiku 5.5); the demo allows 15 per visitor session and
-200 per day in total, under a monthly API spending cap. The app sleeps after 12 hours without visitors;
-the first load after that takes about a minute.
+**About the demo:** six sample questions are pre-computed (instant, free). Live questions cost about
+$0.001 each (Claude Haiku 5.5) and take about 5–10 seconds when run locally; on the free host, which has
+far less CPU, expect 20–60 seconds, longest for ratio questions (which run extra searches and reranking).
+The demo allows 15 questions per visitor session and 200 per day in total, under a monthly API spending
+cap. The app sleeps after 12 hours without visitors; the first load after that takes about a minute.
 
 ## Upload your own 10-K
 
@@ -72,7 +74,10 @@ The app can also answer questions about a 10-K you upload (sidebar → "Upload y
 3. **Same pipeline.** Questions go through the same evaluated pipeline (rewriting, hybrid search,
    reranking, calculator, citation check), searching only your report.
 
-Limits in the demo: 20 MB, 250 pages, 2 uploads per session.
+Limits in the demo: 20 MB, 250 pages, 2 uploads per session. Tip: replace the suggested ticker with the
+real one (e.g. `KO`), since it is used in citations such as `[KO FY2025, p. 63]`.
+
+![Uploaded Coca-Cola 10-K: quality gate result and a return-on-equity answer with citations](docs/screenshots/upload.png)
 
 **Tested on two reports the pipeline had never seen** (Apple FY2026, Coca-Cola FY2025; 12 questions
 checked by hand): 8 of 10 answerable questions correct and 2 partial, both questions about
@@ -90,18 +95,21 @@ flowchart LR
         C --> D["Chunk 1,000 / 150<br/>+ metadata: company, year, page, Item"]
         D --> E["Embed<br/>bge-small-en-v1.5"]
         E --> F[("FAISS index<br/>+ BM25")]
+        U1["Uploaded 10-K"] --> G["Quality gate<br/>pass / warn / fail"]
+        G --> F2[("Session-only<br/>index")]
     end
     subgraph QRY["Answering (every question)"]
         direction LR
         Q["Question"] --> R["Detect company<br/>filter or compare"]
-        R --> S["Rewrite query<br/>Claude Haiku"]
+        R --> S["Rewrite query<br/>Claude Haiku<br/>+ ratio inputs"]
         S --> T["Hybrid search<br/>vector + BM25, RRF"]
         T --> U["Rerank top 20 → 5<br/>bge-reranker-base"]
         U --> V["Grounded answer<br/>Claude Haiku 5.5<br/>+ calculator tool"]
         V --> W["Citation check<br/>pages + numbers"]
     end
     F --> T
-    W --> X["Answer + sources<br/>Streamlit app"]
+    F2 --> T
+    W --> X["Answer + sources<br/>Streamlit app · REST API"]
 ```
 
 ## Data
@@ -116,6 +124,9 @@ Relations site into `data/raw/`); the app ships the built index in `app/store/`.
 
 The two companies use different PDF layouts (Microsoft prints a page header with the Part and Item;
 NVIDIA prints a footer page number and its Items appear only as headings), so the cleaner supports both.
+
+Two more reports, Apple FY2026 and Coca-Cola FY2025, were used only to test the upload feature on
+layouts the pipeline had never seen; they are not bundled with the app.
 
 ## How the pipeline works
 
@@ -212,8 +223,9 @@ Final system, measured (details and run files in [eval/README.md](eval/README.md
 
 ## Limitations
 
-- **Small scope.** Two reports, one fiscal year. Results on 64 questions are indicative, not precise:
-  several design decisions were won by one or two questions.
+- **Small scope.** Two built-in reports, one fiscal year, plus two uploaded test reports. Results on
+  64 (and 12) questions are indicative, not precise: several design decisions were won by one or two
+  questions.
 - **Unsupported claims, not invention.** About 3% of answers (2 of 64) contained a claim the
   passages don't support, for example a real number from the cited page attached to the wrong line
   item. The citation checker can't catch this, because the number *is* on the page; human review did.
@@ -228,6 +240,8 @@ Final system, measured (details and run files in [eval/README.md](eval/README.md
   topic spans more pages than the five chunks the model sees.
 - **Tables.** Only tables with year columns are rebuilt as labelled rows; others stay as text.
 - **Vague and segment questions** retrieve least well (Hit@5 0.67 for vague phrasings).
+- **Speed on the free host.** Answers that take 5–10 s locally can take up to a minute on the free
+  Streamlit server, mainly because the reranker runs on a small, shared CPU.
 
 ## Future improvements
 
@@ -299,8 +313,8 @@ notebooks (`notebooks/`, one per phase).
 ```
 src/finsight/     pipeline: loading, cleaning, tables, chunking, embeddings, vector store,
                   query analysis, query rewriting, retrieval, reranking, RAG pipeline,
-                  citations, calculator, evaluation and metrics
-app/              Streamlit app, bundled index (store/) and pre-computed sample answers
+                  citations, calculator, quality gate, uploads, evaluation and metrics
+app/              Streamlit app (built-in reports + uploads), bundled index (store/), sample answers
 api/              REST API (FastAPI) over the same pipeline
 notebooks/        one notebook per phase: exploration, experiments, evaluation runs
 eval/             question sets, hand judgments, result files and the evaluation write-up
